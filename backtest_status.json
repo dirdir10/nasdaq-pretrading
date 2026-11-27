@@ -6,16 +6,16 @@
  "overall": "running",
  "message": "",
  "started": "2026-11-27T09:39:21-05:00",
- "updated": "2026-11-27T09:39:22-05:00",
+ "updated": "2026-11-27T09:39:24-05:00",
  "stages": [
   {
    "id": "prep",
    "name": "הכנת נתונים: רשימה, היסטוריה, ספרייה",
    "skill": 14,
-   "state": "running",
+   "state": "failed",
    "started": "2026-11-27T09:39:22-05:00",
-   "ended": null,
-   "detail": ""
+   "ended": "2026-11-27T09:39:24-05:00",
+   "detail": "UnicodeEncodeError: 'latin-1' codec can't encode character '\\ufeff' in position 0: ordinal not in range(256)"
   },
   {
    "id": "day1",
@@ -72,5 +72,8 @@
    "detail": ""
   }
  ],
- "warnings": []
+ "warnings": [
+  "prep: UnicodeEncodeError: 'latin-1' codec can't encode character '\\ufeff' in position 0: ordinal not in range(256)"
+ ],
+ "trace": ".12.16/x64/lib/python3.12/site-packages/requests/sessions.py\", line 651, in request\n    resp = self.send(prep, **send_kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/adapters.py\", line 696, in send\n    resp = conn.urlopen(\n           ^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py\", line 793, in urlopen\n    response = self._make_request(\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py\", line 499, in _make_request\n    conn.request(\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py\", line 566, in request\n    self.putheader(header, value)\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py\", line 480, in putheader\n    super().putheader(header, *values)\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/http/client.py\", line 1359, in putheader\n    values[i] = one_value.encode('latin-1')\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'latin-1' codec can't encode character '\\ufeff' in position 0: ordinal not in range(256)\n"
 }
