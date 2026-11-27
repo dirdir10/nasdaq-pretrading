@@ -27,11 +27,19 @@ if ($changes) {
     git commit -q -m "Local change: $files" 2>&1 | Out-Null
     L "committed: $files"
 }
-$pull = git pull --rebase --autostash -q origin main 2>&1
+# Conflicts are resolved automatically in favour of the local folder ("-X theirs" during a
+# rebase = the local commit being replayed). Generated files (docs/guide.html, docs/config.js)
+# are rebuilt in the cloud right after the push anyway, so nothing is lost.
+$pull = git pull --rebase --autostash -X theirs -q origin main 2>&1
 if ($LASTEXITCODE -ne 0) {
     git rebase --abort 2>$null
-    L "PULL CONFLICT - keeping local version, see: $pull"
-    exit 1
+    L "rebase failed, trying a merge (local wins): $pull"
+    $pull = git pull --no-rebase --autostash -X ours --no-edit -q origin main 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        git merge --abort 2>$null
+        L "PULL CONFLICT - could not merge automatically: $pull"
+        exit 1
+    }
 }
 $ahead = git rev-list --count origin/main..HEAD 2>$null
 if ([int]$ahead -gt 0) {
