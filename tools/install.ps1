@@ -4,7 +4,10 @@
 #     powershell -ExecutionPolicy Bypass -File tools\install.ps1
 #  Safe to run again: every step checks what is already done.
 # ===================================================================
-$ErrorActionPreference = "Stop"
+# "Continue": in Windows PowerShell 5.1, "Stop" turns any text that git/gh print on
+# stderr (even harmless warnings or an expected "not found") into a fatal error.
+# Failures are detected explicitly with Must / $LASTEXITCODE instead.
+$ErrorActionPreference = "Continue"
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -22,6 +25,7 @@ function Need($cmd, $id) {
     if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "$cmd is still missing. Install $id manually and run again." }
     Ok "$cmd found"
 }
+function Must($what) { if ($LASTEXITCODE -ne 0) { Write-Host "    FAILED: $what (exit code $LASTEXITCODE)" -ForegroundColor Red; Read-Host "Press Enter to close"; exit 1 } }
 function ReadSecret($prompt) {
     $s = Read-Host $prompt -AsSecureString
     return [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
@@ -33,9 +37,17 @@ Need gh "GitHub.cli"
 
 Step 2 "Sign in to GitHub (a browser window opens the first time)"
 gh auth status 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) { gh auth login --web --git-protocol https --scopes "repo,workflow" }
-gh auth setup-git | Out-Null
-$Owner = (gh api user --jq .login).Trim()
+if ($LASTEXITCODE -ne 0) { gh auth login --web --git-protocol https --scopes "repo,workflow"; Must "GitHub sign-in" }
+# uploading workflow files needs the "workflow" permission on the login
+$authInfo = (gh auth status 2>&1 | Out-String)
+if ($authInfo -notmatch "workflow") {
+    Info "Adding the 'workflow' permission to the GitHub login (browser may open)..."
+    gh auth refresh -h github.com -s repo,workflow; Must "GitHub permission refresh"
+}
+gh auth setup-git 2>$null | Out-Null
+$Owner = (gh api user --jq .login 2>$null)
+if (-not $Owner) { Write-Host "    FAILED: could not read the GitHub user name" -ForegroundColor Red; Read-Host "Press Enter to close"; exit 1 }
+$Owner = $Owner.Trim()
 Ok "Signed in as $Owner"
 
 Step 3 "Repository name"
@@ -56,22 +68,32 @@ New-Item -ItemType Directory -Force ".github\workflows" | Out-Null
 Copy-Item "workflows\*.yml" ".github\workflows\" -Force
 git config user.name  $Owner
 git config user.email "$Owner@users.noreply.github.com"
-git add -A
-git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { git commit -q -m "Install / update from $env:COMPUTERNAME" }
+git config core.safecrlf false          # silence the harmless "LF will be replaced by CRLF" warnings
+git add -A 2>$null
+git diff --cached --quiet 2>$null
+if ($LASTEXITCODE -ne 0) { git commit -q -m "Install / update from $env:COMPUTERNAME" 2>$null; Must "git commit" }
 gh repo view "$Owner/$Repo" 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    gh repo create "$Owner/$Repo" --public --source . --remote origin --push --description "Nasdaq pre-market scanning agent"
-} else {
-    git remote get-url origin 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) { git remote add origin "https://github.com/$Owner/$Repo.git" }
-    git pull --rebase --autostash origin main 2>$null
-    git push -u origin main
-}
+    Info "Creating repository $Owner/$Repo ..."
+    gh repo create "$Owner/$Repo" --public --description "Nasdaq pre-market scanning agent" 2>&1 | Out-Null
+    Must "create repository $Owner/$Repo"
+    $fresh = $true
+} else { $fresh = $false }
+$url = "https://github.com/$Owner/$Repo.git"
+git remote get-url origin 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) { git remote add origin $url } else { git remote set-url origin $url }
+if (-not $fresh) { git pull --rebase --autostash origin main 2>$null | Out-Null }
+git push -u origin main 2>&1 | ForEach-Object { Info "$_" }
+Must "upload to GitHub (git push)"
 Ok "Code is on https://github.com/$Owner/$Repo"
 
 Step 5 "Secrets (stored encrypted in GitHub, never in the folder)"
 $existing = (gh secret list -R "$Owner/$Repo" 2>$null) -join "`n"
-function SetSecret($name, $value) { if ($value) { $value | gh secret set $name -R "$Owner/$Repo" | Out-Null; Ok "secret $name saved" } }
+function SetSecret($name, $value) {
+    if (-not $value) { return }
+    $value | gh secret set $name -R "$Owner/$Repo" 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { Ok "secret $name saved" } else { Write-Host "    could not save $name - run the installer again" -ForegroundColor Yellow }
+}
 if ($existing -notmatch "ALPACA_KEY_ID") {
     Info "Alpaca (free): https://alpaca.markets > sign up > Paper Trading > API Keys > Generate"
     SetSecret "ALPACA_KEY_ID" (Read-Host "    Alpaca API Key ID")
@@ -109,8 +131,16 @@ Step 7 "First cloud runs: tests, then 2-year history + 5-day back-test"
 gh workflow enable morning.yml  -R "$Owner/$Repo" 2>$null | Out-Null
 gh workflow enable journal.yml  -R "$Owner/$Repo" 2>$null | Out-Null
 gh workflow enable backtest.yml -R "$Owner/$Repo" 2>$null | Out-Null
-gh workflow run ci.yml -R "$Owner/$Repo" 2>$null | Out-Null
-gh workflow run backtest.yml -R "$Owner/$Repo" -f mode=bootstrap -f days=5 | Out-Null
+function RunWorkflow($wf, $extra) {
+    for ($i = 1; $i -le 6; $i++) {      # GitHub needs a few seconds to register new workflow files
+        gh workflow run $wf -R "$Owner/$Repo" @extra 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { Ok "started $wf"; return }
+        Start-Sleep -Seconds 10
+    }
+    Write-Host "    could not start $wf - start it from GitHub > Actions > $wf > Run workflow" -ForegroundColor Yellow
+}
+RunWorkflow "ci.yml" @()
+RunWorkflow "backtest.yml" @("-f", "mode=bootstrap", "-f", "days=5")
 Ok "Started. The bootstrap takes 30-60 minutes; progress is shown in the dashboard (Backtest tab) and in Telegram."
 
 Step 8 "Automatic sync of this folder (every 5 minutes, hidden)"

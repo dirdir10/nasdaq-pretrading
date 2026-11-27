@@ -101,9 +101,8 @@
   <h2>התקנה צעד אחר צעד (פעם אחת, כ-15 דקות)</h2>
   <ol class="steps">
     <li><b>ודא שהקבצים בתיקייה</b> <code>E:\Documents\AI Projects\Nasdaq pre-trading</code> (התיקיות agent, docs, tools ועוד).</li>
-    <li><b>פתח PowerShell בתיקייה</b>: בסייר הקבצים, לחץ בתוך התיקייה עם הכפתור הימני ← "Open in Terminal".</li>
-    <li><b>הרץ את ההתקנה</b>:
-      <pre>powershell -ExecutionPolicy Bypass -File tools\install.ps1</pre></li>
+    <li><b>הרץ את ההתקנה</b>: לחיצה כפולה על הקובץ <code>install.bat</code> בתיקייה.
+      אם Windows מציג "Windows protected your PC", לוחצים "More info" ואז "Run anyway" (פעם אחת).</li>
     <li><b>התחברות ל-GitHub</b>: נפתח דפדפן. מאשרים את ההתחברות (פעם אחת בלבד).</li>
     <li><b>שם המאגר</b>: Enter משאיר את ברירת המחדל <code>nasdaq-pretrading</code>.
       המאגר נוצר <b>ציבורי</b>, כי רק במאגר ציבורי דקות הריצה בענן חינמיות ללא הגבלה. המפתחות והטוקנים נשמרים מוצפנים ב-GitHub Secrets ולא נראים לאף אחד.</li>
@@ -162,7 +161,7 @@ start chrome "docs\index.html?demo=1"</pre>
   <h2>מתי צריך להתערב, ותקלות נפוצות</h2>
   <table>
     <tr><th>מה רואים</th><th>מה עושים</th></tr>
-    <tr><td>הודעת טלגרם "ריצת הבוקר נכשלה"</td><td>לוחצים על הקישור ללוג. ברוב המקרים מדובר בתקלה זמנית, והריצה של מחר תעבוד. אם השגיאה היא <code>Alpaca 401/403</code>, המפתח בוטל: מייצרים מפתח חדש ב-Alpaca ומריצים שוב את <code>install.ps1</code> אחרי מחיקת הסוד הישן ב-GitHub (Settings ← Secrets).</td></tr>
+    <tr><td>הודעת טלגרם "ריצת הבוקר נכשלה"</td><td>לוחצים על הקישור ללוג. ברוב המקרים מדובר בתקלה זמנית, והריצה של מחר תעבוד. אם השגיאה היא <code>Alpaca 401/403</code>, המפתח בוטל: מייצרים מפתח חדש ב-Alpaca ומריצים שוב את <code>install.bat</code> אחרי מחיקת הסוד הישן ב-GitHub (Settings ← Secrets).</td></tr>
     <tr><td>בדשבורד: "מגבלת בקשות"</td><td>הגדרות ← מדביקים GitHub token לקריאה בלבד (Fine-grained, Contents: Read-only).</td></tr>
     <tr><td>אין הודעות בטלגרם</td><td>בודקים שהבוט לא נחסם, ושה-chat id נכון (Settings ← Secrets ← TELEGRAM_CHAT_ID).</td></tr>
     <tr><td>שינוי בתיקייה לא עולה</td><td>פותחים את <code>tools\sync.log</code>. אם כתוב CONFLICT, ערכת את אותו קובץ גם ב-GitHub; משאירים גרסה אחת ושומרים שוב.</td></tr>

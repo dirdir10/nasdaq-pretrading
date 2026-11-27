@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה local · נבנה אוטומטית 2026-11-27 15:51 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/YOUR_GITHUB_USER/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה local · נבנה אוטומטית 2026-11-27 16:25 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -202,9 +202,8 @@
   <h2>התקנה צעד אחר צעד (פעם אחת, כ-15 דקות)</h2>
   <ol class="steps">
     <li><b>ודא שהקבצים בתיקייה</b> <code>E:\Documents\AI Projects\Nasdaq pre-trading</code> (התיקיות agent, docs, tools ועוד).</li>
-    <li><b>פתח PowerShell בתיקייה</b>: בסייר הקבצים, לחץ בתוך התיקייה עם הכפתור הימני ← "Open in Terminal".</li>
-    <li><b>הרץ את ההתקנה</b>:
-      <pre>powershell -ExecutionPolicy Bypass -File tools\install.ps1</pre></li>
+    <li><b>הרץ את ההתקנה</b>: לחיצה כפולה על הקובץ <code>install.bat</code> בתיקייה.
+      אם Windows מציג "Windows protected your PC", לוחצים "More info" ואז "Run anyway" (פעם אחת).</li>
     <li><b>התחברות ל-GitHub</b>: נפתח דפדפן. מאשרים את ההתחברות (פעם אחת בלבד).</li>
     <li><b>שם המאגר</b>: Enter משאיר את ברירת המחדל <code>nasdaq-pretrading</code>.
       המאגר נוצר <b>ציבורי</b>, כי רק במאגר ציבורי דקות הריצה בענן חינמיות ללא הגבלה. המפתחות והטוקנים נשמרים מוצפנים ב-GitHub Secrets ולא נראים לאף אחד.</li>
@@ -214,7 +213,7 @@
     <li><b>הסקריפט משלים לבד</b>: מפעיל את הדשבורד (GitHub Pages), מריץ בדיקות, מתחיל את בניית ההיסטוריה של שנתיים
       ואת הבקטסט הראשון (30–60 דקות, ההתקדמות מוצגת בלשונית "בקטסט" ובטלגרם), רושם משימת סנכרון אוטומטית כל 5 דקות,
       יוצר קיצור דרך "Nasdaq Agent" על שולחן העבודה ופותח את הדשבורד ב-Chrome.</li>
-    <li><b>סיום</b>: מהבוקר הבא הסוכן רץ לבד. כתובת הדשבורד: <a href="https://YOUR_GITHUB_USER.github.io/nasdaq-pretrading/">https://YOUR_GITHUB_USER.github.io/nasdaq-pretrading/</a></li>
+    <li><b>סיום</b>: מהבוקר הבא הסוכן רץ לבד. כתובת הדשבורד: <a href="https://dirdir10.github.io/nasdaq-pretrading/">https://dirdir10.github.io/nasdaq-pretrading/</a></li>
   </ol>
   <div class="ok">אפשר להריץ את ההתקנה שוב בכל עת. היא מדלגת על מה שכבר הוגדר.</div>
 </section>
@@ -288,6 +287,17 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-11-27 · גרסה 1.0.2 – התקנה בלחיצה כפולה</h2>
+<ul>
+<li>נוסף install.bat בתיקייה הראשית: לחיצה כפולה מריצה את ההתקנה בלי לפתוח טרמינל ובלי פקודות.</li>
+</ul>
+<h2>2026-11-27 · גרסה 1.0.1 – תיקון ההתקנה</h2>
+<ul>
+<li>install.ps1 נעצר בשלב 4 ("Could not resolve to a Repository"): ב-Windows PowerShell 5.1 כל הודעה של git/gh לערוץ השגיאות נחשבה שגיאה קטלנית,
+  גם בבדיקה שאמורה להיכשל (האם המאגר כבר קיים). מעכשיו הכשלונות נבדקים לפי קוד היציאה של כל פקודה.</li>
+<li>הוספת הרשאת workflow לחיבור ל-GitHub אם חסרה (נדרשת להעלאת קובצי התזמון).</li>
+<li>יצירת המאגר והעלאה הופרדו לשלבים עם בדיקה; השתקת אזהרות CRLF; ניסיונות חוזרים בהפעלת ה-workflows הראשונים ובדיקה בשמירת סודות.</li>
+</ul>
 <h2>2026-11-27 · גרסה 1.0 – בנייה ראשונה</h2>
 <ul>
 <li>14 סקילים + מתזמר: לוח מסחר, רשימת מניות, נתוני בוקר, סורק פערים, קטליזטורים, היסטוריה, מבנה הבוקר,
@@ -425,7 +435,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה local, נבנה 2026-11-27 15:51 (שעון ישראל)
+גרסה local, נבנה 2026-11-27 16:25 (שעון ישראל)
 
 ```yaml
 # ============================================================
@@ -435,7 +445,7 @@ start chrome "docs\index.html?demo=1"</pre>
 # ============================================================
 
 github:
-  owner: &quot;YOUR_GITHUB_USER&quot;        # filled in by tools/install.ps1
+  owner: &quot;dirdir10&quot;        # filled in by tools/install.ps1
   repo: &quot;nasdaq-pretrading&quot;
   data_branch: &quot;data&quot;              # results/status branch (written by the agent)
 
