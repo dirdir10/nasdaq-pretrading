@@ -140,17 +140,14 @@ function RunWorkflow($wf, $extra) {
     Write-Host "    could not start $wf - start it from GitHub > Actions > $wf > Run workflow" -ForegroundColor Yellow
 }
 RunWorkflow "ci.yml" @()
-RunWorkflow "backtest.yml" @("-f", "mode=bootstrap", "-f", "days=5")
+$prev = (gh run list -R "$Owner/$Repo" --workflow backtest.yml --limit 1 --json databaseId --jq "length" 2>$null)
+if ($prev -and [int]$prev -gt 0) { Ok "history bootstrap already started earlier - not starting it again" }
+else { RunWorkflow "backtest.yml" @("-f", "mode=bootstrap", "-f", "days=5") }
 Ok "Started. The bootstrap takes 30-60 minutes; progress is shown in the dashboard (Backtest tab) and in Telegram."
 
 Step 8 "Automatic sync of this folder (every 5 minutes, hidden)"
-$vbs = Join-Path $Root "tools\sync_hidden.vbs"
-$action = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`""
-$t1 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
-$t2 = New-ScheduledTaskTrigger -AtLogOn
-$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
-Register-ScheduledTask -TaskName "NasdaqAgentSync" -Action $action -Trigger @($t1, $t2) -Settings $set -Description "Sync E:\...\Nasdaq pre-trading with GitHub" -Force | Out-Null
-Ok "Task 'NasdaqAgentSync' registered"
+powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "register_sync.ps1")
+if ($LASTEXITCODE -ne 0) { Write-Host "    The rest of the installation is fine; only the folder sync is missing." -ForegroundColor Yellow }
 
 Step 9 "Desktop shortcut and Chrome"
 $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LocalAppData\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

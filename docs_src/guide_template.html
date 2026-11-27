@@ -164,7 +164,7 @@ start chrome "docs\index.html?demo=1"</pre>
     <tr><td>הודעת טלגרם "ריצת הבוקר נכשלה"</td><td>לוחצים על הקישור ללוג. ברוב המקרים מדובר בתקלה זמנית, והריצה של מחר תעבוד. אם השגיאה היא <code>Alpaca 401/403</code>, המפתח בוטל: מייצרים מפתח חדש ב-Alpaca ומריצים שוב את <code>install.bat</code> אחרי מחיקת הסוד הישן ב-GitHub (Settings ← Secrets).</td></tr>
     <tr><td>בדשבורד: "מגבלת בקשות"</td><td>הגדרות ← מדביקים GitHub token לקריאה בלבד (Fine-grained, Contents: Read-only).</td></tr>
     <tr><td>אין הודעות בטלגרם</td><td>בודקים שהבוט לא נחסם, ושה-chat id נכון (Settings ← Secrets ← TELEGRAM_CHAT_ID).</td></tr>
-    <tr><td>שינוי בתיקייה לא עולה</td><td>פותחים את <code>tools\sync.log</code>. אם כתוב CONFLICT, ערכת את אותו קובץ גם ב-GitHub; משאירים גרסה אחת ושומרים שוב.</td></tr>
+    <tr><td>שינוי בתיקייה לא עולה, או שמשימת הסנכרון לא נרשמה</td><td>לחיצה כפולה על <code>sync_setup.bat</code> (אם נכשל: כפתור ימני ← Run as administrator). פותחים את <code>tools\sync.log</code>. אם כתוב CONFLICT, ערכת את אותו קובץ גם ב-GitHub; משאירים גרסה אחת ושומרים שוב.</td></tr>
     <tr><td>המלצות מסומנות "תוצאה חלקית"</td><td>חלק מהשלבים דולגו כדי לעמוד בדדליין של 09:20 (בדרך כלל עיכוב בהתחלת הריצה ב-GitHub). זה לא דורש פעולה.</td></tr>
     <tr><td>Yahoo לא מחזיר נתונים</td><td>הסוכן ממשיך בלעדיו: שם וסקטור מגיעים מ-SEC, והמחירים מ-Alpaca באיחור של 15 דקות. זה מסומן בעמודה "מחיר עדכני".</td></tr>
   </table>
