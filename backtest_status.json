@@ -3,10 +3,10 @@
  "kind": "backtest",
  "run_id": "46017794990",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46017794990",
- "overall": "running",
- "message": "",
+ "overall": "failed",
+ "message": "'latin-1' codec can't encode character '\\ufeff' in position 0: ordinal not in range(256)",
  "started": "2026-11-27T09:39:21-05:00",
- "updated": "2026-11-27T09:39:24-05:00",
+ "updated": "2026-11-27T09:39:25-05:00",
  "stages": [
   {
    "id": "prep",
@@ -21,7 +21,7 @@
    "id": "day1",
    "name": "יום 1",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -30,7 +30,7 @@
    "id": "day2",
    "name": "יום 2",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -39,7 +39,7 @@
    "id": "day3",
    "name": "יום 3",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -48,7 +48,7 @@
    "id": "day4",
    "name": "יום 4",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -57,7 +57,7 @@
    "id": "day5",
    "name": "יום 5",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -66,7 +66,7 @@
    "id": "summary",
    "name": "סיכום",
    "skill": 14,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
