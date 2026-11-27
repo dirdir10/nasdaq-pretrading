@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה local · נבנה אוטומטית 2026-11-27 16:47 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה b20d54e · נבנה אוטומטית 2026-11-27 16:50 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -288,6 +288,11 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-11-27 · גרסה 1.0.5 – תיקון קונפליקט בסנכרון</h2>
+<ul>
+<li>הסנכרון נעצר שוב ושוב על "CONFLICT in docs/guide.html": הקובץ נבנה גם בענן וגם בתיקייה המקומית, ו-Git לא ידע איזו גרסה לשמור.
+  מעכשיו קונפליקטים נפתרים אוטומטית לטובת התיקייה המקומית, והענן בונה מחדש את המדריך מיד אחרי ההעלאה.</li>
+</ul>
 <h2>2026-11-27 · גרסה 1.0.4 – תיקון UnicodeEncodeError בבקטסט</h2>
 <ul>
 <li>הבקטסט נכשל ב-"latin-1 codec can't encode '\ufeff'": PowerShell 5.1 הוסיף תו BOM בלתי נראה לתחילת כל סוד שנשמר דרך pipe,
@@ -327,7 +332,7 @@ start chrome "docs\index.html?demo=1"</pre>
 <li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
 </ul>
   <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
-  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
+  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-11-27 16:50</td><td>b20d54e</td><td>Local change: CHANGELOG.md, tools/sync.ps1</td><td class="muted">CHANGELOG.md, tools/sync.ps1</td></tr><tr><td>2026-11-27 16:48</td><td>3909db3</td><td>Local change: .github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py, docs/guide.html</td><td class="muted">.github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py …</td></tr><tr><td>2026-11-27 16:42</td><td>22d061a</td><td>Local change: CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td><td class="muted">CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
 </section>
 
 <section id="prompt">
@@ -451,7 +456,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה local, נבנה 2026-11-27 16:47 (שעון ישראל)
+גרסה b20d54e, נבנה 2026-11-27 16:50 (שעון ישראל)
 
 ```yaml
 # ============================================================
