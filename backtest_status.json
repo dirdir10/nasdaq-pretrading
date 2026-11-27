@@ -1,0 +1,76 @@
+{
+ "date": "2026-11-27",
+ "kind": "backtest",
+ "run_id": "46017794990",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46017794990",
+ "overall": "running",
+ "message": "",
+ "started": "2026-11-27T09:39:21-05:00",
+ "updated": "2026-11-27T09:39:21-05:00",
+ "stages": [
+  {
+   "id": "prep",
+   "name": "הכנת נתונים: רשימה, היסטוריה, ספרייה",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "day1",
+   "name": "יום 1",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "day2",
+   "name": "יום 2",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "day3",
+   "name": "יום 3",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "day4",
+   "name": "יום 4",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "day5",
+   "name": "יום 5",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "summary",
+   "name": "סיכום",
+   "skill": 14,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  }
+ ],
+ "warnings": []
+}
