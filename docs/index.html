@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סוכן טרום-מסחר Nasdaq</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#16202a; --muted:#5b6673; --line:#e3e7ec;
+    --accent:#1f5fbf; --good:#1a7f4b; --bad:#c0392b; --warn:#b7791f; --run:#1f5fbf;
+    --sticky:#fbfcfd; --head:#eef2f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+  header{background:#0f1b2a;color:#fff;padding:14px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .sub{color:#b8c4d2;font-size:13px}
+  header .sp{flex:1}
+  header a{color:#cfe0ff}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e9eef5;color:#22303f}
+  .b-running{background:#dbe8fb;color:var(--run)} .b-done{background:#dcf2e6;color:var(--good)}
+  .b-partial{background:#fdf0d9;color:var(--warn)} .b-failed{background:#f9dedb;color:var(--bad)}
+  .b-closed,.b-idle{background:#eceff3;color:var(--muted)}
+  main{padding:18px 22px;max-width:100%}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .kpi{min-width:150px}
+  .kpi .v{font-size:20px;font-weight:600}
+  .kpi .l{color:var(--muted);font-size:12px}
+  .stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .stage{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;border-right:4px solid #c9d1db}
+  .stage .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+  .stage .d{color:var(--muted);font-size:12px;margin-top:3px;word-break:break-word}
+  .stage .tm{color:var(--muted);font-size:11px;font-weight:400;white-space:nowrap}
+  .s-running{border-right-color:var(--run);background:#f3f8ff}
+  .s-done{border-right-color:var(--good)} .s-failed{border-right-color:var(--bad);background:#fff6f5}
+  .s-skipped{border-right-color:#c9d1db;opacity:.7}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:#c9d1db}
+  .s-running .dot{background:var(--run);animation:pulse 1s infinite alternate}
+  .s-done .dot{background:var(--good)} .s-failed .dot{background:var(--bad)}
+  @keyframes pulse{from{opacity:.3}to{opacity:1}}
+  .warn{background:#fff8e6;border:1px solid #f1d9a6;color:#6b4c0f;border-radius:8px;padding:8px 12px;margin-bottom:10px}
+  .err{background:#fdeeee;border-color:#f0c2bd;color:#7c2219}
+  .tblwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+  table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+  th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+  thead th{position:sticky;background:var(--head);z-index:2;font-weight:600}
+  thead tr.g th{top:0;font-size:11px;color:var(--muted);border-left:1px solid var(--line)}
+  thead tr.c th{top:27px}
+  td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+  .stk{position:sticky;background:var(--sticky);z-index:1}
+  thead .stk{z-index:3;background:var(--head)}
+  .stk0{right:0} .stk1{right:70px} .stk2{right:250px}
+  td.stk0,th.stk0{min-width:70px;max-width:70px} td.stk1,th.stk1{min-width:180px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+  td.wrap{white-space:normal;min-width:260px}
+  .key{background:#f4f8ff} .keyh{background:#e2ecfb}
+  .yes{color:var(--good);font-weight:600} .no{color:var(--muted)}
+  .res-target{color:var(--good);font-weight:600} .res-stop{color:var(--bad);font-weight:600}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  .hidden{display:none}
+  footer{color:var(--muted);font-size:12px;padding:10px 22px 30px}
+  details summary{cursor:pointer;font-weight:600}
+  input[type=text],input[type=password]{padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:320px;font:inherit}
+  button.lnk{border:0;background:none;color:#cfe0ff;cursor:pointer;font:inherit;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <h1>סוכן טרום-מסחר Nasdaq</h1>
+  <span id="overall" class="badge b-idle">טוען…</span>
+  <span class="sub" id="clocks"></span>
+  <span class="sp"></span>
+  <span class="sub" id="fresh"></span>
+  <a href="guide.html" target="_blank">מדריך, פרומפט ועדכונים</a>
+  <button class="lnk" onclick="toggleSettings()">הגדרות</button>
+</header>
+<main>
+  <div id="settings" class="card hidden">
+    <h2>הגדרות תצוגה</h2>
+    <p class="small muted">לא חובה. טוקן קריאה של GitHub מעלה את מגבלת הבקשות ומאפשר מאגר פרטי. הטוקן נשמר רק בדפדפן הזה.</p>
+    <p><label>GitHub token (Fine-grained, Contents: Read-only):<br><input type="password" id="tok"></label></p>
+    <p><button onclick="saveTok()">שמור</button> <button onclick="clearTok()">מחק</button></p>
+  </div>
+  <div id="banner"></div>
+  <div class="tabs">
+    <button data-tab="today" class="on">היום</button>
+    <button data-tab="backtest">בקטסט (5 ימים)</button>
+    <button data-tab="history">יומן תוצאות</button>
+  </div>
+
+  <section id="tab-today">
+    <div class="card">
+      <h2>סטטוס הסוכן <span id="runlink" class="small"></span></h2>
+      <div class="row" id="kpis"></div>
+      <div class="stages" id="stages" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2 id="picksTitle">המלצות</h2>
+      <div id="picksNote" class="small muted"></div>
+      <div class="tblwrap" id="picksWrap"></div>
+    </div>
+    <div class="card">
+      <details id="watchDet"><summary id="watchTitle">מניות שנבדקו ולא נבחרו</summary>
+        <div class="tblwrap" id="watchWrap" style="margin-top:10px"></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="tab-backtest" class="hidden">
+    <div class="card"><h2>סטטוס הבקטסט</h2><div class="stages" id="btStages"></div></div>
+    <div class="card"><h2>סיכום</h2><div class="row" id="btKpis"></div><p class="small muted" id="btNote"></p></div>
+    <div class="card"><h2>המלצות ותוצאות לפי יום</h2><div class="tblwrap" id="btWrap"></div></div>
+  </section>
+
+  <section id="tab-history" class="hidden">
+    <div class="card"><h2>סיכום מצטבר</h2><div class="row" id="jKpis"></div></div>
+    <div class="card"><h2>כל ההמלצות ומה קרה בפועל</h2><div class="tblwrap" id="jWrap"></div></div>
+  </section>
+</main>
+<footer>
+  כלי עזר לקבלת החלטות בלבד, לא ייעוץ השקעות. הנתונים בתוכנית החינמית של Alpaca מתעכבים ב-15 דקות; מחיר עדכני מאומת ב-Yahoo כשאפשר.
+  כניסה רק אם המחיר שובר את מחיר הכניסה עד 10:30 (שעון ניו יורק). <span id="srcinfo"></span>
+</footer>
+
+<script src="config.js"></script>
+<script>
+const CFG = window.AGENT_CONFIG || {owner: "YOUR_GITHUB_USER", repo: "nasdaq-pretrading", branch: "data"};
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.has("demo") || CFG.owner === "YOUR_GITHUB_USER";
+const etags = {}, bodies = {};
+let lastStatusUpdated = null, current = {};
+
+const STATE_HE = {pending: "ממתין", running: "רץ עכשיו", done: "הושלם", failed: "נכשל", skipped: "דולג"};
+const OVERALL_HE = {running: "רץ", done: "הסתיים", partial: "הסתיים עם אזהרות", failed: "נכשל", closed: "שוק סגור", idle: "ממתין"};
+const RES_HE = {target: "יעד ✔", stop: "סטופ ✖", timeout: "יציאה בזמן", no_trigger: "לא הופעלה", no_data: "אין נתונים"};
+
+function esc(s){return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function tz(iso, zone){ if(!iso) return "-"; const d = new Date(iso);
+  return d.toLocaleTimeString("he-IL", {timeZone: zone, hour: "2-digit", minute: "2-digit"}); }
+function ny(iso){return tz(iso, "America/New_York");}
+function il(iso){return tz(iso, "Asia/Jerusalem");}
+
+async function getJSON(path){
+  if (DEMO) { await loadDemo(); return (window.DEMO_DATA || {})[path] || null; }
+  const url = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}?ref=${CFG.branch || "data"}`;
+  const h = {"Accept": "application/vnd.github.raw+json"};
+  const tok = localStorage.getItem("gh_token"); if (tok) h["Authorization"] = "Bearer " + tok;
+  if (etags[path]) h["If-None-Match"] = etags[path];   // 304 answers do not count against the rate limit
+  const r = await fetch(url, {headers: h, cache: "no-store"});
+  if (r.status === 304) return bodies[path];
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GitHub ${r.status}` + (r.status === 403 ? " (מגבלת בקשות – הוסף טוקן בהגדרות)" : ""));
+  const e = r.headers.get("ETag"); if (e) etags[path] = e;
+  const js = await r.json(); bodies[path] = js; return js;
+}
+let demoLoaded = null;
+function loadDemo(){ if (demoLoaded) return demoLoaded;
+  demoLoaded = new Promise(res => { const s = document.createElement("script"); s.src = "demo-data.js?" + Date.now();
+    s.onload = res; s.onerror = res; document.head.appendChild(s); }); return demoLoaded; }
+
+function fmt(v, f){
+  if (v === null || v === undefined || v === "") return '<span class="muted">-</span>';
+  switch(f){
+    case "usd": return "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: Number(v) < 1 ? 4 : 2});
+    case "usd0": return "$" + Math.round(v).toLocaleString("en-US");
+    case "pct": return Number(v).toFixed(1) + "%";
+    case "pct2": return Number(v).toFixed(2) + "%";
+    case "pct_ratio": return (Number(v) * 100).toFixed(1) + "%";
+    case "int": return Math.round(v).toLocaleString("en-US");
+    case "big": { const n = Number(v); const a = Math.abs(n);
+      return a >= 1e9 ? (n/1e9).toFixed(2)+"B" : a >= 1e6 ? (n/1e6).toFixed(2)+"M" : a >= 1e3 ? (n/1e3).toFixed(1)+"K" : n.toFixed(0); }
+    case "num": return Number(v).toLocaleString("en-US", {maximumFractionDigits: 2});
+    case "bool": return v ? '<span class="yes">כן</span>' : '<span class="no">לא</span>';
+    case "time": return esc(ny(v)) + " NY";
+    default: return esc(v);
+  }
+}
+const NUMF = new Set(["usd","usd0","pct","pct2","pct_ratio","int","big","num"]);
+
+function table(cols, rows, opts = {}){
+  if (!rows.length) return `<p class="muted" style="padding:12px">${opts.empty || "אין נתונים"}</p>`;
+  const extra = opts.extra || [];
+  const nKey = opts.nKey ?? 12;                       // the 12 required leading fields
+  const all = [...cols.slice(0, nKey), ...extra, ...cols.slice(nKey)];
+  const keyN = nKey + extra.length;
+  const groups = all.map((c, i) => i < keyN ? "שדות עיקריים" : (c.group ?? ""));
+  let g = '<tr class="g">', prev = null, span = 0;
+  for (let i = 0; i <= groups.length; i++){
+    if (i < groups.length && groups[i] === prev){ span++; continue; }
+    if (prev !== null) g += `<th colspan="${span}">${esc(prev)}</th>`;
+    prev = groups[i]; span = 1;
+  }
+  g += "</tr>";
+  const h = '<tr class="c">' + all.map((c, i) => {
+    const st = i < 2 ? ` stk stk${i}` : ""; const key = i < keyN ? " keyh" : "";
+    return `<th class="${st}${key}" title="${esc(c.key)}">${esc(c.label)}</th>`; }).join("") + "</tr>";
+  const body = rows.map(r => "<tr>" + all.map((c, i) => {
+    const st = i < 2 ? ` stk stk${i}` : ""; const key = i < keyN ? " key" : "";
+    const v = c.get ? c.get(r) : r[c.key];
+    const cls = (NUMF.has(c.fmt) ? "num" : "") + (c.fmt === "text" && String(v || "").length > 40 ? " wrap" : "") + st + key;
+    return `<td class="${cls}">${c.html ? v : fmt(v, c.fmt)}</td>`; }).join("") + "</tr>").join("");
+  return `<table><thead>${g}${h}</thead><tbody>${body}</tbody></table>`;
+}
+
+function stagesHTML(st){
+  if (!st || !st.stages) return '<p class="muted">אין עדיין ריצה.</p>';
+  return st.stages.map(s => `<div class="stage s-${s.state}"><div class="t"><span><span class="dot"></span>${esc(s.name)}
+     <span class="muted small">(סקיל ${s.skill})</span></span><span class="tm">${STATE_HE[s.state] || s.state}${s.ended ? " · " + ny(s.ended) : s.started ? " · " + ny(s.started) : ""}</span></div>
+     <div class="d">${esc(s.detail || "")}</div></div>`).join("");
+}
+
+function kpi(v, l){return `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;}
+
+async function refreshToday(){
+  const st = await getJSON("status.json");
+  const ov = document.getElementById("overall");
+  if (!st){ ov.textContent = "אין עדיין נתונים"; ov.className = "badge b-idle"; }
+  else {
+    let o = st.overall; const age = (Date.now() - new Date(st.updated)) / 1000;
+    const stale = o === "running" && age > 600;
+    ov.textContent = (OVERALL_HE[o] || o) + " · " + st.date + (stale ? " · אין עדכון 10+ דקות" : "");
+    ov.className = "badge b-" + (stale ? "failed" : o);
+    document.getElementById("fresh").textContent = "עדכון אחרון: " + ny(st.updated) + " NY / " + il(st.updated) + " ישראל";
+    document.getElementById("runlink").innerHTML = st.run_url ? `<a href="${esc(st.run_url)}" target="_blank">לוג הריצה ב-GitHub</a>` : "";
+    document.getElementById("stages").innerHTML = stagesHTML(st);
+    const reg = st.regime || {};
+    const ban = [];
+    if (stale) ban.push(`<div class="warn err">הריצה לא דיווחה יותר מ-10 דקות. ייתכן שנתקעה; הסוכן ישלח הודעה בטלגרם אם ייכשל.</div>`);
+    (st.warnings || []).slice(-5).forEach(w => ban.push(`<div class="warn">${esc(w)}</div>`));
+    document.getElementById("banner").innerHTML = ban.join("");
+    document.getElementById("kpis").innerHTML =
+      kpi(esc(reg.regime || "-"), "מצב שוק") + kpi(reg.qqq_gap_pct != null ? reg.qqq_gap_pct.toFixed(2) + "%" : "-", "QQQ בטרום-מסחר") +
+      kpi(reg.vix != null ? Number(reg.vix).toFixed(1) : "-", "VIX") + kpi("09:20 NY", "דדליין להמלצות");
+  }
+  if (!st || st.updated !== lastStatusUpdated){
+    lastStatusUpdated = st && st.updated;
+    const lt = await getJSON("latest.json");
+    current.latest = lt; renderLatest(lt);
+  }
+}
+
+function renderLatest(lt){
+  const pw = document.getElementById("picksWrap"), ww = document.getElementById("watchWrap");
+  if (!lt){ pw.innerHTML = '<p class="muted" style="padding:12px">עדיין אין המלצות.</p>'; ww.innerHTML = ""; return; }
+  const cols = lt.columns || [];
+  const final = lt.stage === "final";
+  document.getElementById("picksTitle").textContent = final ? `המלצות ל-${lt.date}` :
+      lt.stage === "closed" ? `${lt.date}: השוק סגור` : `רשימה מקדימה (${lt.date}) – ההמלצות הסופיות יפורסמו עד 09:20 NY`;
+  const m = lt.model || {};
+  document.getElementById("picksNote").innerHTML =
+    (lt.generated_at ? `פורסם ${ny(lt.generated_at)} NY (${il(lt.generated_at)} ישראל). ` : "") +
+    (lt.data_cutoff ? `נתוני Alpaca עד ${ny(lt.data_cutoff)}. ` : "") +
+    (m.trained_on ? `מודל אומן על ${m.trained_on.toLocaleString()} עסקאות היסטוריות` + (m.auc ? ` (AUC ${m.auc.toFixed(2)})` : "") + ". " : "") +
+    (lt.partial ? '<b style="color:#b7791f">תוצאה חלקית.</b> ' : "") +
+    (lt.budget ? `תקציב $${Number(lt.budget.total_usd).toLocaleString()}, סיכון ${lt.budget.risk_per_trade_pct}% לעסקה.` : "");
+  const outcome = [{key: "outcome", label: "תוצאה בפועל", group: "", html: true,
+    get: r => r.outcome ? `<span class="res-${r.outcome.result}">${RES_HE[r.outcome.result] || r.outcome.result}</span>` +
+      (r.outcome.triggered ? ` ${r.outcome.r > 0 ? "+" : ""}${r.outcome.r}R` : "") : '<span class="muted">-</span>'}];
+  const picks = lt.picks || [];
+  pw.innerHTML = final || lt.stage === "closed"
+    ? table(cols, picks, {extra: picks.some(p => p.outcome) ? outcome : [], empty: "אין היום מניה שעומדת בכל הקריטריונים – אין המלצה."})
+    : '<p class="muted" style="padding:12px">הסוכן עדיין סורק. הרשימה המקדימה מופיעה למטה.</p>';
+  const watch = lt.watchlist || [];
+  document.getElementById("watchTitle").textContent = (final ? "מניות שנבדקו ולא נבחרו" : "רשימה מקדימה מהסריקה") + ` (${watch.length})`;
+  const reason = [{key: "skip_reason", label: "סיבה", group: "", fmt: "text"}];
+  ww.innerHTML = table(cols, watch, {extra: final ? reason : [], empty: "אין"});
+  if (!final) document.getElementById("watchDet").open = true;
+  document.getElementById("srcinfo").textContent = lt.provider === "demo" ? "· מוצגים נתוני הדגמה" : "";
+}
+
+async function refreshBacktest(){
+  const st = await getJSON("backtest_status.json");
+  document.getElementById("btStages").innerHTML = stagesHTML(st);
+  const bt = await getJSON("backtest.json");
+  if (!bt){ document.getElementById("btWrap").innerHTML = '<p class="muted" style="padding:12px">הבקטסט עוד לא רץ.</p>'; return; }
+  const s = bt.summary;
+  document.getElementById("btKpis").innerHTML = kpi(`${s.from} – ${s.to}`, `${s.days} ימי מסחר`) + kpi(s.picks, "המלצות") +
+    kpi(s.triggered, "הופעלו") + kpi(s.wins, "הגיעו ליעד") + kpi(s.stops, "נעצרו בסטופ") +
+    kpi(s.win_rate != null ? s.win_rate + "%" : "-", "% הצלחה מתוך שהופעלו") +
+    kpi(s.avg_predicted_p_target != null ? s.avg_predicted_p_target + "%" : "-", "ממוצע הסתברות שחזה המודל") +
+    kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R לעסקה") + kpi("$" + Math.round(s.total_pnl_usd).toLocaleString(), "רווח/הפסד כולל");
+  document.getElementById("btNote").textContent = s.note + (bt.provider === "demo" ? " (נתוני הדגמה)" : "");
+  const rows = [];
+  bt.days.forEach(d => (d.picks || []).forEach(p => rows.push(Object.assign({date: d.date}, p))));
+  const cols = [{key: "date", label: "תאריך", fmt: "text", group: ""}, ...bt.columns.slice(0, 12),
+    {key: "res", label: "תוצאה", html: true, group: "", get: r => `<span class="res-${r.outcome.result}">${RES_HE[r.outcome.result] || r.outcome.result}</span>`},
+    {key: "rr", label: "R בפועל", fmt: "num", group: "", get: r => r.outcome.triggered ? r.outcome.r : null},
+    {key: "pnl", label: "רווח/הפסד $", fmt: "usd0", group: "", get: r => r.outcome.pnl_usd},
+    ...bt.columns.slice(12)];
+  document.getElementById("btWrap").innerHTML = table(cols, rows, {nKey: 16, empty: "לא היו המלצות בימי הבקטסט."});
+}
+
+async function refreshHistory(){
+  const j = await getJSON("journal.json");
+  if (!j){ document.getElementById("jWrap").innerHTML = '<p class="muted" style="padding:12px">עדיין אין תוצאות. היומן מתעדכן כל ערב.</p>'; return; }
+  const s = j.summary || {};
+  document.getElementById("jKpis").innerHTML = kpi(s.days ?? "-", "ימים") + kpi(s.picks ?? "-", "המלצות") + kpi(s.triggered ?? "-", "הופעלו") +
+    kpi(s.wins ?? "-", "ביעד") + kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R") + kpi(s.pnl_usd != null ? "$" + Math.round(s.pnl_usd).toLocaleString() : "-", "רווח/הפסד מצטבר");
+  const cols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"p_target",label:"% יעד שנחזה",fmt:"pct"},
+    {key:"p_stop",label:"% סטופ שנחזה",fmt:"pct"},{key:"trigger_time",label:"שעת כניסה",fmt:"time"},{key:"fill",label:"מחיר כניסה בפועל",fmt:"usd"},
+    {key:"result",label:"תוצאה",html:true,get:r=>`<span class="res-${r.result}">${RES_HE[r.result]||r.result}</span>`},
+    {key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},
+    {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}];
+  document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0});
+}
+
+let tab = "today";
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  tab = b.dataset.tab;
+  ["today","backtest","history"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  tick();
+});
+
+function clocks(){
+  const now = new Date().toISOString();
+  document.getElementById("clocks").textContent = `ניו יורק ${ny(now)} · ישראל ${il(now)}` + (DEMO ? " · מצב הדגמה" : "");
+}
+function activeWindow(){
+  const h = Number(new Date().toLocaleString("en-US", {timeZone: "America/New_York", hour: "2-digit", hour12: false}));
+  return h >= 6 && h < 12;
+}
+async function tick(){
+  clocks();
+  try {
+    if (tab === "today") await refreshToday();
+    if (tab === "backtest") await refreshBacktest();
+    if (tab === "history") await refreshHistory();
+  } catch (e) { document.getElementById("banner").innerHTML = `<div class="warn err">${esc(e.message)}</div>`; }
+}
+function toggleSettings(){ const s = document.getElementById("settings"); s.classList.toggle("hidden");
+  document.getElementById("tok").value = localStorage.getItem("gh_token") || ""; }
+function saveTok(){ localStorage.setItem("gh_token", document.getElementById("tok").value.trim()); toggleSettings(); tick(); }
+function clearTok(){ localStorage.removeItem("gh_token"); toggleSettings(); tick(); }
+
+tick();
+setInterval(clocks, 15000);
+(function loop(){ setTimeout(async () => { await tick(); loop(); }, activeWindow() ? 30000 : 120000); })();
+</script>
+</body>
+</html>

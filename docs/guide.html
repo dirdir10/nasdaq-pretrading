@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך – סוכן טרום-מסחר Nasdaq</title>
+<style>
+  body{margin:0;background:#f6f7f9;color:#16202a;font:15px/1.6 "Segoe UI",Arial,sans-serif}
+  header{background:#0f1b2a;color:#fff;padding:18px 28px}
+  header h1{margin:0;font-size:22px} header p{margin:4px 0 0;color:#b8c4d2;font-size:13px}
+  header a{color:#cfe0ff}
+  nav{background:#fff;border-bottom:1px solid #e3e7ec;padding:10px 28px;position:sticky;top:0;z-index:5;font-size:14px}
+  nav a{margin-left:16px;color:#1f5fbf;text-decoration:none;white-space:nowrap}
+  main{max-width:1100px;margin:0 auto;padding:10px 28px 60px}
+  section{background:#fff;border:1px solid #e3e7ec;border-radius:10px;padding:18px 22px;margin:18px 0}
+  h2{font-size:19px;margin:0 0 12px} h3{font-size:16px;margin:18px 0 8px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+  th,td{border:1px solid #e3e7ec;padding:6px 9px;text-align:right;vertical-align:top}
+  th{background:#eef2f6}
+  code{background:#f1f3f6;padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:embed;font-size:13px}
+  pre{background:#0f1b2a;color:#e8eef6;padding:14px;border-radius:8px;overflow:auto;direction:ltr;text-align:left;font-size:13px;line-height:1.45;white-space:pre-wrap}
+  pre.rtl{direction:rtl;text-align:right;background:#fbfcfd;color:#16202a;border:1px solid #e3e7ec}
+  .note{background:#fff8e6;border:1px solid #f1d9a6;border-radius:8px;padding:10px 14px;margin:10px 0}
+  .ok{background:#eef8f2;border:1px solid #bfe3cd;border-radius:8px;padding:10px 14px;margin:10px 0}
+  ol li,ul li{margin:4px 0}
+  .steps>li{margin:12px 0}
+  .muted{color:#5b6673;font-size:13px}
+  button.copy{float:left;border:1px solid #c9d1db;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+  .log td:first-child,.log td:nth-child(2){white-space:nowrap;direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
+  <p>גרסה local · נבנה אוטומטית 2026-11-27 15:51 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/YOUR_GITHUB_USER/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+</header>
+<nav>
+  <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
+  <a href="#before">לפני ההתקנה</a><a href="#install">התקנה</a><a href="#use">הפעלה ושימוש</a>
+  <a href="#updates">עדכונים אוטומטיים</a><a href="#trouble">תקלות</a><a href="#limits">מגבלות</a>
+  <a href="#changes">שינויים ועדכונים</a><a href="#prompt">הפרומפט המלא</a>
+</nav>
+<main>
+
+<section id="what">
+  <h2>מה הסוכן עושה</h2>
+  <p>בכל בוקר מסחר הסוכן סורק את כל המניות הרגילות הרשומות בנאסד"ק בשעות שלפני הפתיחה, ומחפש מניות שנפתחות בפער מחיר
+  עם נפח חריג וסיבה (קטליזטור). לכל מניה ברשימה הקצרה הוא מחשב מחיר כניסה, יעד ו-Stop loss, מריץ 10,000 סימולציות מונטה קרלו
+  שמבוססות על בקרים דומים מהשנתיים האחרונות, וקובע כמה מניות לקנות לפי התקציב. ההמלצות הסופיות מתפרסמות
+  <b>עד 09:20 שעון ניו יורק</b> בדשבורד ב-Chrome ובהודעת טלגרם.</p>
+  <ul>
+    <li><b>רץ לבד בענן</b> (GitHub Actions) גם כשהמחשב כבוי. אין צורך להשאיר שום דבר פתוח.</li>
+    <li><b>מקורות חינמיים בלבד</b>: Alpaca (תוכנית חינמית), Yahoo Finance, SEC, Nasdaq, FINRA. Gemini לניתוח חדשות הוא אופציונלי וחינמי.</li>
+    <li><b>סטטוס חי</b>: הדשבורד מציג כל שלב בזמן אמת: ממתין, רץ, הושלם, דולג או נכשל.</li>
+    <li><b>לומד מהעבר</b>: נרות יומיים של שנתיים, וספריית "בקרי פער" עם מה שקרה בפועל אחרי הפתיחה.</li>
+    <li><b>בודק את עצמו</b>: בקטסט על 5 ימי מסחר עוקבים, ויומן ערב שמשווה כל המלצה לתוצאה האמיתית.</li>
+  </ul>
+  <div class="note">הסוכן הוא כלי עזר לקבלת החלטות ולא ייעוץ השקעות. הוא לא מבצע עסקאות. ההחלטה על כל עסקה היא שלך.</div>
+</section>
+
+<section id="day">
+  <h2>יום טיפוסי</h2>
+  <table>
+    <tr><th>ניו יורק</th><th>ישראל*</th><th>מה קורה</th></tr>
+    <tr><td>07:30</td><td>14:30</td><td>הכנה: רשימת מניות, היסטוריה של שנתיים, עדכון ספריית הלמידה ואימון המודל</td></tr>
+    <tr><td>07:45</td><td>14:45</td><td>סריקה 1 – רשימה מקדימה מופיעה בדשבורד</td></tr>
+    <tr><td>08:20</td><td>15:20</td><td>סריקה 2 – הרשימה המקדימה מתעדכנת</td></tr>
+    <tr><td>09:01</td><td>16:01</td><td>סריקה סופית (נתונים עד 08:45), קטליזטורים, היסטוריה ומבנה הבוקר</td></tr>
+    <tr><td>09:06</td><td>16:06</td><td>אימות מחיר עדכני ב-Yahoo, מודל, תוכנית עסקה, מונטה קרלו, כמויות</td></tr>
+    <tr><td><b>עד 09:20</b></td><td><b>עד 16:20</b></td><td><b>המלצות סופיות בדשבורד ובטלגרם</b></td></tr>
+    <tr><td>09:30–10:30</td><td>16:30–17:30</td><td>חלון הכניסה: קונים רק אם המחיר שובר את מחיר הכניסה</td></tr>
+    <tr><td>17:35</td><td>00:35</td><td>יומן: מה קרה בפועל לכל המלצה (טלגרם + לשונית "יומן תוצאות")</td></tr>
+  </table>
+  <p class="muted">* בדרך כלל ישראל מקדימה את ניו יורק ב-7 שעות. בכמה שבועות במרץ ובסוף אוקטובר ההפרש הוא 6 שעות.
+  הסוכן תמיד עובד לפי שעון ניו יורק, כך שזה לא משפיע עליו.</p>
+</section>
+
+<section id="skills">
+  <h2>הסקילים ומה כל אחד מבצע</h2>
+  <table>
+<thead>
+<tr>
+<th>#</th>
+<th>סקיל</th>
+<th>קובץ</th>
+<th>תפקיד</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>מתזמר</td>
+<td>agent/main.py</td>
+<td>מריץ את כל השלבים לפי השעון, מונע ריצות כפולות, שומר על הדדליין, מפרסם סטטוס בכל שלב</td>
+</tr>
+<tr>
+<td>1</td>
+<td>לוח מסחר</td>
+<td>agent/data.py</td>
+<td>יום מסחר או חג, קיצור יום, שעת סגירה, ימי מסחר קודמים (pandas_market_calendars)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>רשימת מניות</td>
+<td>agent/data.py, providers.py</td>
+<td>nasdaqlisted.txt; בלי ETF, וורנטים, זכויות, יחידות, מניות בדיקה; שם חברה, סקטור, פלוט, שווי שוק</td>
+</tr>
+<tr>
+<td>3</td>
+<td>נתוני בוקר</td>
+<td>agent/data.py</td>
+<td>נרות דקה מ-04:00 לכל המניות (Alpaca SIP), איסוף מצטבר; מחיר עדכני, bid/ask מ-Yahoo</td>
+</tr>
+<tr>
+<td>4</td>
+<td>סורק פערים</td>
+<td>agent/pipeline.py</td>
+<td>פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע, סינון ודירוג, רשימה קצרה של עד 30</td>
+</tr>
+<tr>
+<td>5</td>
+<td>קטליזטורים</td>
+<td>agent/catalyst.py</td>
+<td>דיווחי SEC מאז סגירת אתמול, חדשות Yahoo; סוג קטליזטור, ציון 0–10, סימן דילול (הנפקה, ATM, S-3/424B, ספליט הפוך); Gemini אם יש מפתח, אחרת כללים</td>
+</tr>
+<tr>
+<td>6</td>
+<td>היסטוריה</td>
+<td>agent/features.py</td>
+<td>ATR, ממוצעים 20/50/200, מרחק משיא 52 שבועות, תשואה 5 ימים, התנהגות המניה בימי פער בשנתיים (המשך עלייה, סגירת פער, פתיחה→שיא, פתיחה→שפל), Short volume</td>
+</tr>
+<tr>
+<td>7</td>
+<td>מבנה הבוקר</td>
+<td>agent/features.py</td>
+<td>מעל VWAP, מרחק משיא הבוקר, שפלים עולים, מגמת נפח, דקות מאז השיא, ציון מבנה 0–10</td>
+</tr>
+<tr>
+<td>8</td>
+<td>מצב שוק</td>
+<td>agent/pipeline.py</td>
+<td>QQQ ו-SPY בטרום-מסחר, VIX, מכפיל לציון</td>
+</tr>
+<tr>
+<td>9</td>
+<td>למידה ודירוג</td>
+<td>agent/learn.py, pipeline.py</td>
+<td>ספריית בקרי פער של שנתיים, רגרסיה לוגיסטית (הסתברות להגיע ליעד לפני הסטופ), ציון 0–100</td>
+</tr>
+<tr>
+<td>10</td>
+<td>תוכנית עסקה</td>
+<td>agent/trade.py</td>
+<td>כניסה = שיא הבוקר + 0.2%; סטופ = הקרוב מבין 0.35×ATR ו-VWAP הבוקר; מינימום 0.6%, מקסימום 6%; יעד = +2R, יעד 2 = +3R; תוקף עד 10:30</td>
+</tr>
+<tr>
+<td>11</td>
+<td>מונטה קרלו</td>
+<td>agent/trade.py</td>
+<td>10,000 מסלולים; Block bootstrap מתשואות דקה של 150 הבקרים ההיסטוריים הדומים ביותר, מנורמלות ל-ATR של המניה; % יעד, % סטופ, % יציאה בזמן, תוחלת ב-R, אחוזונים</td>
+</tr>
+<tr>
+<td>12</td>
+<td>ניהול סיכונים</td>
+<td>agent/trade.py</td>
+<td>כמות = מינימום של (סיכון לעסקה ÷ R, תקרת פוזיציה, יתרת תקציב, 0.5% מהמחזור); תקרת סיכון יומית; עד 5 פוזיציות</td>
+</tr>
+<tr>
+<td>13</td>
+<td>פרסום</td>
+<td>agent/report.py, store.py</td>
+<td>latest.json ו-history בענף data, דשבורד, הודעת טלגרם</td>
+</tr>
+<tr>
+<td>14</td>
+<td>בקטסט ויומן</td>
+<td>agent/main.py</td>
+<td>בקטסט על 5 ימים עוקבים; יומן ערב עם התוצאה בפועל; כיול (Brier)</td>
+</tr>
+</tbody>
+</table>
+  <h3>סדר העמודות בדשבורד</h3>
+  <p>כל שורת מניה מתחילה ב: סימול · שם החברה · סקטור · מחיר כניסה · מחיר יעד · Stop loss · % הגעה ליעד (מונטה קרלו) ·
+  % הגעה ל-Stop/LIMIT (מונטה קרלו) · רווח למניה · כמות מניות לקנייה · עלות פוזיציה · הפסד משוער. אחריהם כל שאר הפרמטרים לפי סדר הסקילים
+  (84 עמודות בסך הכל).</p>
+</section>
+
+<section id="before">
+  <h2>מה צריך לפני ההתקנה</h2>
+  <table>
+    <tr><th>מה</th><th>איפה</th><th>עלות</th></tr>
+    <tr><td>Windows 11 + Google Chrome</td><td>יש לך</td><td>–</td></tr>
+    <tr><td>חשבון GitHub</td><td><a href="https://github.com/signup">github.com/signup</a></td><td>חינם</td></tr>
+    <tr><td>חשבון Alpaca (Paper Trading) + מפתחות API</td><td><a href="https://alpaca.markets">alpaca.markets</a> ← Sign up ← Paper Trading ← API Keys ← Generate</td><td>חינם, בלי הפקדה</td></tr>
+    <tr><td>בוט טלגרם</td><td>בטלגרם: <code>@BotFather</code> ← <code>/newbot</code> ← שומרים את ה-token (אפשר גם בוט קיים)</td><td>חינם</td></tr>
+    <tr><td>מפתח Gemini (אופציונלי)</td><td><a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a></td><td>חינם</td></tr>
+  </table>
+  <p class="muted">Git ו-GitHub CLI מותקנים אוטומטית על ידי סקריפט ההתקנה (דרך winget).</p>
+</section>
+
+<section id="install">
+  <h2>התקנה צעד אחר צעד (פעם אחת, כ-15 דקות)</h2>
+  <ol class="steps">
+    <li><b>ודא שהקבצים בתיקייה</b> <code>E:\Documents\AI Projects\Nasdaq pre-trading</code> (התיקיות agent, docs, tools ועוד).</li>
+    <li><b>פתח PowerShell בתיקייה</b>: בסייר הקבצים, לחץ בתוך התיקייה עם הכפתור הימני ← "Open in Terminal".</li>
+    <li><b>הרץ את ההתקנה</b>:
+      <pre>powershell -ExecutionPolicy Bypass -File tools\install.ps1</pre></li>
+    <li><b>התחברות ל-GitHub</b>: נפתח דפדפן. מאשרים את ההתחברות (פעם אחת בלבד).</li>
+    <li><b>שם המאגר</b>: Enter משאיר את ברירת המחדל <code>nasdaq-pretrading</code>.
+      המאגר נוצר <b>ציבורי</b>, כי רק במאגר ציבורי דקות הריצה בענן חינמיות ללא הגבלה. המפתחות והטוקנים נשמרים מוצפנים ב-GitHub Secrets ולא נראים לאף אחד.</li>
+    <li><b>מפתחות</b>: הסקריפט מבקש מפתח Alpaca (ID ו-Secret), token של טלגרם, ומייל (ש-SEC דורש).
+      אחרי ה-token שלח הודעה כלשהי לבוט בטלגרם ולחץ Enter; מזהה הצ'אט מזוהה אוטומטית ונשלחת הודעת בדיקה.
+      מפתח Gemini אופציונלי (Enter לדילוג).</li>
+    <li><b>הסקריפט משלים לבד</b>: מפעיל את הדשבורד (GitHub Pages), מריץ בדיקות, מתחיל את בניית ההיסטוריה של שנתיים
+      ואת הבקטסט הראשון (30–60 דקות, ההתקדמות מוצגת בלשונית "בקטסט" ובטלגרם), רושם משימת סנכרון אוטומטית כל 5 דקות,
+      יוצר קיצור דרך "Nasdaq Agent" על שולחן העבודה ופותח את הדשבורד ב-Chrome.</li>
+    <li><b>סיום</b>: מהבוקר הבא הסוכן רץ לבד. כתובת הדשבורד: <a href="https://YOUR_GITHUB_USER.github.io/nasdaq-pretrading/">https://YOUR_GITHUB_USER.github.io/nasdaq-pretrading/</a></li>
+  </ol>
+  <div class="ok">אפשר להריץ את ההתקנה שוב בכל עת. היא מדלגת על מה שכבר הוגדר.</div>
+</section>
+
+<section id="use">
+  <h2>הפעלה ושימוש יומי</h2>
+  <h3>מה קורה לבד</h3>
+  <ul>
+    <li>כל יום מסחר בבוקר: ריצה מלאה וסטטוס חי בדשבורד; עד 09:20 NY המלצות בדשבורד ובטלגרם.</li>
+    <li>בחגים ובסופי שבוע: הסוכן מזהה שהשוק סגור ומסמן "שוק סגור". בימים מקוצרים הוא מציג את שעת הסגירה.</li>
+    <li>כל ערב: יומן תוצאות. כל שבת: בקטסט מעודכן על 5 ימי המסחר האחרונים.</li>
+  </ul>
+  <h3>קריאת הדשבורד</h3>
+  <ul>
+    <li><b>סטטוס הסוכן</b>: כרטיס לכל שלב. נקודה כחולה מהבהבת = רץ עכשיו; ירוק = הושלם; אפור = דולג; אדום = נכשל (עם הסבר).</li>
+    <li><b>המלצות</b>: 12 העמודות הראשונות מודגשות ונשארות קבועות בצד, ואפשר לגלול ימינה ושמאלה לכל שאר הנתונים. כותרת העמודה מראה לאיזה סקיל היא שייכת.</li>
+    <li><b>מניות שנבדקו ולא נבחרו</b>: כל מניה מהרשימה הקצרה עם הסיבה שלא נבחרה.</li>
+    <li><b>בקטסט</b> ו<b>יומן תוצאות</b>: מה הסוכן חזה מול מה שקרה בפועל.</li>
+  </ul>
+  <h3>שינוי הגדרות</h3>
+  <p>פותחים את <code>config.yaml</code> בתיקייה (בפנקס רשימות או ב-VS Code), משנים ושומרים. לדוגמה:
+  <code>total_usd</code> (תקציב), <code>risk_per_trade_pct</code> (סיכון לעסקה), <code>max_positions</code>, <code>min_gap_pct</code>.
+  תוך 5 דקות השינוי עולה ל-GitHub, עובר בדיקות, ומשמש מהריצה הבאה. לא צריך להתקין שום דבר.</p>
+  <h3>הרצה ידנית (אופציונלי)</h3>
+  <p>במאגר ב-GitHub ← Actions ← בוחרים <code>morning</code>, <code>backtest</code> או <code>journal</code> ← Run workflow.
+  בבקטסט אפשר לבחור תאריך סיום ומספר ימים.</p>
+  <h3>הרצה מקומית לבדיקה (אופציונלי, דורש Python)</h3>
+  <pre>pip install -r requirements.txt
+python -m agent.main demo        # הכל על נתונים סינתטיים, בלי מפתחות
+start chrome "docs\index.html?demo=1"</pre>
+</section>
+
+<section id="updates">
+  <h2>איך עובדים העדכונים האוטומטיים</h2>
+  <ol>
+    <li>שינוי בתיקייה במחשב (או ישירות ב-GitHub) עולה ל-GitHub תוך 5 דקות (משימה מתוזמנת <code>NasdaqAgentSync</code>, רצה מוסתרת).
+      קובצי התזמון בענן נערכים בתיקייה <code>workflows</code>, והסנכרון מעתיק אותם אוטומטית ל-<code>.github\workflows</code>.</li>
+    <li>GitHub מריץ בדיקות אוטומטיות וריצת הדגמה מלאה (<code>ci.yml</code>).</li>
+    <li>אם הכל עבר, הגרסה מסומנת <code>stable</code> והריצות הבאות משתמשות בה. אם משהו נכשל, הסוכן ממשיך עם הגרסה הקודמת ונשלחת התראה לטלגרם.</li>
+    <li>המדריך הזה נבנה מחדש אוטומטית, כולל הפרומפט המלא, ההגדרות הנוכחיות ויומן השינויים, ומסתנכרן חזרה לתיקייה.</li>
+  </ol>
+  <p class="muted">לוג הסנכרון המקומי: <code>tools\sync.log</code>.</p>
+</section>
+
+<section id="trouble">
+  <h2>מתי צריך להתערב, ותקלות נפוצות</h2>
+  <table>
+    <tr><th>מה רואים</th><th>מה עושים</th></tr>
+    <tr><td>הודעת טלגרם "ריצת הבוקר נכשלה"</td><td>לוחצים על הקישור ללוג. ברוב המקרים מדובר בתקלה זמנית, והריצה של מחר תעבוד. אם השגיאה היא <code>Alpaca 401/403</code>, המפתח בוטל: מייצרים מפתח חדש ב-Alpaca ומריצים שוב את <code>install.ps1</code> אחרי מחיקת הסוד הישן ב-GitHub (Settings ← Secrets).</td></tr>
+    <tr><td>בדשבורד: "מגבלת בקשות"</td><td>הגדרות ← מדביקים GitHub token לקריאה בלבד (Fine-grained, Contents: Read-only).</td></tr>
+    <tr><td>אין הודעות בטלגרם</td><td>בודקים שהבוט לא נחסם, ושה-chat id נכון (Settings ← Secrets ← TELEGRAM_CHAT_ID).</td></tr>
+    <tr><td>שינוי בתיקייה לא עולה</td><td>פותחים את <code>tools\sync.log</code>. אם כתוב CONFLICT, ערכת את אותו קובץ גם ב-GitHub; משאירים גרסה אחת ושומרים שוב.</td></tr>
+    <tr><td>המלצות מסומנות "תוצאה חלקית"</td><td>חלק מהשלבים דולגו כדי לעמוד בדדליין של 09:20 (בדרך כלל עיכוב בהתחלת הריצה ב-GitHub). זה לא דורש פעולה.</td></tr>
+    <tr><td>Yahoo לא מחזיר נתונים</td><td>הסוכן ממשיך בלעדיו: שם וסקטור מגיעים מ-SEC, והמחירים מ-Alpaca באיחור של 15 דקות. זה מסומן בעמודה "מחיר עדכני".</td></tr>
+  </table>
+</section>
+
+<section id="limits">
+  <h2>מגבלות שכדאי להכיר</h2>
+  <ul>
+    <li><b>עיכוב של 15 דקות</b>: בתוכנית החינמית של Alpaca הסריקה הסופית רואה נתונים עד 08:45. המחיר העדכני מאומת ב-Yahoo לרשימה הקצרה בלבד.</li>
+    <li><b>Yahoo לא רשמי</b>: הוא עלול להיחסם או להשתנות בלי הודעה, והסוכן בנוי כך שימשיך גם בלעדיו.</li>
+    <li><b>תזמון GitHub</b>: ריצות מתוזמנות עלולות להתחיל באיחור של כמה דקות. לכן יש כמה זמני התחלה, וההכנה מתחילה ב-07:30.</li>
+    <li><b>בקטסט של 5 ימים</b> בודק שהסוכן עובד מקצה לקצה. הוא מדגם קטן מדי כדי להוכיח יתרון סטטיסטי; היומן המצטבר נותן תמונה טובה יותר עם הזמן.</li>
+    <li><b>הטיית שורדים</b>: רשימת המניות היא הרשימה של היום, כך שמניות שנמחקו מהמסחר חסרות בהיסטוריה.</li>
+    <li><b>מאגר ציבורי</b>: הקוד וההמלצות גלויים. המפתחות מוצפנים ולא נראים.</li>
+    <li><b>23/5</b>: נאסד"ק מוסיפה סשן לילה (21:00–04:00) מ-6 בדצמבר 2026. הסוכן מתחיל לאסוף נתונים מ-04:00, ושינוי בעתיד יירשם כאן.</li>
+  </ul>
+</section>
+
+<section id="changes">
+  <h2>שינויים ועדכונים</h2>
+  <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-11-27 · גרסה 1.0 – בנייה ראשונה</h2>
+<ul>
+<li>14 סקילים + מתזמר: לוח מסחר, רשימת מניות, נתוני בוקר, סורק פערים, קטליזטורים, היסטוריה, מבנה הבוקר,
+  מצב שוק, למידה ודירוג, תוכנית עסקה, מונטה קרלו, ניהול סיכונים, פרסום, בקטסט ויומן.</li>
+<li>מקורות חינמיים בלבד: Alpaca Basic (SIP בעיכוב 15 דקות), Yahoo Finance, SEC EDGAR, Nasdaq Trader, FINRA; Gemini אופציונלי.</li>
+<li>המלצות סופיות עד 09:20 NY; סריקות ב-07:45, 08:20 ו-09:01; אימות מחיר ב-Yahoo ב-09:06.</li>
+<li>למידה משנתיים: היסטוריה יומית וספריית בקרי פער עם נרות דקה ותוצאה בפועל; רגרסיה לוגיסטית; מונטה קרלו על בסיס בקרים דומים.</li>
+<li>בקטסט על 5 ימי מסחר עוקבים (ידני, אוטומטי בשבת, ובהתקנה).</li>
+<li>ריצה בענן (GitHub Actions) גם כשהמחשב כבוי; דשבורד ב-Chrome עם סטטוס חי לכל שלב; הודעה לטלגרם.</li>
+<li>סנכרון אוטומטי של התיקייה E:\Documents\AI Projects\Nasdaq pre-trading עם GitHub כל 5 דקות; שינוי נכנס לשימוש רק אחרי שעבר בדיקות.</li>
+<li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
+</ul>
+  <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
+  <p class="muted">עדיין אין היסטוריית Git (תופיע אחרי ההתקנה).</p>
+</section>
+
+<section id="prompt">
+  <h2>הפרומפט המלא של הסוכן <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('ptext').innerText);this.textContent='הועתק'">העתק</button></h2>
+  <p class="muted">מתעדכן אוטומטית בכל שינוי (מהקובץ AGENT_PROMPT.md, ובסופו ההגדרות הנוכחיות מ-config.yaml).</p>
+  <pre class="rtl" id="ptext"># הפרומפט המלא של סוכן טרום-המסחר (Nasdaq Pre-Trading Agent)
+
+&gt; זהו האפיון המלא של הסוכן. הוא מתאר כל דרישה, וממנו אפשר לבנות את הסוכן מחדש או לשנות אותו.
+&gt; כלל תחזוקה: כל שינוי בקוד או בהגדרות מחייב עדכון של הקובץ הזה ושל CHANGELOG.md באותו commit.
+&gt; הקובץ docs/guide.html נבנה מחדש אוטומטית בכל שינוי, ומציג את הפרומפט הזה, את ההגדרות הנוכחיות ואת כל השינויים.
+
+## 1. מטרה
+
+בנה סוכן אוטונומי שסורק כל בוקר מסחר את כלל המניות הרגילות הרשומות בנאסד&quot;ק בשעות שלפני הפתיחה (Pre-Market),
+מזהה מניות שצפויות לעלות בתחילת יום המסחר, ומפרסם המלצות קנייה סופיות **עד 09:20 שעון ניו יורק**
+(10 דקות לפני הפתיחה ב-09:30). לכל מניה: מחיר כניסה, מחיר יעד, מחיר Stop loss, הסתברויות ממונטה קרלו,
+כמות מניות לפי התקציב, עלות ההפסד המשוער, וכל הנתונים של כל הסקילים.
+הסוכן הוא כלי עזר לקבלת החלטות. הוא לא מבצע עסקאות ולא מהווה ייעוץ השקעות.
+
+## 2. אילוצים מחייבים
+
+1. **מקורות מידע חינמיים בלבד**: Alpaca Market Data (תוכנית Basic החינמית: נרות SIP של כל הבורסות מ-2016,
+   בלי 15 הדקות האחרונות, 200 קריאות לדקה), Yahoo Finance (yfinance, לא רשמי), SEC EDGAR, Nasdaq Trader
+   (רשימת מניות, עצירות מסחר), FINRA (Short volume). אופציונלי: Gemini API בתוכנית החינמית לניתוח חדשות.
+2. **אוטונומיה מלאה**: הסוכן רץ בענן (GitHub Actions) גם כשהמחשב כבוי, בלי התערבות ידנית.
+   התערבות נדרשת רק כשאין ברירה (מפתח שפג, התראת כשל בטלגרם).
+3. **תצוגה**: דפדפן Chrome ב-Windows 11. דשבורד (GitHub Pages) שמציג סטטוס חי של כל שלב בריצה, המלצות,
+   בקטסט ויומן תוצאות. בנוסף, הודעה לטלגרם של המשתמש עם ההמלצות.
+4. **תיקיית הפרויקט**: `E:\Documents\AI Projects\Nasdaq pre-trading`. התיקייה מסונכרנת אוטומטית עם GitHub כל 5 דקות.
+   כל שינוי בה עובר בדיקות אוטומטיות בענן, ואם הוא עובר, הריצות המתוזמנות משתמשות בו (תג stable). בלי התקנה ידנית.
+5. **דדליין**: ההמלצות הסופיות מתפרסמות עד 09:20 NY. אם הזמן אוזל, מתפרסמת תוצאה חלקית ומסומנת ככזו.
+6. **בקטסט**: על 5 ימי מסחר עוקבים בלבד (ברירת המחדל: 5 ימי המסחר האחרונים). כל יום נבדק כאילו השעה
+   היא 09:01 של אותו יום, רק עם מידע שהיה זמין אז. אחר כך משווים לתוצאה האמיתית בין 09:30 ל-11:00.
+7. **למידה מהיסטוריה**: הסוכן לומד מהשנתיים האחרונות: נרות יומיים של כל המניות, וספריית &quot;בקרי פער&quot;
+   (כל בוקר שבו מניה נפתחה בפער של 4% ומעלה) עם נרות דקה, התוכנית שהסוכן היה בונה והתוצאה בפועל.
+8. **מסמך HTML** (docs/guide.html): מה הסוכן עושה, הוראות התקנה והפעלה צעד אחר צעד, כל שינוי ועדכון,
+   והפרומפט המלא הזה, שמתעדכן בכל שינוי.
+
+## 3. לוח זמנים יומי (שעון ניו יורק)
+
+| שעה | פעולה |
+| --- | --- |
+| 06:50–08:05 | טריגרים מתוזמנים ב-GitHub (כמה זמני התחלה כדי לכסות עיכובים ושעון קיץ/חורף). ריצה מוקדמת מדי יוצאת; ריצה כפולה יוצאת |
+| 07:30 | הכנה: רשימת מניות, היסטוריה יומית של שנתיים, עדכון ספריית הלמידה, אימון המודל |
+| 07:45 | סריקה 1 (רשימה מקדימה מוצגת בדשבורד) |
+| 08:20 | סריקה 2 (רשימה מקדימה מתעדכנת) |
+| 09:01 | סריקה סופית על נתונים עד 08:45 (עיכוב 15 דקות של התוכנית החינמית) |
+| 09:01–09:06 | קטליזטורים, פרטי חברה, היסטוריה ומבנה הבוקר |
+| 09:06 | אימות מחיר עדכני ב-Yahoo לרשימה הקצרה |
+| 09:06–09:14 | מודל, תוכנית עסקה, מונטה קרלו, ניהול סיכונים |
+| עד 09:20 | פרסום בדשבורד ובטלגרם (דדליין קשיח) |
+| 17:35 | יומן: מה קרה בפועל להמלצות של היום (טלגרם + דשבורד) |
+| שבת | בקטסט אוטומטי על 5 ימי המסחר האחרונים |
+
+## 4. הסקילים (מודולים) ומה כל אחד מבצע
+
+| # | סקיל | קובץ | תפקיד |
+| --- | --- | --- | --- |
+| 0 | מתזמר | agent/main.py | מריץ את כל השלבים לפי השעון, מונע ריצות כפולות, שומר על הדדליין, מפרסם סטטוס בכל שלב |
+| 1 | לוח מסחר | agent/data.py | יום מסחר או חג, קיצור יום, שעת סגירה, ימי מסחר קודמים (pandas_market_calendars) |
+| 2 | רשימת מניות | agent/data.py, providers.py | nasdaqlisted.txt; בלי ETF, וורנטים, זכויות, יחידות, מניות בדיקה; שם חברה, סקטור, פלוט, שווי שוק |
+| 3 | נתוני בוקר | agent/data.py | נרות דקה מ-04:00 לכל המניות (Alpaca SIP), איסוף מצטבר; מחיר עדכני, bid/ask מ-Yahoo |
+| 4 | סורק פערים | agent/pipeline.py | פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע, סינון ודירוג, רשימה קצרה של עד 30 |
+| 5 | קטליזטורים | agent/catalyst.py | דיווחי SEC מאז סגירת אתמול, חדשות Yahoo; סוג קטליזטור, ציון 0–10, סימן דילול (הנפקה, ATM, S-3/424B, ספליט הפוך); Gemini אם יש מפתח, אחרת כללים |
+| 6 | היסטוריה | agent/features.py | ATR, ממוצעים 20/50/200, מרחק משיא 52 שבועות, תשואה 5 ימים, התנהגות המניה בימי פער בשנתיים (המשך עלייה, סגירת פער, פתיחה→שיא, פתיחה→שפל), Short volume |
+| 7 | מבנה הבוקר | agent/features.py | מעל VWAP, מרחק משיא הבוקר, שפלים עולים, מגמת נפח, דקות מאז השיא, ציון מבנה 0–10 |
+| 8 | מצב שוק | agent/pipeline.py | QQQ ו-SPY בטרום-מסחר, VIX, מכפיל לציון |
+| 9 | למידה ודירוג | agent/learn.py, pipeline.py | ספריית בקרי פער של שנתיים, רגרסיה לוגיסטית (הסתברות להגיע ליעד לפני הסטופ), ציון 0–100 |
+| 10 | תוכנית עסקה | agent/trade.py | כניסה = שיא הבוקר + 0.2%; סטופ = הקרוב מבין 0.35×ATR ו-VWAP הבוקר; מינימום 0.6%, מקסימום 6%; יעד = +2R, יעד 2 = +3R; תוקף עד 10:30 |
+| 11 | מונטה קרלו | agent/trade.py | 10,000 מסלולים; Block bootstrap מתשואות דקה של 150 הבקרים ההיסטוריים הדומים ביותר, מנורמלות ל-ATR של המניה; % יעד, % סטופ, % יציאה בזמן, תוחלת ב-R, אחוזונים |
+| 12 | ניהול סיכונים | agent/trade.py | כמות = מינימום של (סיכון לעסקה ÷ R, תקרת פוזיציה, יתרת תקציב, 0.5% מהמחזור); תקרת סיכון יומית; עד 5 פוזיציות |
+| 13 | פרסום | agent/report.py, store.py | latest.json ו-history בענף data, דשבורד, הודעת טלגרם |
+| 14 | בקטסט ויומן | agent/main.py | בקטסט על 5 ימים עוקבים; יומן ערב עם התוצאה בפועל; כיול (Brier) |
+
+## 5. סדר העמודות בדפדפן (חובה)
+
+כל שורת מניה מתחילה בשדות האלה, בסדר הזה:
+1. סימול המניה בבורסה
+2. שם החברה המלא
+3. סקטור
+4. מחיר כניסה
+5. מחיר יעד
+6. מחיר Stop loss
+7. % ההסתברות להגעה למחיר היעד (מונטה קרלו)
+8. % ההסתברות להגעה למחיר ה-Stop/LIMIT (מונטה קרלו)
+9. רווח למניה (יעד פחות כניסה)
+10. כמות המניות לקנייה לפי התקציב
+11. סך עלות הפוזיציה
+12. סך ההפסד המשוער (אם נפגע הסטופ)
+
+אחריהם כל שאר הפרמטרים של הסקילים, לפי סדר הסקילים 1 עד 12 (הרשימה המלאה ב-agent/report.py → COLUMNS).
+
+## 6. כללי בחירה
+
+מניה מומלצת רק אם: התוכנית בתוך מגבלת הסיכון; תוחלת מונטה קרלו ≥ 0.10R אחרי עלויות; אין סימן דילול;
+אין עצירת מסחר; מרווח bid/ask ≤ 1%. הדירוג: 45% הסתברות המודל, 35% תוחלת מונטה קרלו, 20% ציון קטליזטור,
+כפול מכפיל מצב השוק. אם אין מניה שעומדת בכללים, הפלט הוא &quot;אין המלצה היום&quot;, וזו תוצאה תקינה.
+
+## 7. ארכיטקטורה ותפעול
+
+- קוד: Python 3.12. תלויות: requirements.txt.
+- ענן: GitHub Actions (מאגר ציבורי, דקות חינם): morning.yml, journal.yml, backtest.yml (כולל bootstrap), ci.yml.
+  העותקים לעריכה נמצאים בתיקייה workflows/; ההתקנה והסנכרון מעתיקים אותם ל-.github/workflows/ (שממנה GitHub מריץ).
+- סודות (GitHub Secrets): ALPACA_KEY_ID, ALPACA_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SEC_USER_AGENT, GEMINI_API_KEY (אופציונלי).
+- תוצאות וסטטוס: ענף `data` במאגר (status.json, latest.json, history/, journal.json, backtest.json, backtest_status.json).
+- דשבורד: docs/index.html ב-GitHub Pages. קורא את ענף data דרך GitHub API עם ETag (תשובות 304 לא נספרות במגבלה).
+  מתעדכן כל 30 שניות בין 06:00 ל-12:00 NY, וכל 2 דקות בשאר הזמן.
+- מטמון: תיקיית cache/ נשמרת ב-actions/cache (היסטוריה יומית וספריית הלמידה), ומתעדכנת באופן מצטבר.
+- עמידות: כל מקור נתונים נכשל &quot;בשקט&quot; עם אזהרה; ריצה כפולה יוצאת; תוצאה חלקית לפני הדדליין; התראת טלגרם על כשל;
+  שינוי שנכשל בבדיקות לא נכנס לשימוש; כל ריצה מפעילה מחדש את התזמונים האחרים (נגד השבתה אחרי 60 יום).
+- מקומי: tools/install.ps1 (התקנה חד-פעמית), tools/sync.ps1 + משימה מתוזמנת NasdaqAgentSync (סנכרון כל 5 דקות).
+- הדגמה ובדיקות: `python -m agent.main demo` מריץ הכל על נתונים סינתטיים; `pytest` לבדיקות יחידה.
+
+## 8. כללי תחזוקה
+
+1. כל שינוי: לעדכן את CHANGELOG.md (תאריך, מה ולמה) ואת הקובץ הזה אם השתנתה דרישה או התנהגות.
+2. לא לשבור את סדר העמודות שבסעיף 5.
+3. כל חישוב שמשמש את הריצה החיה חייב לשמש גם את הבקטסט ואת ספריית הלמידה (agent/features.py, agent/trade.py).
+4. אסור להשתמש במידע שלא היה זמין בזמן ההחלטה (בבקטסט ובספרייה).
+5. רק מקורות חינמיים.
+
+## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
+
+גרסה local, נבנה 2026-11-27 15:51 (שעון ישראל)
+
+```yaml
+# ============================================================
+#  Nasdaq Pre-Trading Agent - settings
+#  Every change here is picked up automatically on the next run.
+#  All times are New York time (America/New_York).
+# ============================================================
+
+github:
+  owner: &quot;YOUR_GITHUB_USER&quot;        # filled in by tools/install.ps1
+  repo: &quot;nasdaq-pretrading&quot;
+  data_branch: &quot;data&quot;              # results/status branch (written by the agent)
+
+budget:
+  total_usd: 10000                 # total trading budget
+  risk_per_trade_pct: 1.0          # max loss per trade, % of budget
+  max_position_pct: 25             # max cost of one position, % of budget
+  max_positions: 5                 # max recommendations per day
+  daily_max_loss_r: 3              # sum of risk across picks, in units of one trade&#x27;s risk
+
+schedule:
+  wake_earliest: &quot;06:50&quot;           # runs that start earlier wait; later than hard_deadline exit
+  prep_start: &quot;07:30&quot;              # history, model, regime
+  scans: [&quot;07:45&quot;, &quot;08:20&quot;, &quot;09:01&quot;]   # last one is the final scan
+  yahoo_check: &quot;09:06&quot;             # live price check for the shortlist
+  publish_target: &quot;09:14&quot;          # aim to publish here
+  hard_deadline: &quot;09:20&quot;           # partial results are published no later than this
+  window_end: &quot;11:00&quot;              # trade window for targets / time stop
+  journal_time: &quot;17:30&quot;            # evening outcome check
+
+data:
+  sip_delay_minutes: 16            # Alpaca free plan: SIP data older than 15 min only
+  daily_history_days: 730          # ~2 years of daily bars
+  library_days: 500                # ~2 years of gap-day minute bars (built once, then incremental)
+  library_max_events_per_day: 120
+  yahoo_enabled: true
+  gemini_model: &quot;gemini-2.5-flash&quot; # optional free LLM for catalysts (GEMINI_API_KEY secret)
+
+filters:
+  min_price: 2.0
+  max_price: 200.0
+  min_gap_pct: 4.0
+  min_pm_volume: 100000
+  min_pm_dollar_volume: 1000000
+  min_pm_vol_pct_of_avg: 5.0       # pre-market volume as % of 20-day average daily volume
+  min_avg_volume_20d: 300000
+  max_spread_pct: 1.0
+  shortlist_size: 30
+
+plan:
+  entry_buffer_pct: 0.2            # entry = pre-market high + 0.2% (min 1 cent)
+  stop_atr_frac: 0.35              # stop distance = 0.35 x daily ATR14 ...
+  stop_vwap_buffer_pct: 0.3        # ... or just under pre-market VWAP, whichever is closer
+  min_risk_pct: 0.6                # stop at least 0.6% below entry
+  max_risk_pct: 6.0                # skip if the stop would be more than 6% away
+  target_r: 2.0                    # target = entry + 2R
+  target2_r: 3.0
+
+montecarlo:
+  paths: 10000
+  block: 5
+  neighbors: 150
+  min_neighbors: 30
+  min_ev_r: 0.10                   # minimum expected value (in R) to recommend
+  cost_pct: 0.10                   # round-trip cost/slippage assumption
+
+backtest:
+  days: 5                          # consecutive trading days
+```
+</pre>
+</section>
+
+</main>
+</body>
+</html>

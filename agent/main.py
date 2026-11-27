@@ -1,0 +1,304 @@
+"""Skill 0 – the orchestrator.
+
+    python -m agent.main morning      # live run (GitHub Actions, every trading morning)
+    python -m agent.main journal      # evening: what really happened to today's picks
+    python -m agent.main backtest     # 5 consecutive trading days (config: backtest.days)
+    python -m agent.main bootstrap    # first install: build 2-year history + library, then backtest
+    python -m agent.main demo         # full run on synthetic data, no keys needed
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date, datetime, timedelta
+
+import pandas as pd
+
+from . import data as D, report
+from .demo import DemoProvider
+from .learn import Model, data_cutoff, update_library
+from .pipeline import Context, MorningRun
+from .providers import RealProvider
+from .status import StatusBoard
+from .store import Store
+from .trade import simulate_outcome
+from .util import NY, SimClock, hhmm, load_config, log, now_ny, setup_logging, sleep_until
+
+
+def dashboard_url(cfg):
+    g = cfg["github"]
+    return f"https://{g['owner']}.github.io/{g['repo']}/"
+
+
+def make_provider(cfg, demo: bool, demo_end: date | None = None):
+    return DemoProvider(cfg, end=demo_end) if demo else RealProvider(cfg)
+
+
+# ================================================================ morning
+def morning(cfg, demo=False, force=False):
+    clock = SimClock(hhmm(now_ny().date(), "06:55")) if demo else None
+    now = clock.now() if clock else now_ny()
+    day = now.date()
+    store = Store(cfg, mode="local" if demo else None)
+    prev = store.read("status.json") or {}
+    if not force and prev.get("date") == day.isoformat() and prev.get("kind") == "morning":
+        if prev.get("overall") in ("done", "partial", "closed"):
+            log.info("today's run already finished (%s) – exiting", prev["overall"])
+            return 0
+        if prev.get("overall") == "running":
+            upd = datetime.fromisoformat(prev["updated"])
+            if (now - upd).total_seconds() < 600:
+                log.info("another run is active – exiting")
+                return 0
+    deadline = hhmm(day, cfg["schedule"]["hard_deadline"])
+    if not force and not demo and now < hhmm(day, cfg["schedule"]["wake_earliest"]):
+        log.info("too early (%s NY) – a later scheduled run will start the day", now.strftime("%H:%M"))
+        return 0
+    if not force and not demo and now > deadline:
+        log.info("too late for today (%s) – exiting", now.strftime("%H:%M"))
+        return 0
+
+    provider = make_provider(cfg, demo, demo_end=day)
+    status = StatusBoard(store, day, "morning", clock=clock)
+    status.start("wake")
+    sess = D.session_info(day)
+    if sess is None:
+        status.done("wake", "השוק סגור היום")
+        store.write({"latest.json": {"date": day.isoformat(), "stage": "closed", "picks": [], "watchlist": [],
+                                     "columns": report.columns_meta()}}, "closed")
+        status.finish("closed", "אין מסחר היום")
+        return 0
+    status.done("wake", f"יום מסחר. פתיחה 09:30, סגירה {sess['close'].strftime('%H:%M')}. "
+                f"דדליין להמלצות {cfg['schedule']['hard_deadline']}")
+    if clock is None:
+        sleep_until(hhmm(day, cfg["schedule"]["prep_start"]))
+    else:
+        clock.advance_to(hhmm(day, cfg["schedule"]["prep_start"]))
+
+    ctx = Context(cfg, provider, store)
+    run = MorningRun(ctx, day, status=status, clock=clock, mode="live")
+    result = {"picks": [], "watchlist": []}
+    try:
+        run.prepare()
+        from .features import stats_as_of
+        st = stats_as_of(ctx.dfeat, day)
+        f = cfg["filters"]
+        syms = list(st[(st["avg_vol20"] >= f["min_avg_volume_20d"] * 0.5)
+                       & st["prev_close"].between(f["min_price"] * 0.5, f["max_price"] * 1.5)].index)
+        collector = D.PremarketCollector(provider, day, syms)
+        scans = cfg["schedule"]["scans"]
+        sl = None
+        for i, t in enumerate(scans):
+            sid = f"scan{i + 1}"
+            at = hhmm(day, t)
+            final = i == len(scans) - 1
+            if not final and (clock.now() if clock else now_ny()) > at + timedelta(minutes=10):
+                status.skip(sid, "דולג (הריצה התחילה מאוחר)")
+                continue
+            sleep_until(at, clock)
+            if run.urgent() and not final:
+                status.skip(sid, "דולג: קרוב לדדליין")
+                continue
+            if i == 0:
+                status.start("regime")
+            sl = run.scan(sid, collector, max(at, clock.now() if clock else now_ny()))
+            status.done("regime", f"{run.regime.get('regime')} · QQQ {run.regime.get('qqq_gap_pct') or 0:+.2f}% · "
+                        f"VIX {run.regime.get('vix') or '-'}")
+            if not final:
+                from .report import clean_row
+                pre = [clean_row(dict(r, symbol=s)) for s, r in sl.iterrows()]
+                store.write({"latest.json": run.doc({"watchlist": pre}, f"preliminary_{sid}")}, f"watchlist {sid}")
+            if clock:
+                clock.tick(40)
+        if sl is not None and len(sl):
+            result = run.analyze(sl, collector)
+        else:
+            for sid in ("catalyst", "history", "quote", "score", "plan", "mc", "risk"):
+                status.skip(sid, "אין מניות ברשימה הקצרה")
+    except Exception as e:  # noqa: BLE001 - always publish something before the deadline
+        log.exception("morning run failed")
+        status.warn(f"שגיאה: {type(e).__name__}: {e}")
+        run.partial = True
+    # skill 13 - publish
+    status.start("publish")
+    doc = run.doc(result, "final")
+    hist = f"history/{day.isoformat()}.json"
+    store.write({"latest.json": doc, hist: doc}, f"recommendations {day}")
+    sent = report.send_telegram(report.telegram_text(doc, dashboard_url(cfg)))
+    on_time = (clock.now() if clock else now_ny()) <= hhmm(day, cfg["schedule"]["hard_deadline"])
+    status.done("publish", f"{len(doc['picks'])} המלצות פורסמו ב-{(clock.now() if clock else now_ny()).strftime('%H:%M')}"
+                f"{'' if on_time else ' (אחרי הדדליין!)'} · טלגרם: {'נשלח' if sent else 'לא נשלח'}")
+    overall = "partial" if (run.partial or not on_time) else "done"
+    status.finish(overall, "הסתיים" if overall == "done" else "הסתיים עם אזהרות")
+    return 0
+
+
+# ================================================================ journal
+def journal(cfg, day: date | None = None, demo=False):
+    day = day or now_ny().date()
+    store = Store(cfg, mode="local" if demo else None)
+    doc = store.read(f"history/{day.isoformat()}.json")
+    if not doc or not doc.get("picks"):
+        log.info("no picks to evaluate for %s", day)
+        return 0
+    provider = make_provider(cfg, demo, demo_end=day)
+    syms = [p["symbol"] for p in doc["picks"]]
+    bars = provider.minute_bars(syms, hhmm(day, "09:30"), hhmm(day, cfg["schedule"]["window_end"]))
+    rows = []
+    for p in doc["picks"]:
+        out = simulate_outcome(bars[bars["symbol"] == p["symbol"]], p["entry"], p["stop"], p["target"],
+                               p.get("atr_pct") or 3)
+        out.pop("path", None)
+        out["pnl_usd"] = round(out["r"] * (p.get("est_loss") or 0), 2) if out["triggered"] else 0.0
+        p["outcome"] = out
+        rows.append({"date": day.isoformat(), "symbol": p["symbol"], "p_target": p.get("p_target"),
+                     "p_stop": p.get("p_stop"), **out})
+    j = store.read("journal.json") or {"rows": []}
+    j["rows"] = [r for r in j["rows"] if r["date"] != day.isoformat()] + rows
+    trig = [r for r in j["rows"] if r["triggered"]]
+    j["summary"] = {"days": len({r["date"] for r in j["rows"]}), "picks": len(j["rows"]), "triggered": len(trig),
+                    "wins": sum(r["result"] == "target" for r in trig),
+                    "avg_r": round(sum(r["r"] for r in trig) / len(trig), 3) if trig else None,
+                    "pnl_usd": round(sum(r.get("pnl_usd") or 0 for r in j["rows"]), 2)}
+    files = {f"history/{day.isoformat()}.json": doc, "journal.json": j}
+    latest = store.read("latest.json")
+    if latest and latest.get("date") == day.isoformat():
+        files["latest.json"] = doc
+    store.write(files, f"journal {day}")
+    txt = [f"<b>📊 סיכום יום {day.isoformat()}</b>"]
+    for r in rows:
+        if r["triggered"]:
+            txt.append("{}: {} ({:+.2f}R, ${:+,.0f})".format(r["symbol"], r["result"], r["r"], r["pnl_usd"]))
+        else:
+            txt.append("{}: לא הופעלה".format(r["symbol"]))
+    report.send_telegram("\n".join(txt))
+    return 0
+
+
+# =============================================================== backtest
+BT_STAGES = [("prep", "הכנת נתונים: רשימה, היסטוריה, ספרייה", 14)] + \
+            [(f"day{i}", f"יום {i}", 14) for i in range(1, 11)] + [("summary", "סיכום", 14)]
+
+
+def backtest(cfg, demo=False, end: date | None = None, ndays: int | None = None, bootstrap=False):
+    ndays = ndays or cfg["backtest"]["days"]
+    today = now_ny().date()
+    store = Store(cfg, mode="local" if demo else None)
+    end = end or today
+    days = D.previous_sessions(end, ndays) if end == today else D.previous_sessions(end + timedelta(days=1), ndays)
+    provider = make_provider(cfg, demo, demo_end=today)
+    stages = BT_STAGES[:1] + BT_STAGES[1:1 + len(days)] + BT_STAGES[-1:]
+    status = StatusBoard(_SubStore(store, "backtest_status.json"), today, "backtest", stages=stages)
+    ctx = Context(cfg, provider, store)
+    status.start("prep")
+    try:
+        # history and library are built up to today; each test day only uses data from before it
+        first = MorningRun(ctx, today, status=None, mode="backtest")
+        first.prepare()
+        status.done("prep", f"{len(ctx.universe):,} מניות; ספרייה: {0 if ctx.lib is None else len(ctx.lib):,} בקרי פער")
+    except Exception as e:  # noqa: BLE001
+        status.fail("prep", e)
+        status.finish("failed", str(e))
+        return 1
+    from .features import stats_as_of
+    out_days = []
+    for i, d in enumerate(days, 1):
+        sid = f"day{i}"
+        status.start(sid, d.isoformat())
+        try:
+            clock = SimClock(hhmm(d, cfg["schedule"]["scans"][-1]))
+            run = MorningRun(ctx, d, status=None, clock=clock, mode="backtest")
+            run.model.fit(ctx.lib, d)
+            st = stats_as_of(ctx.dfeat, d)
+            f = cfg["filters"]
+            syms = list(st[(st["avg_vol20"] >= f["min_avg_volume_20d"] * 0.5)
+                           & st["prev_close"].between(f["min_price"] * 0.5, f["max_price"] * 1.5)].index)
+            col = D.PremarketCollector(provider, d, syms)
+            sl = run.scan("x", col, clock.now())
+            res = run.analyze(sl, col) if len(sl) else {"picks": [], "watchlist": [], "raw_picks": []}
+            picks = res["picks"]
+            if picks:
+                bars = provider.minute_bars([p["symbol"] for p in picks], hhmm(d, "09:30"),
+                                            hhmm(d, cfg["schedule"]["window_end"]))
+                for p in picks:
+                    o = simulate_outcome(bars[bars["symbol"] == p["symbol"]], p["entry"], p["stop"], p["target"],
+                                         p.get("atr_pct") or 3)
+                    o.pop("path", None)
+                    o["pnl_usd"] = round(o["r"] * (p.get("est_loss") or 0), 2) if o["triggered"] else 0.0
+                    p["outcome"] = o
+            trig = [p for p in picks if p["outcome"]["triggered"]] if picks else []
+            out_days.append({"date": d.isoformat(), "regime": run.regime, "picks": picks,
+                             "shortlist": len(sl), "model_n": run.model.n})
+            status.done(sid, f"{d}: {len(picks)} המלצות, {len(trig)} הופעלו, "
+                        f"P&L ${sum(p['outcome']['pnl_usd'] for p in picks):+,.0f}")
+        except Exception as e:  # noqa: BLE001
+            log.exception("backtest day failed")
+            status.fail(sid, e)
+            out_days.append({"date": d.isoformat(), "error": str(e), "picks": []})
+    allp = [p for dd in out_days for p in dd["picks"]]
+    trig = [p for p in allp if p["outcome"]["triggered"]]
+    wins = [p for p in trig if p["outcome"]["result"] == "target"]
+    brier = None
+    if trig:
+        brier = round(sum((p["p_target"] / 100 - (p["outcome"]["result"] == "target")) ** 2 for p in trig) / len(trig), 3)
+    summary = {
+        "days": len(days), "from": days[0].isoformat(), "to": days[-1].isoformat(), "picks": len(allp),
+        "triggered": len(trig), "wins": len(wins), "stops": sum(p["outcome"]["result"] == "stop" for p in trig),
+        "win_rate": round(len(wins) / len(trig) * 100, 1) if trig else None,
+        "avg_predicted_p_target": round(sum(p["p_target"] for p in trig) / len(trig), 1) if trig else None,
+        "avg_r": round(sum(p["outcome"]["r"] for p in trig) / len(trig), 3) if trig else None,
+        "total_pnl_usd": round(sum(p["outcome"]["pnl_usd"] for p in allp), 2), "brier": brier,
+        "note": "5 ימי מסחר הם מדגם קטן מאוד: התוצאה בודקת שהסוכן עובד מקצה לקצה, ולא מוכיחה יתרון סטטיסטי.",
+    }
+    doc = {"generated_at": now_ny().isoformat(timespec="seconds"), "summary": summary, "days": out_days,
+           "columns": report.columns_meta(), "provider": provider.name}
+    store.write({"backtest.json": doc}, "backtest")
+    status.done("summary", f"{summary['picks']} המלצות, {summary['triggered']} הופעלו, {summary['wins']} הגיעו ליעד, "
+                f"P&L ${summary['total_pnl_usd']:+,.0f}")
+    status.finish("done", "הבקטסט הסתיים")
+    report.send_telegram(f"<b>🧪 בקטסט {summary['from']} – {summary['to']}</b>\n"
+                         f"{summary['picks']} המלצות · {summary['triggered']} הופעלו · {summary['wins']} ביעד · "
+                         f"{summary['stops']} בסטופ\nP&L ${summary['total_pnl_usd']:+,.0f}\n{summary['note']}")
+    return 0
+
+
+class _SubStore:
+    """Writes status under another file name (so the back-test does not overwrite the morning status)."""
+
+    def __init__(self, store, name):
+        self.s, self.name = store, name
+
+    def write(self, files, msg=""):
+        self.s.write({self.name if k == "status.json" else k: v for k, v in files.items()}, msg)
+
+
+# ================================================================== CLI
+def main(argv=None):
+    setup_logging()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["morning", "journal", "backtest", "bootstrap", "demo"])
+    ap.add_argument("--demo", action="store_true", help="synthetic data, no network")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--date", help="YYYY-MM-DD (journal) / last day (backtest)")
+    ap.add_argument("--days", type=int)
+    a = ap.parse_args(argv)
+    cfg = load_config()
+    d = date.fromisoformat(a.date) if a.date else None
+    if a.cmd == "morning":
+        return morning(cfg, demo=a.demo, force=a.force)
+    if a.cmd == "journal":
+        return journal(cfg, d, demo=a.demo)
+    if a.cmd == "backtest":
+        return backtest(cfg, demo=a.demo, end=d, ndays=a.days)
+    if a.cmd == "bootstrap":
+        return backtest(cfg, demo=a.demo, end=d, ndays=a.days, bootstrap=True)
+    if a.cmd == "demo":
+        cfg["data"]["library_days"] = 120
+        morning(cfg, demo=True, force=True)
+        journal(cfg, demo=True)
+        return backtest(cfg, demo=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

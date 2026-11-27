@@ -1,0 +1,66 @@
+# Back-test on 5 consecutive trading days (config: backtest.days).
+# mode=bootstrap is run once by the installer: it builds 2 years of history
+# and the learning library first (can take 30-60 minutes), then back-tests.
+name: backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "backtest or bootstrap"
+        type: choice
+        options: [backtest, bootstrap]
+        default: backtest
+      end:
+        description: "Last day YYYY-MM-DD (empty = the last 5 trading days)"
+        required: false
+      days:
+        description: "Number of consecutive trading days"
+        required: false
+        default: "5"
+  schedule:
+    - cron: "17 14 * * 6"   # every Saturday: refresh the 5-day back-test
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout stable 2>/dev/null || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: agent-cache-${{ github.run_id }}
+          restore-keys: agent-cache-
+      - name: Back-test
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: >
+          python -m agent.main ${{ inputs.mode || 'backtest' }}
+          ${{ inputs.end && format('--date {0}', inputs.end) || '' }}
+          --days ${{ inputs.days || '5' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache
+          key: agent-cache-${{ github.run_id }}

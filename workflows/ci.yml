@@ -1,0 +1,61 @@
+# On every change (from your folder or anywhere else): run the tests and a demo
+# run. Only if everything passes, the tag "stable" moves to this version, and
+# the scheduled runs start using it. Also rebuilds docs/guide.html (prompt +
+# change log) and docs/config.js.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: python -m pytest -q
+      - name: Demo run (synthetic data, end to end)
+        run: |
+          python -m agent.main morning --demo --force
+          git checkout -- docs/demo-data.js 2>/dev/null || true
+      - name: Promote this version to "stable"
+        run: |
+          git tag -f stable "${GITHUB_SHA}"
+          git push -f origin stable
+      - name: Rebuild guide.html and config.js
+        run: |
+          git config user.name "nasdaq-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B main origin/main
+          python tools/build_docs.py
+          git add docs/guide.html docs/config.js
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] update guide.html (prompt + change log)"
+            git push origin main || (git pull --rebase origin main && git push origin main)
+          fi
+      - name: Telegram alert if tests failed
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ שינוי חדש בסוכן הבורסה נכשל בבדיקות ולא נכנס לשימוש. הסוכן ממשיך עם הגרסה הקודמת. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

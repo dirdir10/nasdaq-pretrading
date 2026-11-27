@@ -1,0 +1,66 @@
+# ============================================================
+#  Nasdaq Pre-Trading Agent - settings
+#  Every change here is picked up automatically on the next run.
+#  All times are New York time (America/New_York).
+# ============================================================
+
+github:
+  owner: "dirdir10"        # filled in by tools/install.ps1
+  repo: "nasdaq-pretrading"
+  data_branch: "data"              # results/status branch (written by the agent)
+
+budget:
+  total_usd: 10000                 # total trading budget
+  risk_per_trade_pct: 1.0          # max loss per trade, % of budget
+  max_position_pct: 25             # max cost of one position, % of budget
+  max_positions: 5                 # max recommendations per day
+  daily_max_loss_r: 3              # sum of risk across picks, in units of one trade's risk
+
+schedule:
+  wake_earliest: "06:50"           # runs that start earlier wait; later than hard_deadline exit
+  prep_start: "07:30"              # history, model, regime
+  scans: ["07:45", "08:20", "09:01"]   # last one is the final scan
+  yahoo_check: "09:06"             # live price check for the shortlist
+  publish_target: "09:14"          # aim to publish here
+  hard_deadline: "09:20"           # partial results are published no later than this
+  window_end: "11:00"              # trade window for targets / time stop
+  journal_time: "17:30"            # evening outcome check
+
+data:
+  sip_delay_minutes: 16            # Alpaca free plan: SIP data older than 15 min only
+  daily_history_days: 730          # ~2 years of daily bars
+  library_days: 500                # ~2 years of gap-day minute bars (built once, then incremental)
+  library_max_events_per_day: 120
+  yahoo_enabled: true
+  gemini_model: "gemini-2.5-flash" # optional free LLM for catalysts (GEMINI_API_KEY secret)
+
+filters:
+  min_price: 2.0
+  max_price: 200.0
+  min_gap_pct: 4.0
+  min_pm_volume: 100000
+  min_pm_dollar_volume: 1000000
+  min_pm_vol_pct_of_avg: 5.0       # pre-market volume as % of 20-day average daily volume
+  min_avg_volume_20d: 300000
+  max_spread_pct: 1.0
+  shortlist_size: 30
+
+plan:
+  entry_buffer_pct: 0.2            # entry = pre-market high + 0.2% (min 1 cent)
+  stop_atr_frac: 0.35              # stop distance = 0.35 x daily ATR14 ...
+  stop_vwap_buffer_pct: 0.3        # ... or just under pre-market VWAP, whichever is closer
+  min_risk_pct: 0.6                # stop at least 0.6% below entry
+  max_risk_pct: 6.0                # skip if the stop would be more than 6% away
+  target_r: 2.0                    # target = entry + 2R
+  target2_r: 3.0
+
+montecarlo:
+  paths: 10000
+  block: 5
+  neighbors: 150
+  min_neighbors: 30
+  min_ev_r: 0.10                   # minimum expected value (in R) to recommend
+  cost_pct: 0.10                   # round-trip cost/slippage assumption
+
+backtest:
+  days: 5                          # consecutive trading days
