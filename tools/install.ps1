@@ -91,7 +91,9 @@ Step 5 "Secrets (stored encrypted in GitHub, never in the folder)"
 $existing = (gh secret list -R "$Owner/$Repo" 2>$null) -join "`n"
 function SetSecret($name, $value) {
     if (-not $value) { return }
-    $value | gh secret set $name -R "$Owner/$Repo" 2>&1 | Out-Null
+    $value = $value.Trim().Trim([char]0xFEFF)
+    # --body (not a pipe): Windows PowerShell 5.1 adds an invisible BOM to piped text
+    gh secret set $name --body "$value" -R "$Owner/$Repo" 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { Ok "secret $name saved" } else { Write-Host "    could not save $name - run the installer again" -ForegroundColor Yellow }
 }
 if ($existing -notmatch "ALPACA_KEY_ID") {

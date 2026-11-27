@@ -17,6 +17,19 @@ CACHE = ROOT / "cache"
 log = logging.getLogger("agent")
 
 
+_INVISIBLE = "\ufeff\u200b\u200c\u200d\u2060\u00a0"
+
+
+def secret(name: str, default: str = "") -> str:
+    """Read a secret from the environment and remove invisible characters
+    (Windows PowerShell 5.1 adds a BOM \\ufeff when a value is piped to gh)."""
+    v = os.environ.get(name)
+    if v is None:
+        return default
+    v = v.strip().strip(_INVISIBLE).strip()
+    return v.replace("\r", "").replace("\n", "") or default
+
+
 def setup_logging() -> None:
     logging.basicConfig(
         level=logging.INFO,

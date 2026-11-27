@@ -74,6 +74,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+          TOK=$(printf %s "$TELEGRAM_BOT_TOKEN" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          CHAT=$(printf %s "$TELEGRAM_CHAT_ID" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          curl -s -X POST "https://api.telegram.org/bot${TOK}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT}" \
             --data-urlencode "text=⚠️ ריצת הבוקר של סוכן הבורסה נכשלה. לוג: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

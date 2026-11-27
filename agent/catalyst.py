@@ -12,7 +12,7 @@ import re
 
 import requests
 
-from .util import log
+from .util import log, secret
 
 POSITIVE = [
     (r"\b(fda|approval|approved|clearance|breakthrough designation)\b", "FDA/רגולציה", 8),
@@ -56,7 +56,7 @@ def rule_classify(filings: list[dict], news: list[dict]) -> dict:
 
 
 def gemini_classify(items: dict[str, dict], model: str) -> dict[str, dict]:
-    key = os.environ.get("GEMINI_API_KEY")
+    key = secret("GEMINI_API_KEY")
     if not key or not items:
         return {}
     lines = []

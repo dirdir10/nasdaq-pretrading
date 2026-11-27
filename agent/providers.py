@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 import requests
 
-from .util import NY, chunks, log
+from .util import NY, chunks, log, secret
 
 NASDAQ_LISTED = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
 HALTS_RSS = "https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts"
@@ -88,11 +88,11 @@ class RealProvider:
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.http = requests.Session()
-        self.http.headers["User-Agent"] = os.environ.get(
-            "SEC_USER_AGENT", "nasdaq-pretrading-agent contact@example.com")
+        self.http.headers["User-Agent"] = secret(
+            "SEC_USER_AGENT", "nasdaq-pretrading-agent contact@example.com").encode("ascii", "ignore").decode()
         self.alpaca_headers = {
-            "APCA-API-KEY-ID": os.environ.get("ALPACA_KEY_ID", ""),
-            "APCA-API-SECRET-KEY": os.environ.get("ALPACA_SECRET_KEY", ""),
+            "APCA-API-KEY-ID": secret("ALPACA_KEY_ID"),
+            "APCA-API-SECRET-KEY": secret("ALPACA_SECRET_KEY"),
         }
         self.alpaca_rl = RateLimiter(180)
         self.sec_rl = RateLimiter(500)  # SEC allows 10/second

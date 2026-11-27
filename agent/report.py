@@ -6,7 +6,7 @@ import os
 
 import requests
 
-from .util import fnum, log
+from .util import fnum, log, secret
 
 # (key, Hebrew label, skill number, format)  — the first 12 are the required leading fields
 COLUMNS = [
@@ -160,7 +160,7 @@ def telegram_text(doc: dict, dashboard_url: str) -> str:
 
 
 def send_telegram(text: str) -> bool:
-    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    tok, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not tok or not chat:
         log.info("Telegram not configured; message:\n%s", text)
         return False

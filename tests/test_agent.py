@@ -150,3 +150,17 @@ def test_finra_short_volume(monkeypatch):
     txt = "Date|Symbol|ShortVolume|ShortExemptVolume|TotalVolume|Market\n20261125|AAA|50|0|100|B,Q,N\n"
     monkeypatch.setattr(p.http, "get", lambda *a, **k: FakeResp(text=txt))
     assert p.short_volume(D) == {"AAA": 0.5}
+
+
+def test_secret_strips_bom_and_whitespace(monkeypatch):
+    from agent.util import secret
+    monkeypatch.setenv("X_KEY", "﻿PKABC123\r\n")
+    assert secret("X_KEY") == "PKABC123"
+    monkeypatch.setenv("X_UA", "﻿agent me@example.com ")
+    p = RealProvider(CFG)
+    monkeypatch.setenv("SEC_USER_AGENT", "﻿agent me@example.com")
+    monkeypatch.setenv("ALPACA_KEY_ID", "﻿PK1")
+    p = RealProvider(CFG)
+    p.http.headers["User-Agent"].encode("latin-1")  # must not raise
+    assert p.alpaca_headers["APCA-API-KEY-ID"] == "PK1"
+    assert secret("MISSING", "d") == "d"

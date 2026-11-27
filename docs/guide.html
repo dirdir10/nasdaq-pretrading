@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה local · נבנה אוטומטית 2026-11-27 16:40 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה local · נבנה אוטומטית 2026-11-27 16:47 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -263,6 +263,7 @@ start chrome "docs\index.html?demo=1"</pre>
   <table>
     <tr><th>מה רואים</th><th>מה עושים</th></tr>
     <tr><td>הודעת טלגרם "ריצת הבוקר נכשלה"</td><td>לוחצים על הקישור ללוג. ברוב המקרים מדובר בתקלה זמנית, והריצה של מחר תעבוד. אם השגיאה היא <code>Alpaca 401/403</code>, המפתח בוטל: מייצרים מפתח חדש ב-Alpaca ומריצים שוב את <code>install.bat</code> אחרי מחיקת הסוד הישן ב-GitHub (Settings ← Secrets).</td></tr>
+    <tr><td>הבקטסט או בניית ההיסטוריה נכשלו</td><td>מתקנים, ואז לחיצה כפולה על <code>run_bootstrap.bat</code>: הקובץ מעלה את התיקון, מחכה לבדיקות ומפעיל מחדש.</td></tr>
     <tr><td>בדשבורד: "מגבלת בקשות"</td><td>הגדרות ← מדביקים GitHub token לקריאה בלבד (Fine-grained, Contents: Read-only).</td></tr>
     <tr><td>אין הודעות בטלגרם</td><td>בודקים שהבוט לא נחסם, ושה-chat id נכון (Settings ← Secrets ← TELEGRAM_CHAT_ID).</td></tr>
     <tr><td>שינוי בתיקייה לא עולה, או שמשימת הסנכרון לא נרשמה</td><td>לחיצה כפולה על <code>sync_setup.bat</code> (אם נכשל: כפתור ימני ← Run as administrator). פותחים את <code>tools\sync.log</code>. אם כתוב CONFLICT, ערכת את אותו קובץ גם ב-GitHub; משאירים גרסה אחת ושומרים שוב.</td></tr>
@@ -287,6 +288,14 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-11-27 · גרסה 1.0.4 – תיקון UnicodeEncodeError בבקטסט</h2>
+<ul>
+<li>הבקטסט נכשל ב-"latin-1 codec can't encode '\ufeff'": PowerShell 5.1 הוסיף תו BOM בלתי נראה לתחילת כל סוד שנשמר דרך pipe,
+  וכותרות HTTP לא יכולות להכיל אותו. הקוד מנקה עכשיו כל סוד מתווים בלתי נראים (agent/util.py → secret), כך שאין צורך להזין מחדש את המפתחות.</li>
+<li>ההתקנה שומרת סודות עם --body ולא דרך pipe; התראות הטלגרם ב-workflows מנקות את ה-BOM.</li>
+<li>נוסף run_bootstrap.bat: מעלה את השינויים, מחכה שהבדיקות בענן יעברו, ומפעיל מחדש את בניית ההיסטוריה והבקטסט.</li>
+<li>נוספה בדיקה אוטומטית לניקוי הסודות.</li>
+</ul>
 <h2>2026-11-27 · גרסה 1.0.3 – תיקון משימת הסנכרון</h2>
 <ul>
 <li>שלב 8 בהתקנה נכשל ב-"Access is denied": טריגר "בכניסה למערכת" דורש הרשאות מנהל. המשימה נרשמת עכשיו למשתמש הנוכחי עם טריגר זמן בלבד
@@ -442,7 +451,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה local, נבנה 2026-11-27 16:40 (שעון ישראל)
+גרסה local, נבנה 2026-11-27 16:47 (שעון ישראל)
 
 ```yaml
 # ============================================================
