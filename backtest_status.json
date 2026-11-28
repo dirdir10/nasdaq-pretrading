@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-11-28T16:44:28-05:00",
- "updated": "2026-11-28T16:54:46-05:00",
+ "updated": "2026-11-28T16:54:50-05:00",
  "stages": [
   {
    "id": "prep",
@@ -57,10 +57,10 @@
    "id": "day5",
    "name": "יום 5",
    "skill": 14,
-   "state": "running",
+   "state": "failed",
    "started": "2026-11-28T16:54:46-05:00",
-   "ended": null,
-   "detail": "2026-11-27"
+   "ended": "2026-11-28T16:54:50-05:00",
+   "detail": "ValueError: Can only compare identically-labeled Series objects"
   },
   {
    "id": "summary",
@@ -76,7 +76,8 @@
   "day1: ValueError: Can only compare identically-labeled Series objects",
   "day2: ValueError: Can only compare identically-labeled Series objects",
   "day3: ValueError: Can only compare identically-labeled Series objects",
-  "day4: ValueError: Can only compare identically-labeled Series objects"
+  "day4: ValueError: Can only compare identically-labeled Series objects",
+  "day5: ValueError: Can only compare identically-labeled Series objects"
  ],
  "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/nasdaq-pretrading/nasdaq-pretrading/agent/main.py\", line 217, in backtest\n    sl = run.scan(\"x\", col, clock.now())\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/nasdaq-pretrading/nasdaq-pretrading/agent/pipeline.py\", line 90, in scan\n    pm = pm_stats(bars, self.day, cutoff)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/nasdaq-pretrading/nasdaq-pretrading/agent/features.py\", line 97, in pm_stats\n    out[\"higher_lows\"] = (lo1 > lo0).reindex(out.index).fillna(False)\n                          ^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/ops/common.py\", line 140, in new_method\n    return method(self, other)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/arraylike.py\", line 61, in __gt__\n    return self._cmp_method(other, operator.gt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pandas/core/series.py\", line 7362, in _cmp_method\n    raise ValueError(\"Can only compare identically-labeled Series objects\")\nValueError: Can only compare identically-labeled Series objects\n"
 }
