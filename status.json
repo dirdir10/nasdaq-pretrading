@@ -1,0 +1,157 @@
+{
+ "date": "2026-12-01",
+ "kind": "morning",
+ "run_id": "46642635776",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46642635776",
+ "overall": "running",
+ "message": "",
+ "started": "2026-12-01T07:05:29-05:00",
+ "updated": "2026-12-01T07:05:29-05:00",
+ "stages": [
+  {
+   "id": "wake",
+   "name": "בדיקת יום מסחר ושעון",
+   "skill": 1,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "universe",
+   "name": "בניית רשימת מניות נאסד\"ק",
+   "skill": 2,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "daily",
+   "name": "היסטוריה יומית של שנתיים",
+   "skill": 6,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "library",
+   "name": "ספריית בקרי פער ולמידת המודל",
+   "skill": 9,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "regime",
+   "name": "מצב השוק",
+   "skill": 8,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "scan1",
+   "name": "סריקה 1",
+   "skill": 4,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "scan2",
+   "name": "סריקה 2",
+   "skill": 4,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "scan3",
+   "name": "סריקה סופית",
+   "skill": 4,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "catalyst",
+   "name": "ניתוח קטליזטורים וחדשות",
+   "skill": 5,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "history",
+   "name": "ניתוח היסטורי ומבנה הבוקר",
+   "skill": 6,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "quote",
+   "name": "אימות מחיר עדכני (Yahoo)",
+   "skill": 3,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "score",
+   "name": "דירוג",
+   "skill": 9,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "plan",
+   "name": "מחיר כניסה, יעד וסטופ",
+   "skill": 10,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "mc",
+   "name": "סימולציית מונטה קרלו",
+   "skill": 11,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "risk",
+   "name": "ניהול סיכונים וכמויות",
+   "skill": 12,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  },
+  {
+   "id": "publish",
+   "name": "פרסום לדפדפן ולטלגרם",
+   "skill": 13,
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
+  }
+ ],
+ "warnings": []
+}
