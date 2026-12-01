@@ -4,16 +4,16 @@
  "from": "2024-12-02",
  "to": "2026-11-30",
  "total_days": 500,
- "done_days": 292,
+ "done_days": 311,
  "state": "running",
- "updated": "2026-12-01T09:49:58-05:00",
+ "updated": "2026-12-01T09:51:47-05:00",
  "started": "2026-12-01T06:14:18-05:00",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46634373845",
- "message": "יום 2026-02-02: 0 המלצות מתוך 4 מועמדים",
+ "message": "יום 2026-03-02: 1 המלצות מתוך 6 מועמדים",
  "warnings": [
   "2025-10-27: ValueError: math domain error",
   "2025-11-03: ValueError: math domain error"
  ],
- "current_day": "2026-02-02",
- "eta_minutes": 154
+ "current_day": "2026-03-02",
+ "eta_minutes": 132
 }
