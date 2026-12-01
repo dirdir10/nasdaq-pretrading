@@ -4,13 +4,13 @@
  "from": "2024-12-02",
  "to": "2026-11-30",
  "total_days": 500,
- "done_days": 187,
+ "done_days": 208,
  "state": "running",
- "updated": "2026-12-01T09:39:46-05:00",
+ "updated": "2026-12-01T09:41:46-05:00",
  "started": "2026-12-01T06:14:18-05:00",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46634373845",
- "message": "יום 2025-09-02: 0 המלצות מתוך 3 מועמדים",
+ "message": "יום 2025-10-01: 1 המלצות מתוך 4 מועמדים",
  "warnings": [],
- "current_day": "2025-09-02",
- "eta_minutes": 344
+ "current_day": "2025-10-01",
+ "eta_minutes": 291
 }
