@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-01T05:06:59-05:00",
- "updated": "2026-12-01T05:08:00-05:00",
+ "updated": "2026-12-01T05:08:03-05:00",
  "stages": [
   {
    "id": "prep",
@@ -66,10 +66,10 @@
    "id": "summary",
    "name": "סיכום",
    "skill": 14,
-   "state": "pending",
-   "started": null,
-   "ended": null,
-   "detail": ""
+   "state": "done",
+   "started": "2026-12-01T05:08:03-05:00",
+   "ended": "2026-12-01T05:08:03-05:00",
+   "detail": "11 המלצות, 5 הופעלו, 1 הגיעו ליעד, P&L $+64"
   }
  ],
  "warnings": []
