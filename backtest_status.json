@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-01T17:41:15-05:00",
- "updated": "2026-12-01T17:41:53-05:00",
+ "updated": "2026-12-01T17:42:00-05:00",
  "stages": [
   {
    "id": "prep",
@@ -48,10 +48,10 @@
    "id": "day4",
    "name": "יום 4",
    "skill": 14,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-01T17:41:53-05:00",
-   "ended": null,
-   "detail": "2026-11-27"
+   "ended": "2026-12-01T17:42:00-05:00",
+   "detail": "2026-11-27: 1 המלצות, 0 הופעלו, P&L $+0"
   },
   {
    "id": "day5",
