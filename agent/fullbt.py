@@ -151,7 +151,15 @@ def run_full(cfg, store, provider, start=None, end=None, budget_min=320, pause_l
         ctx = Context(cfg, provider, store)
         ctx.cache_tag = "_full"
         prep = MorningRun(ctx, now_ny().date(), status=None, mode="backtest")
+        if pause_live:
+            _pause_for_live(prog, store)
+            ctx.lib_deadline = _next_live_window()       # stop building before the live morning run starts
         prep.prepare()
+        if pause_live and ctx.lib_deadline is not None and now_ny() >= ctx.lib_deadline:
+            _pause_for_live(prog, store)                 # wait for the live run, then finish the library
+            from .learn import update_library
+            ctx.lib = update_library(ctx.p, cfg, ctx.daily, ctx.dfeat, now_ny().date(), tag=ctx.cache_tag)
+        ctx.lib_deadline = None
         prog["message"] = (f"ספרייה: {len(ctx.lib):,} בקרי פער; מניות: {len(ctx.universe):,}. "
                            f"נותרו {len(todo)} ימים")
         store.write({f"{PREFIX}/progress.json": prog}, "full backtest: prepared")
@@ -214,6 +222,15 @@ def _flush(store, months, dirty, prog, state=None, msg=None):
     files = {f"{PREFIX}/months/{m}.json": months[m] for m in dirty}
     files[f"{PREFIX}/progress.json"] = prog
     store.write(files, f"full backtest: {prog['done_days']}/{prog['total_days']}")
+
+
+def _next_live_window():
+    """Start of today's protected window (06:55 NY) if it is still ahead, else None."""
+    now = now_ny()
+    if now.weekday() >= 5 or D.session_info(now.date()) is None:
+        return None
+    a = hhmm(now.date(), "06:55")
+    return a if now < a else None
 
 
 def _pause_for_live(prog, store):

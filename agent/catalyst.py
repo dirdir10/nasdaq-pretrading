@@ -82,9 +82,13 @@ def gemini_classify(items: dict[str, dict], model: str) -> dict[str, dict]:
         return {}
 
 
-def analyze(provider, symbols, since, until, model_name) -> dict[str, dict]:
+def analyze(provider, symbols, since, until, model_name, deadline=None) -> dict[str, dict]:
+    from .util import now_ny
     raw, out = {}, {}
     for s in symbols:
+        if deadline is not None and now_ny() >= deadline:
+            log.warning("catalysts: stopped at the deadline")
+            break
         try:
             filings = provider.filings(s, since, until)
         except Exception as e:  # noqa: BLE001
@@ -102,7 +106,7 @@ def analyze(provider, symbols, since, until, model_name) -> dict[str, dict]:
         res["news_count"] = len(news)
         res["filings_forms"] = ", ".join(sorted({f["form"] for f in filings})) or None
         out[s] = res
-    llm = gemini_classify(raw, model_name)
+    llm = gemini_classify(raw, model_name) if (deadline is None or now_ny() < deadline) else {}
     for s, a in llm.items():
         if s in out:
             o = out[s]

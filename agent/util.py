@@ -43,10 +43,13 @@ def load_config(path: Path | None = None) -> dict:
         return yaml.safe_load(f)
 
 
+_T0 = time.monotonic()
+
+
 def now_ny() -> datetime:
-    fake = os.environ.get("AGENT_FAKE_NOW")  # for tests: "2026-11-25T08:30"
+    fake = os.environ.get("AGENT_FAKE_NOW")  # for tests: "2026-11-25T08:30" - then runs forward in real time
     if fake:
-        return datetime.fromisoformat(fake).replace(tzinfo=NY)
+        return datetime.fromisoformat(fake).replace(tzinfo=NY) + timedelta(seconds=time.monotonic() - _T0)
     return datetime.now(NY)
 
 

@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 from .util import ROOT, log
@@ -29,6 +30,8 @@ def dumps(obj) -> str:
 
 
 class Store:
+    _lock = threading.RLock()   # status and results may be written from two threads (watchdog)
+
     def __init__(self, cfg: dict, mode: str | None = None):
         self.cfg = cfg
         self.mode = mode or ("git" if os.environ.get("GITHUB_ACTIONS") == "true" else "local")
@@ -81,6 +84,10 @@ class Store:
         return None
 
     def write(self, files: dict[str, object], msg: str = "update"):
+        with self._lock:
+            self._write(files, msg)
+
+    def _write(self, files: dict[str, object], msg: str = "update"):
         for rel, obj in files.items():
             p = self.dir / rel
             p.parent.mkdir(parents=True, exist_ok=True)

@@ -21,7 +21,8 @@ schedule:
   prep_start: "07:30"              # history, model, regime
   scans: ["07:45", "08:20", "09:01"]   # last one is the final scan
   yahoo_check: "09:06"             # live price check for the shortlist
-  publish_target: "09:14"          # aim to publish here
+  publish_target: "09:12"          # aim to publish here (normally done ~09:08)
+  watchdog: "09:16"                # if the full analysis is not done: fast analysis is published at once
   hard_deadline: "09:20"           # partial results are published no later than this
   window_end: "16:00"              # trade window: exit at the close if neither target nor stop was hit
   entry_valid_until: "10:30"       # the buy-stop is cancelled if not triggered by then

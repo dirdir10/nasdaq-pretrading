@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import threading
 from datetime import date, datetime, timedelta
 
 import pandas as pd
@@ -91,48 +92,83 @@ def morning(cfg, demo=False, force=False):
 
     ctx = Context(cfg, provider, store)
     run = MorningRun(ctx, day, status=status, clock=clock, mode="live")
-    result = {"picks": [], "watchlist": []}
-    try:
-        run.prepare()
-        from .features import stats_as_of
-        st = stats_as_of(ctx.dfeat, day)
-        f = cfg["filters"]
-        syms = list(st[(st["avg_vol20"] >= f["min_avg_volume_20d"] * 0.5)
-                       & st["prev_close"].between(f["min_price"] * 0.5, f["max_price"] * 1.5)].index)
-        collector = D.PremarketCollector(provider, day, syms)
-        scans = cfg["schedule"]["scans"]
-        sl = None
-        for i, t in enumerate(scans):
-            sid = f"scan{i + 1}"
-            at = hhmm(day, t)
-            final = i == len(scans) - 1
-            if not final and (clock.now() if clock else now_ny()) > at + timedelta(minutes=10):
-                status.skip(sid, "דולג (הריצה התחילה מאוחר)")
-                continue
-            sleep_until(at, clock)
-            if run.urgent() and not final:
-                status.skip(sid, "דולג: קרוב לדדליין")
-                continue
-            if i == 0:
-                status.start("regime")
-            sl = run.scan(sid, collector, max(at, clock.now() if clock else now_ny()))
-            status.done("regime", f"{run.regime.get('regime')} · QQQ {run.regime.get('qqq_gap_pct') or 0:+.2f}% · "
-                        f"VIX {run.regime.get('vix') or '-'}")
-            if not final:
-                from .report import clean_row
-                pre = [clean_row(dict(r, symbol=s)) for s, r in sl.iterrows()]
-                store.write({"latest.json": run.doc({"watchlist": pre}, f"preliminary_{sid}")}, f"watchlist {sid}")
-            if clock:
-                clock.tick(40)
-        if sl is not None and len(sl):
-            result = run.analyze(sl, collector)
-        else:
-            for sid in ("catalyst", "history", "quote", "score", "plan", "mc", "risk"):
-                status.skip(sid, "אין מניות ברשימה הקצרה")
-    except Exception as e:  # noqa: BLE001 - always publish something before the deadline
-        log.exception("morning run failed")
-        status.warn(f"שגיאה: {type(e).__name__}: {e}")
+    box: dict = {"sl": None, "result": None}
+
+    def pipeline():
+        """Everything up to the analysis. Runs in a worker thread so a hanging data source
+        can never hold the recommendations past the deadline (see the watchdog below)."""
+        try:
+            run.prepare()
+            from .features import stats_as_of
+            st = stats_as_of(ctx.dfeat, day)
+            f = cfg["filters"]
+            syms = list(st[(st["avg_vol20"] >= f["min_avg_volume_20d"] * 0.5)
+                           & st["prev_close"].between(f["min_price"] * 0.5, f["max_price"] * 1.5)].index)
+            collector = D.PremarketCollector(provider, day, syms)
+            box["collector"] = collector
+            scans = cfg["schedule"]["scans"]
+            for i, t in enumerate(scans):
+                sid = f"scan{i + 1}"
+                at = hhmm(day, t)
+                final = i == len(scans) - 1
+                if not final and (clock.now() if clock else now_ny()) > at + timedelta(minutes=10):
+                    run.st("skip", sid, "דולג (הריצה התחילה מאוחר)")
+                    continue
+                sleep_until(at, clock)
+                if run.urgent() and not final:
+                    run.st("skip", sid, "דולג: קרוב לדדליין")
+                    continue
+                if i == 0:
+                    run.st("start", "regime")
+                sl = run.scan(sid, collector, max(at, clock.now() if clock else now_ny()))
+                box["sl"] = sl
+                run.st("done", "regime", f"{run.regime.get('regime')} · QQQ {run.regime.get('qqq_gap_pct') or 0:+.2f}% · "
+                       f"VIX {run.regime.get('vix') or '-'}")
+                if not final and not run.cancelled:
+                    from .report import clean_row
+                    pre = [clean_row(dict(r, symbol=s)) for s, r in sl.iterrows()]
+                    store.write({"latest.json": run.doc({"watchlist": pre}, f"preliminary_{sid}")}, f"watchlist {sid}")
+                if clock:
+                    clock.tick(40)
+            sl = box["sl"]
+            if sl is not None and len(sl):
+                box["result"] = run.analyze(sl, collector)
+            else:
+                for sid in ("catalyst", "history", "quote", "score", "plan", "mc", "risk"):
+                    run.st("skip", sid, "אין מניות ברשימה הקצרה")
+                box["result"] = {"picks": [], "watchlist": []}
+        except Exception as e:  # noqa: BLE001 - always publish something before the deadline
+            log.exception("morning run failed")
+            box["error"] = e
+
+    worker = threading.Thread(target=pipeline, daemon=True)
+    worker.start()
+    if clock is not None:                     # demo / tests: virtual time, just wait
+        worker.join()
+    else:                                     # live: wait at most until the watchdog time
+        while worker.is_alive() and now_ny() < run.urgent_at:
+            worker.join(timeout=5)
+    result = box.get("result")
+    if result is None:
+        # WATCHDOG: the full analysis is not done in time -> publish a fast analysis of the
+        # latest short list (no external sources; takes seconds) so the list is out by the deadline
+        run.cancelled = True
         run.partial = True
+        err = box.get("error")
+        status.warn((f"שגיאה: {type(err).__name__}: {err}. " if err else "")
+                    + f"השעון המעורר הופעל ב-{now_ny().strftime('%H:%M') if clock is None else run.urgent_at.strftime('%H:%M')}: "
+                    "מתפרסם ניתוח מהיר של הרשימה הקצרה האחרונה (בלי חדשות ובדיקת מחיר ב-Yahoo).")
+        sl = box.get("sl")
+        result = {"picks": [], "watchlist": []}
+        if sl is not None and len(sl):
+            try:
+                result = run.analyze(sl, box.get("collector"), fast=True)
+            except Exception as e:  # noqa: BLE001
+                log.exception("fast analysis failed")
+                status.warn(f"גם הניתוח המהיר נכשל: {type(e).__name__}: {e}")
+        for stg in status.doc["stages"]:
+            if stg["state"] in ("pending", "running") and stg["id"] != "publish":
+                stg.update(state="skipped", detail=(stg["detail"] or "") + " · נעצר ע\"י השעון המעורר")
     # skill 13 - publish
     status.start("publish")
     doc = run.doc(result, "final")

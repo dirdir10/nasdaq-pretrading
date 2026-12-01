@@ -28,7 +28,9 @@ class MorningRun:
         self.day, self.status, self.clock, self.mode = day, status, clock, mode
         sc = self.cfg["schedule"]
         self.deadline = hhmm(day, sc["hard_deadline"])
-        self.urgent_at = self.deadline - timedelta(minutes=4)
+        # watchdog time: from here on only the fast path runs, so the list is out before the deadline
+        self.urgent_at = hhmm(day, sc["watchdog"]) if sc.get("watchdog") else self.deadline - timedelta(minutes=4)
+        self.cancelled = False
         self.partial = False
         self.regime = {}
         self.model = Model()
@@ -42,7 +44,7 @@ class MorningRun:
         return self.now() >= self.urgent_at
 
     def st(self, fn, *a, **k):
-        if self.status:
+        if self.status and not self.cancelled:
             getattr(self.status, fn)(*a, **k)
 
     def tick(self, s=20):
@@ -69,7 +71,8 @@ class MorningRun:
             try:
                 ctx.lib = update_library(self.p, cfg, ctx.daily, ctx.dfeat, self.day,
                                          max_new_days=None if self.mode != "live" else 5,
-                                         deadline=(hhmm(self.day, cfg["schedule"]["scans"][1]) if self.mode == "live" else None),
+                                         deadline=(hhmm(self.day, cfg["schedule"]["scans"][1]) if self.mode == "live"
+                                                   else getattr(ctx, "lib_deadline", None)),
                                          status_cb=lambda m: self.st("start", "library", m), tag=ctx.cache_tag)
             except Exception as e:  # noqa: BLE001
                 log.warning("library failed: %s", e)
@@ -135,8 +138,12 @@ class MorningRun:
             self.status.doc["regime"] = self.regime
 
     # ------------------------------------------------------------- analyze
-    def analyze(self, sl: pd.DataFrame, collector) -> dict:
+    def analyze(self, sl: pd.DataFrame, collector, fast: bool = False) -> dict:
+        """fast=True: no external sources (SEC/Yahoo/news), fewer simulation paths - takes seconds.
+        Used by the watchdog when the full analysis is not finished in time."""
         cfg = self.cfg
+        if fast:
+            self.partial = True
         syms = list(sl.index)
         cutoff_dt = data_cutoff(cfg, self.day)
         rows = {s: sl.loc[s].to_dict() for s in syms}
@@ -146,10 +153,11 @@ class MorningRun:
         prev_close_dt = datetime.combine(prev[-1], dtime(16, 0), NY) if prev else cutoff_dt - timedelta(days=1)
 
         # skill 5 - catalysts (+ company info, halts, short volume)
-        if not self.urgent():
+        if not self.urgent() and not fast:
             self.st("start", "catalyst", f"{len(syms)} מניות: דיווחי SEC, חדשות, פרטי חברה")
             try:
-                cats = catalyst.analyze(self.p, syms, prev_close_dt, self.now(), cfg["data"]["gemini_model"])
+                cats = catalyst.analyze(self.p, syms, prev_close_dt, self.now(), cfg["data"]["gemini_model"],
+                                        deadline=None if self.mode != "live" else self.urgent_at)
                 for s, c in cats.items():
                     rows[s].update(c)
                 src = next(iter(cats.values()))["catalyst_source"] if cats else "-"
@@ -162,19 +170,21 @@ class MorningRun:
             self.st("skip", "catalyst", "דולג: קרוב למועד היעד")
 
         self.st("start", "history", "פרטי חברה, היסטוריית פערים, מבנה הבוקר")
-        try:
-            info = self.p.company_info(syms)
-        except Exception as e:  # noqa: BLE001
-            info = {}
-            self.st("warn", f"פרטי חברה: {e}")
-        try:
-            halted = self.p.halts() if self.mode == "live" else set()
-        except Exception:  # noqa: BLE001
-            halted = set()
-        try:
-            shv = self.p.short_volume(prev[-1]) if prev else {}
-        except Exception:  # noqa: BLE001
-            shv = {}
+        info, halted, shv = {}, set(), {}
+        dl = None if self.mode != "live" else self.urgent_at
+        if not fast:
+            try:
+                info = self.p.company_info(syms, deadline=dl)
+            except Exception as e:  # noqa: BLE001
+                self.st("warn", f"פרטי חברה: {e}")
+            try:
+                halted = self.p.halts() if self.mode == "live" else set()
+            except Exception:  # noqa: BLE001
+                halted = set()
+            try:
+                shv = self.p.short_volume(prev[-1]) if prev else {}
+            except Exception:  # noqa: BLE001
+                shv = {}
         cat_ = (self.universe_map() or {})
         for s in syms:
             i = info.get(s, {})
@@ -189,11 +199,13 @@ class MorningRun:
         self.tick(30)
 
         # skill 3 - live price check (Yahoo) for the short list
-        if self.mode == "live":
+        if self.mode == "live" and not fast:
             sleep_until(min(hhmm(self.day, cfg["schedule"]["yahoo_check"]), self.urgent_at), self.clock)
         self.st("start", "quote", "מחיר עדכני לרשימה הקצרה")
         try:
-            if self.mode == "backtest":
+            if fast:
+                q = {}
+            elif self.mode == "backtest":
                 t = hhmm(self.day, cfg["schedule"]["yahoo_check"])
                 mb = self.p.minute_bars(syms, t - timedelta(minutes=20), t)
                 q = {s: {"price": float(g["c"].iloc[-1]), "bid": None, "ask": None,
@@ -201,7 +213,7 @@ class MorningRun:
             elif self.p.name == "demo":
                 q = self.p.last_quote(syms, at=self.now())
             else:
-                q = self.p.last_quote(syms)
+                q = self.p.last_quote(syms, deadline=dl)
             for s, qq in q.items():
                 r = rows[s]
                 px = qq.get("price")
@@ -241,7 +253,7 @@ class MorningRun:
         mcc = cfg["montecarlo"]
         lib = self.ctx.lib
         lib_hist = lib[lib["date"] < self.day] if lib is not None and not lib.empty else pd.DataFrame()
-        n_paths = mcc["paths"] if not self.urgent() else 2000
+        n_paths = mcc["paths"] if not (self.urgent() or fast) else 2000
         steps = int((self.window_end() - hhmm(self.day, "09:30")).total_seconds() // 60)
         X = model_matrix(df)
         for s, r in R.items():

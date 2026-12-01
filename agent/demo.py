@@ -143,7 +143,7 @@ class DemoProvider:
             return pd.DataFrame(columns=["symbol", "t", "o", "h", "l", "c", "v", "vw"])
         return pd.concat(out, ignore_index=True)
 
-    def company_info(self, symbols) -> dict:
+    def company_info(self, symbols, deadline=None) -> dict:
         out = {}
         for s in symbols:
             r = np.random.default_rng(_seed("info", s))
@@ -153,7 +153,7 @@ class DemoProvider:
                       "short_pct_float": float(r.uniform(0.01, 0.3))}
         return out
 
-    def last_quote(self, symbols, at: datetime | None = None) -> dict:
+    def last_quote(self, symbols, at: datetime | None = None, deadline=None) -> dict:
         out = {}
         for s in symbols:
             if at is None:

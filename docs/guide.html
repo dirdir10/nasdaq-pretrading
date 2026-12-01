@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה e763658 · נבנה אוטומטית 2026-12-01 13:16 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה fab9547 · נבנה אוטומטית 2026-12-01 13:40 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -68,7 +68,8 @@
     <tr><td>08:20</td><td>15:20</td><td>סריקה 2 – הרשימה המקדימה מתעדכנת</td></tr>
     <tr><td>09:01</td><td>16:01</td><td>סריקה סופית (נתונים עד 08:45), קטליזטורים, היסטוריה ומבנה הבוקר</td></tr>
     <tr><td>09:06</td><td>16:06</td><td>אימות מחיר עדכני ב-Yahoo, מודל, תוכנית עסקה, מונטה קרלו, כמויות</td></tr>
-    <tr><td><b>עד 09:20</b></td><td><b>עד 16:20</b></td><td><b>המלצות סופיות בדשבורד ובטלגרם</b></td></tr>
+    <tr><td>09:16</td><td>16:16</td><td>שעון מעורר: אם משהו נתקע, מתפרסם מיד ניתוח מהיר של הרשימה הקצרה (מסומן "חלקי")</td></tr>
+    <tr><td><b>עד 09:20</b><br><span class="muted">בדרך כלל ~09:08</span></td><td><b>עד 16:20</b></td><td><b>המלצות סופיות בדשבורד ובטלגרם – זמן להכין פקודות קנייה לפני 09:30</b></td></tr>
     <tr><td>09:30–10:30</td><td>16:30–17:30</td><td>חלון הכניסה: קונים רק אם המחיר שובר את מחיר הכניסה (Buy Stop). אחרי 10:30 מבטלים</td></tr>
     <tr><td>עד 16:00</td><td>עד 23:00</td><td>יציאה ביעד (+3R), בסטופ (0.5×ATR), או בסגירת המסחר</td></tr>
     <tr><td>17:40</td><td>00:40</td><td>יומן: מה קרה בפועל לכל המלצה (טלגרם + לשונית "יומן תוצאות"), ואחריו בקטסט מעודכן על 5 הימים האחרונים</td></tr>
@@ -311,6 +312,16 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-12-01 · גרסה 1.3.1 – הבטחת רשימה סופית עד 09:20</h2>
+<ul>
+<li>כל ריצת הבוקר רצה בתהליך עבודה נפרד עם <strong>שעון מעורר ב-09:16</strong>. אם הניתוח המלא לא הסתיים (מקור נתונים שנתקע, האטה),
+  מתפרסם מיד ניתוח מהיר של הרשימה הקצרה האחרונה, בלי מקורות חיצוניים, והדשבורד מראה אילו שלבים נעצרו. נבדק עם מקור שנתקע ל-10 דקות:
+  הרשימה פורסמה ב-09:16:01.</li>
+<li>בדיקת זמן גם בתוך השלבים האיטיים (SEC, Yahoo, חדשות, Gemini).</li>
+<li>פרסום בטוח משני תהליכים (נעילה על הכתיבה לענף data).</li>
+<li>הבקטסט המלא לא מוריד נתונים בזמן ריצת הבוקר החיה, גם בשלב ההכנה.</li>
+<li>זמן הפרסום הרגיל: בערך 09:08 (יעד 09:12).</li>
+</ul>
 <h2>2026-12-01 · גרסה 1.3.0 – כלל מסחר חדש לפי בקטסט של שנתיים</h2>
 <ul>
 <li><strong>ממצא</strong>: הכלל המקורי הפסיד לאורך שנתיים (1,015 המלצות, ממוצע ‎-0.25R לעסקה, ‎-$4,248). הסטופ היה צמוד מדי
@@ -391,7 +402,7 @@ start chrome "docs\index.html?demo=1"</pre>
 <li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
 </ul>
   <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
-  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-12-01 13:13</td><td>e763658</td><td>Local change: requests/backtest_full.txt</td><td class="muted">requests/backtest_full.txt</td></tr><tr><td>2026-12-01 13:08</td><td>8cfce2a</td><td>Local change: AGENT_PROMPT.md, CHANGELOG.md, agent/demo.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py, agent/report.py</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, agent/demo.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py …</td></tr><tr><td>2026-12-01 12:43</td><td>b8600bb</td><td>Local change: requests/sweep.txt</td><td class="muted">requests/sweep.txt</td></tr><tr><td>2026-12-01 12:38</td><td>0b4e71b</td><td>Local change: .github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td><td class="muted">.github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td></tr><tr><td>2026-12-01 11:43</td><td>63edf09</td><td>Local change: requests/backtest_full.txt</td><td class="muted">requests/backtest_full.txt</td></tr><tr><td>2026-12-01 11:38</td><td>34a23fa</td><td>Local change: .github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py</td><td class="muted">.github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py …</td></tr><tr><td>2026-12-01 09:53</td><td>c616af1</td><td>Local change: .github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md, agent/demo.py</td><td class="muted">.github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md …</td></tr><tr><td>2026-11-27 16:50</td><td>b20d54e</td><td>Local change: CHANGELOG.md, tools/sync.ps1</td><td class="muted">CHANGELOG.md, tools/sync.ps1</td></tr><tr><td>2026-11-27 16:48</td><td>3909db3</td><td>Local change: .github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py, docs/guide.html</td><td class="muted">.github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py …</td></tr><tr><td>2026-11-27 16:42</td><td>22d061a</td><td>Local change: CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td><td class="muted">CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
+  <p class="muted">עדיין אין היסטוריית Git (תופיע אחרי ההתקנה).</p>
 </section>
 
 <section id="prompt">
@@ -422,7 +433,10 @@ start chrome "docs\index.html?demo=1"</pre>
    בקטסט ויומן תוצאות. בנוסף, הודעה לטלגרם של המשתמש עם ההמלצות.
 4. **תיקיית הפרויקט**: `E:\Documents\AI Projects\Nasdaq pre-trading`. התיקייה מסונכרנת אוטומטית עם GitHub כל 5 דקות.
    כל שינוי בה עובר בדיקות אוטומטיות בענן, ואם הוא עובר, הריצות המתוזמנות משתמשות בו (תג stable). בלי התקנה ידנית.
-5. **דדליין**: ההמלצות הסופיות מתפרסמות עד 09:20 NY. אם הזמן אוזל, מתפרסמת תוצאה חלקית ומסומנת ככזו.
+5. **דדליין**: ההמלצות הסופיות מתפרסמות עד 09:20 NY (בדרך כלל ב-09:08 בערך), כדי שהמשתמש יספיק להכין פקודות קנייה לפני
+   הפתיחה ב-09:30. הבטחה: כל הריצה רצה בתהליך עבודה נפרד עם שעון מעורר ב-09:16. אם הניתוח המלא לא הסתיים עד אז (מקור נתונים
+   שנתקע, האטה ב-Alpaca וכו&#x27;), מתפרסם מיד ניתוח מהיר של הרשימה הקצרה האחרונה: בלי חדשות ובלי Yahoo, עם 2,000 מסלולי מונטה קרלו,
+   מסומן &quot;חלקי&quot;. גם בתוך כל שלב איטי (SEC, Yahoo, חדשות) יש בדיקת זמן שעוצרת אותו ב-09:16.
 6. **בקטסט**: על 5 ימי מסחר עוקבים בלבד (ברירת המחדל: 5 ימי המסחר האחרונים). כל יום נבדק כאילו השעה
    היא 09:01 של אותו יום, רק עם מידע שהיה זמין אז. אחר כך משווים לתוצאה האמיתית בין 09:30 ל-11:00.
 7. **עמידות לנתונים אמיתיים**: בטרום-מסחר הרבה מניות לא נסחרות בכל דקה. כל חישוב על חלונות זמן חייב ליישר את רשימת המניות
@@ -446,7 +460,8 @@ start chrome "docs\index.html?demo=1"</pre>
 | 09:06–09:14 | מודל, תוכנית עסקה, מונטה קרלו, ניהול סיכונים |
 | 09:30–10:30 | חלון הכניסה (Buy Stop מעל שיא הבוקר); אחרי 10:30 הפקודה מבוטלת |
 | עד 16:00 | יציאה ביעד, בסטופ, או בסגירת המסחר |
-| עד 09:20 | פרסום בדשבורד ובטלגרם (דדליין קשיח) |
+| 09:16 | שעון מעורר: אם הניתוח המלא לא הסתיים, מתפרסם מיד ניתוח מהיר |
+| עד 09:20 | פרסום בדשבורד ובטלגרם (דדליין קשיח; בדרך כלל כבר ב-09:08) |
 | 17:40 | יומן: מה קרה בפועל להמלצות של היום (טלגרם + דשבורד), ואחריו בקטסט על 5 ימי המסחר האחרונים (החלון זז כל יום מסחר) |
 
 ## 4. הסקילים (מודולים) ומה כל אחד מבצע
@@ -535,7 +550,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה e763658, נבנה 2026-12-01 13:16 (שעון ישראל)
+גרסה fab9547, נבנה 2026-12-01 13:40 (שעון ישראל)
 
 ```yaml
 # ============================================================
@@ -561,7 +576,8 @@ schedule:
   prep_start: &quot;07:30&quot;              # history, model, regime
   scans: [&quot;07:45&quot;, &quot;08:20&quot;, &quot;09:01&quot;]   # last one is the final scan
   yahoo_check: &quot;09:06&quot;             # live price check for the shortlist
-  publish_target: &quot;09:14&quot;          # aim to publish here
+  publish_target: &quot;09:12&quot;          # aim to publish here (normally done ~09:08)
+  watchdog: &quot;09:16&quot;                # if the full analysis is not done: fast analysis is published at once
   hard_deadline: &quot;09:20&quot;           # partial results are published no later than this
   window_end: &quot;16:00&quot;              # trade window: exit at the close if neither target nor stop was hit
   entry_valid_until: &quot;10:30&quot;       # the buy-stop is cancelled if not triggered by then

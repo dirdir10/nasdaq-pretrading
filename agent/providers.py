@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 import requests
 
-from .util import NY, chunks, log, secret
+from .util import NY, chunks, log, now_ny, secret
 
 NASDAQ_LISTED = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt"
 HALTS_RSS = "https://www.nasdaqtrader.com/rss.aspx?feed=tradehalts"
@@ -241,9 +241,12 @@ class RealProvider:
         import yfinance as yf  # imported lazily: optional dependency at runtime
         return yf
 
-    def company_info(self, symbols) -> dict[str, dict]:
+    def company_info(self, symbols, deadline=None) -> dict[str, dict]:
         out: dict[str, dict] = {}
         for s in symbols:
+            if deadline is not None and now_ny() >= deadline:
+                log.warning("company_info: stopped at the deadline")
+                break
             info = {}
             if self.cfg["data"].get("yahoo_enabled", True):
                 try:
@@ -264,11 +267,14 @@ class RealProvider:
             }
         return out
 
-    def last_quote(self, symbols) -> dict[str, dict]:
+    def last_quote(self, symbols, deadline=None) -> dict[str, dict]:
         out = {}
         if not self.cfg["data"].get("yahoo_enabled", True):
             return out
         for s in symbols:
+            if deadline is not None and now_ny() >= deadline:
+                log.warning("last_quote: stopped at the deadline")
+                break
             try:
                 tk = self._yf().Ticker(s)
                 info = tk.info or {}
