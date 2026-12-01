@@ -1,2 +1,2 @@
-Full 2-year back-test requested 2026-12-01T09:33:32Z
+Full 2-year back-test requested 2026-12-01T11:07:40Z (rule v1.3.0)
 Change this file to start it again.
