@@ -164,3 +164,14 @@ def test_secret_strips_bom_and_whitespace(monkeypatch):
     p.http.headers["User-Agent"].encode("latin-1")  # must not raise
     assert p.alpaca_headers["APCA-API-KEY-ID"] == "PK1"
     assert secret("MISSING", "d") == "d"
+
+
+def test_pm_stats_symbols_missing_in_one_window():
+    # real data: stock A trades only early, B only late, C in both -> must not crash (bug of 28.11.2026)
+    a = bars("AAA", "07:00", [5.0] * 20)
+    b = bars("BBB", "08:20", [7.0] * 20)
+    c = bars("CCC", "07:40", list(np.linspace(9, 10, 60)))
+    pm = pm_stats(pd.concat([a, b, c]), D, datetime.combine(D, datetime.strptime("08:45", "%H:%M").time(), NY))
+    assert set(pm.index) == {"AAA", "BBB", "CCC"}
+    assert not pm.loc["AAA", "higher_lows"] and not pm.loc["BBB", "higher_lows"]
+    assert bool(pm.loc["CCC", "higher_lows"])

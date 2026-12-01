@@ -6,3 +6,5 @@ __pycache__/
 .pytest_cache/
 tools/sync.log
 .env
+tools/sync_last.txt
+tools/dispatch.log

@@ -56,6 +56,14 @@ def morning(cfg, demo=False, force=False):
         return 0
     if not force and not demo and now > deadline:
         log.info("too late for today (%s) – exiting", now.strftime("%H:%M"))
+        if D.session_info(day) is not None and prev.get("date") != day.isoformat():
+            # report the missed morning once (dashboard + Telegram) instead of exiting silently
+            st = StatusBoard(store, day, "morning")
+            st.warn(f"ריצת הבוקר התחילה רק ב-{now.strftime('%H:%M')} שעון ניו יורק, אחרי הדדליין של "
+                    f"{cfg['schedule']['hard_deadline']}. בדרך כלל זה עיכוב של התזמון ב-GitHub; הטריגר החיצוני מונע את זה.")
+            st.finish("missed", "אין המלצות היום: הריצה התחילה מאוחר מדי")
+            report.send_telegram(f"⚠️ סוכן הבורסה: ריצת הבוקר של {day.isoformat()} התחילה רק ב-{now.strftime('%H:%M')} "
+                                 f"שעון ניו יורק, אחרי הדדליין, ולכן אין המלצות היום. בדוק את הטריגר החיצוני (setup_trigger.bat).")
         return 0
 
     provider = make_provider(cfg, demo, demo_end=day)

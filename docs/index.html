@@ -20,7 +20,7 @@
   .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e9eef5;color:#22303f}
   .b-running{background:#dbe8fb;color:var(--run)} .b-done{background:#dcf2e6;color:var(--good)}
   .b-partial{background:#fdf0d9;color:var(--warn)} .b-failed{background:#f9dedb;color:var(--bad)}
-  .b-closed,.b-idle{background:#eceff3;color:var(--muted)}
+  .b-closed,.b-idle{background:#eceff3;color:var(--muted)} .b-missed{background:#f9dedb;color:var(--bad)}
   main{padding:18px 22px;max-width:100%}
   .tabs{display:flex;gap:6px;margin-bottom:14px}
   .tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
@@ -135,7 +135,7 @@ const etags = {}, bodies = {};
 let lastStatusUpdated = null, current = {};
 
 const STATE_HE = {pending: "ממתין", running: "רץ עכשיו", done: "הושלם", failed: "נכשל", skipped: "דולג"};
-const OVERALL_HE = {running: "רץ", done: "הסתיים", partial: "הסתיים עם אזהרות", failed: "נכשל", closed: "שוק סגור", idle: "ממתין"};
+const OVERALL_HE = {running: "רץ", done: "הסתיים", partial: "הסתיים עם אזהרות", failed: "נכשל", closed: "שוק סגור", idle: "ממתין", missed: "הוחמץ (התחיל מאוחר)"};
 const RES_HE = {target: "יעד ✔", stop: "סטופ ✖", timeout: "יציאה בזמן", no_trigger: "לא הופעלה", no_data: "אין נתונים"};
 
 function esc(s){return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}

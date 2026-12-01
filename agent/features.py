@@ -77,7 +77,7 @@ def pm_stats(minutes: pd.DataFrame, day: date, cutoff: datetime) -> pd.DataFrame
     m = minutes[(minutes["t"] >= start) & (minutes["t"] < end)]
     if m.empty:
         return pd.DataFrame(columns=cols)
-    m = m.sort_values(["symbol", "t"])
+    m = m.sort_values(["symbol", "t"]).reset_index(drop=True)  # unique row labels (data may come from several fetches)
     g = m.groupby("symbol", sort=False)
     out = pd.DataFrame({
         "last_price": g["c"].last(),
@@ -92,12 +92,16 @@ def pm_stats(minutes: pd.DataFrame, day: date, cutoff: datetime) -> pd.DataFrame
     out["pm_dollar_vol"] = pv
     last30 = m[m["t"] >= end - pd.Timedelta(minutes=30)]
     prev30 = m[(m["t"] < end - pd.Timedelta(minutes=30)) & (m["t"] >= end - pd.Timedelta(minutes=60))]
-    lo1, lo0 = last30.groupby("symbol")["l"].min(), prev30.groupby("symbol")["l"].min()
-    v1, v0 = last30.groupby("symbol")["v"].sum(), prev30.groupby("symbol")["v"].sum()
-    out["higher_lows"] = (lo1 > lo0).reindex(out.index).fillna(False)
-    out["vol_trend"] = (v1 / v0.replace(0, np.nan)).reindex(out.index)
-    hi_t = m.loc[m.groupby("symbol")["h"].idxmax(), ["symbol", "t"]].set_index("symbol")["t"]
-    out["mins_since_pm_high"] = ((end - hi_t).dt.total_seconds() / 60).reindex(out.index)
+    # align on the same symbol list first: in real data many stocks trade in only one of the windows
+    idx = out.index
+    lo1 = last30.groupby("symbol")["l"].min().reindex(idx)
+    lo0 = prev30.groupby("symbol")["l"].min().reindex(idx)
+    v1 = last30.groupby("symbol")["v"].sum().reindex(idx)
+    v0 = prev30.groupby("symbol")["v"].sum().reindex(idx)
+    out["higher_lows"] = (lo1.to_numpy() > lo0.to_numpy()) & lo1.notna().to_numpy() & lo0.notna().to_numpy()
+    out["vol_trend"] = (v1 / v0.replace(0, np.nan)).to_numpy()
+    hi_t = m.loc[m.groupby("symbol")["h"].idxmax(), ["symbol", "t"]].set_index("symbol")["t"].reindex(idx)
+    out["mins_since_pm_high"] = ((end - hi_t).dt.total_seconds() / 60).to_numpy()
     return out
 
 

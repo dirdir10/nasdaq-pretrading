@@ -120,6 +120,12 @@ class DemoProvider:
         ts = [t0 + timedelta(minutes=i) for i in range(n_pm + n_rth)]
         out = pd.DataFrame({"symbol": s, "t": ts, "o": opens, "h": highs, "l": lows,
                             "c": closes, "v": vols, "vw": (highs + lows + closes) / 3})
+        # like real data: a quiet stock has no bar in many pre-market minutes (some trade only early or late)
+        keep_p = 0.9 if gap_day else r.choice([0.02, 0.15, 0.4])
+        keep = np.concatenate([r.random(n_pm) < keep_p, np.ones(n_rth, bool)])
+        if not gap_day and r.random() < 0.3:
+            keep[n_pm // 2:n_pm] = False  # traded only in the early pre-market
+        out = out[keep].reset_index(drop=True)
         if len(self._mcache) > 4000:
             self._mcache.clear()
         self._mcache[key] = out

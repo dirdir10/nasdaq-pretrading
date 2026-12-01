@@ -1,5 +1,6 @@
-# Every trading morning. GitHub cron is in UTC and can start late, so several
-# start times cover both summer and winter time; the agent itself decides:
+# Every trading morning. Main trigger: cron-job.org calls workflow_dispatch at exact New York
+# times (tools/setup_trigger.ps1), because GitHub's own cron started runs 13-16 hours late.
+# The cron lines below are only a fallback. The agent itself decides:
 # too early -> exit, already done/running -> exit, otherwise run the day.
 name: morning
 

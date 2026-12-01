@@ -160,6 +160,11 @@ $lnk.Save()
 Ok "Shortcut 'Nasdaq Agent' on the desktop"
 if ($chrome) { Start-Process $chrome $Url; Start-Process $chrome ($Url + "guide.html") } else { Start-Process $Url }
 
+Step 10 "Precise start times (cron-job.org) - GitHub's own scheduler can start hours late"
+$ans = Read-Host "    Set up the precise trigger now? [Y/n]"
+if ($ans -notmatch '^[nN]') { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "setup_trigger.ps1") }
+else { Write-Host "    Skipped. Run setup_trigger.bat later - without it the morning run may start too late." -ForegroundColor Yellow }
+
 Write-Host ""
 Write-Host "Done. From now on the agent runs by itself every trading morning in the cloud." -ForegroundColor Green
 Write-Host "Recommendations: $Url  (final by 09:20 New York) + Telegram."

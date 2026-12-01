@@ -46,3 +46,6 @@ if ([int]$ahead -gt 0) {
     $push = git push -q origin main 2>&1
     if ($LASTEXITCODE -eq 0) { L "pushed $ahead commit(s)" } else { L "PUSH FAILED: $push" }
 }
+# heartbeat: last time the sync ran (local only, not uploaded)
+"$(Get-Date -Format s)  ok  local=$(git rev-parse --short HEAD) github=$(git rev-parse --short origin/main 2>$null)" | Out-File -Encoding utf8 (Join-Path $PSScriptRoot "sync_last.txt")
+
