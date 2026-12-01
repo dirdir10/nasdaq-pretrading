@@ -1,14 +1,14 @@
 {
+ "strategy": "1047b2c6a4",
+ "rule": "כניסה בפריצת שיא הבוקר עד 10:30; סטופ 0.5×ATR; יעד 3.0R; יציאה עד 16:00; פער 4.0–10.0%; נפח בוקר עד 25.0% מהממוצע",
  "from": "2024-12-02",
  "to": "2026-11-30",
  "total_days": 500,
- "done_days": 500,
- "state": "done",
- "updated": "2026-12-01T05:31:53-05:00",
- "started": "2026-12-01T04:44:10-05:00",
- "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46619389022",
- "message": "הבקטסט המלא הסתיים",
- "warnings": [],
- "current_day": "2026-11-30",
- "eta_minutes": 0
+ "done_days": 0,
+ "state": "running",
+ "updated": "2026-12-01T06:14:18-05:00",
+ "started": "2026-12-01T06:14:18-05:00",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46634373845",
+ "message": "מכין נתונים: היסטוריה של 3 שנים וספריית למידה",
+ "warnings": []
 }
