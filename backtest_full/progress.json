@@ -2,11 +2,13 @@
  "from": "2024-12-02",
  "to": "2026-11-30",
  "total_days": 500,
- "done_days": 0,
+ "done_days": 22,
  "state": "running",
- "updated": "2026-12-01T04:44:10-05:00",
+ "updated": "2026-12-01T04:53:21-05:00",
  "started": "2026-12-01T04:44:10-05:00",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46619389022",
- "message": "ספרייה: 8,910 בקרי פער; מניות: 3,429. נותרו 500 ימים",
- "warnings": []
+ "message": "יום 2025-01-02: 0 המלצות מתוך 6 מועמדים",
+ "warnings": [],
+ "current_day": "2025-01-02",
+ "eta_minutes": 200
 }
