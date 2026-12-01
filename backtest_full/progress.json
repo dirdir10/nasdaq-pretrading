@@ -1,0 +1,12 @@
+{
+ "from": "2024-12-02",
+ "to": "2026-11-30",
+ "total_days": 500,
+ "done_days": 0,
+ "state": "running",
+ "updated": "2026-12-01T04:44:10-05:00",
+ "started": "2026-12-01T04:44:10-05:00",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46619389022",
+ "message": "מכין נתונים: היסטוריה של 3 שנים וספריית למידה",
+ "warnings": []
+}
