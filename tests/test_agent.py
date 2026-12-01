@@ -196,3 +196,11 @@ def test_full_backtest_analysis():
     assert s["headline"]["picks"] == 60
     assert s["baselines"][0]["key"] == "picks" and len(s["variants"]) == 5
     assert len(s["score_quintiles"]) == 5 and s["equity"]
+
+
+def test_sane_spread_ignores_bogus_premarket_quotes():
+    from agent.pipeline import sane_spread
+    assert sane_spread(111.30, 111.36, 111.32) == pytest.approx(0.0539, abs=0.001)
+    assert sane_spread(100.0, 112.0, 111.32) is None      # stale bid far from the price (COIN, 1.12.2026)
+    assert sane_spread(0, 15.6, 15.5) is None             # placeholder bid
+    assert sane_spread(None, None, 10) is None

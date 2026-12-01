@@ -13,6 +13,20 @@ from .trade import monte_carlo, neighbors, plan_levels, size_positions
 from .util import NY, fnum, hhmm, log, now_ny, sleep_until
 
 
+def sane_spread(bid, ask, price):
+    """Spread % only when the quote is believable. Before the open Yahoo often returns stale or
+    placeholder bid/ask (seen 1.12.2026: COIN 11%, IREN 133%), which wrongly blocked every stock."""
+    try:
+        bid, ask, price = float(bid), float(ask), float(price)
+    except (TypeError, ValueError):
+        return None
+    if bid <= 0 or ask <= bid or price <= 0:
+        return None
+    if abs(bid / price - 1) > 0.03 or abs(ask / price - 1) > 0.03:   # quote not near the current price
+        return None
+    return (ask - bid) / ((ask + bid) / 2) * 100
+
+
 class Context:
     """Things that are loaded once and reused (also across back-test days)."""
 
@@ -220,8 +234,7 @@ class MorningRun:
                 if px:
                     r["price_check"] = px
                     r["pm_high"] = max(r["pm_high"], qq.get("high") or px)
-                if qq.get("bid") and qq.get("ask") and qq["ask"] > 0:
-                    r["spread_pct"] = (qq["ask"] - qq["bid"]) / ((qq["ask"] + qq["bid"]) / 2) * 100
+                r["spread_pct"] = sane_spread(qq.get("bid"), qq.get("ask"), px or r.get("last_price"))
             self.st("done", "quote", f"התקבל מחיר עדכני ל-{len(q)}/{len(syms)} מניות")
         except Exception as e:  # noqa: BLE001
             self.st("fail", "quote", e)
