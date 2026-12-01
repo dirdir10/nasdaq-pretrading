@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-01T07:05:29-05:00",
- "updated": "2026-12-01T07:30:03-05:00",
+ "updated": "2026-12-01T07:30:09-05:00",
  "stages": [
   {
    "id": "wake",
@@ -30,10 +30,10 @@
    "id": "daily",
    "name": "היסטוריה יומית של שנתיים",
    "skill": 6,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-01T07:30:03-05:00",
-   "ended": null,
-   "detail": "טוען נרות יומיים"
+   "ended": "2026-12-01T07:30:09-05:00",
+   "detail": "3,432 מניות, 2,173,996 נרות"
   },
   {
    "id": "library",
