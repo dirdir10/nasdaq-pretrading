@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-01T05:06:59-05:00",
- "updated": "2026-12-01T05:07:38-05:00",
+ "updated": "2026-12-01T05:07:39-05:00",
  "stages": [
   {
    "id": "prep",
@@ -48,10 +48,10 @@
    "id": "day4",
    "name": "יום 4",
    "skill": 14,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-01T05:07:39-05:00",
    "ended": null,
-   "detail": ""
+   "detail": "2026-11-27"
   },
   {
    "id": "day5",
