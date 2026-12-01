@@ -1,75 +1,75 @@
 {
  "date": "2026-12-01",
  "kind": "backtest",
- "run_id": "46633570779",
- "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46633570779",
- "overall": "done",
- "message": "הבקטסט הסתיים",
- "started": "2026-12-01T06:09:18-05:00",
- "updated": "2026-12-01T06:10:24-05:00",
+ "run_id": "46762251175",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46762251175",
+ "overall": "running",
+ "message": "",
+ "started": "2026-12-01T17:41:15-05:00",
+ "updated": "2026-12-01T17:41:15-05:00",
  "stages": [
   {
    "id": "prep",
    "name": "הכנת נתונים: רשימה, היסטוריה, ספרייה",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:09:19-05:00",
-   "ended": "2026-12-01T06:09:30-05:00",
-   "detail": "3,429 מניות; ספרייה: 7,156 בקרי פער"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "day1",
    "name": "יום 1",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:09:31-05:00",
-   "ended": "2026-12-01T06:09:41-05:00",
-   "detail": "2026-11-23: 2 המלצות, 2 הופעלו, P&L $+227"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "day2",
    "name": "יום 2",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:09:42-05:00",
-   "ended": "2026-12-01T06:09:50-05:00",
-   "detail": "2026-11-24: 0 המלצות, 0 הופעלו, P&L $+0"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "day3",
    "name": "יום 3",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:09:51-05:00",
-   "ended": "2026-12-01T06:09:57-05:00",
-   "detail": "2026-11-25: 0 המלצות, 0 הופעלו, P&L $+0"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "day4",
    "name": "יום 4",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:09:58-05:00",
-   "ended": "2026-12-01T06:10:09-05:00",
-   "detail": "2026-11-27: 5 המלצות, 1 הופעלו, P&L $+28"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "day5",
    "name": "יום 5",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:10:10-05:00",
-   "ended": "2026-12-01T06:10:21-05:00",
-   "detail": "2026-11-30: 4 המלצות, 2 הופעלו, P&L $-192"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "summary",
    "name": "סיכום",
    "skill": 14,
-   "state": "done",
-   "started": "2026-12-01T06:10:23-05:00",
-   "ended": "2026-12-01T06:10:23-05:00",
-   "detail": "11 המלצות, 5 הופעלו, 1 הגיעו ליעד, P&L $+64"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   }
  ],
  "warnings": []
