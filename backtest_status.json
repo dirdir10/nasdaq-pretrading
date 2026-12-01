@@ -3,10 +3,10 @@
  "kind": "backtest",
  "run_id": "46623237917",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/46623237917",
- "overall": "running",
- "message": "",
+ "overall": "done",
+ "message": "הבקטסט הסתיים",
  "started": "2026-12-01T05:06:59-05:00",
- "updated": "2026-12-01T05:08:03-05:00",
+ "updated": "2026-12-01T05:08:04-05:00",
  "stages": [
   {
    "id": "prep",
