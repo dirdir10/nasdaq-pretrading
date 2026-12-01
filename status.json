@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-01T07:05:29-05:00",
- "updated": "2026-12-01T09:06:04-05:00",
+ "updated": "2026-12-01T09:06:05-05:00",
  "stages": [
   {
    "id": "wake",
@@ -111,10 +111,10 @@
    "id": "score",
    "name": "דירוג",
    "skill": 9,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-01T09:06:04-05:00",
-   "ended": null,
-   "detail": "מודל"
+   "ended": "2026-12-01T09:06:05-05:00",
+   "detail": "חושבה הסתברות מודל"
   },
   {
    "id": "plan",
