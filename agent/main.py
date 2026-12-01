@@ -284,7 +284,7 @@ class _SubStore:
 def main(argv=None):
     setup_logging()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["morning", "journal", "backtest", "bootstrap", "fullbacktest", "demo"])
+    ap.add_argument("cmd", choices=["morning", "journal", "backtest", "bootstrap", "fullbacktest", "sweep", "demo"])
     ap.add_argument("--demo", action="store_true", help="synthetic data, no network")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--date", help="YYYY-MM-DD (journal) / last day (backtest)")
@@ -307,6 +307,10 @@ def main(argv=None):
         st = date.fromisoformat(a.start) if a.start else None
         return run_full(cfg, Store(cfg, mode="local" if a.demo else None), make_provider(cfg, a.demo, demo_end=now_ny().date()),
                         start=st, end=d, budget_min=a.budget, pause_live=not a.demo)
+    if a.cmd == "sweep":
+        from .sweep import run_sweep
+        run_sweep(cfg, Store(cfg, mode="local" if a.demo else None), make_provider(cfg, a.demo, demo_end=now_ny().date()))
+        return 0
     if a.cmd == "demo":
         cfg["data"]["library_days"] = 120
         morning(cfg, demo=True, force=True)

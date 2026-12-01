@@ -93,6 +93,10 @@ class Store:
         else:
             self._write_demo_js()
 
+    def read_bytes(self, rel: str):
+        p = self.dir / rel
+        return p.read_bytes() if p.exists() else None
+
     def write_bytes(self, rel: str, data: bytes, msg: str = "update"):
         p = self.dir / rel
         p.parent.mkdir(parents=True, exist_ok=True)
