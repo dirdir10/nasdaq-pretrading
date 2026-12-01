@@ -114,7 +114,7 @@ class DemoProvider:
         highs = np.maximum(opens, closes) * (1 + spread)
         lows = np.minimum(opens, closes) * (1 - spread)
         base_v = row["v"] / 390
-        pm_v = base_v * (0.25 + 0.5 * qual if gap_day else 0.02) * r.lognormal(0, 0.5, n_pm)
+        pm_v = base_v * (0.03 + 0.08 * qual if gap_day else 0.004) * r.lognormal(0, 0.5, n_pm)
         rth_v = base_v * r.lognormal(0, 0.5, n_rth)
         vols = np.concatenate([pm_v, rth_v]).round()
         ts = [t0 + timedelta(minutes=i) for i in range(n_pm + n_rth)]

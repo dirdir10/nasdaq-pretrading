@@ -12,15 +12,18 @@ from .features import MODEL_FEATURES, model_matrix
 
 # ------------------------------------------------------------- skill 10: plan
 def plan_levels(row, pcfg: dict) -> dict:
-    """Entry = break of the pre-market high; stop = closer of ATR-based and VWAP-based levels."""
+    """Entry = break of the pre-market high; stop = entry - stop_atr_frac x ATR (stop_mode "atr"),
+    or the closer of the ATR- and VWAP-based levels (stop_mode "closest", the original rule)."""
     pm_high = float(row["pm_high"])
     entry = max(pm_high * (1 + pcfg["entry_buffer_pct"] / 100), pm_high + 0.01)
     atr = float(row.get("atr14") or 0) or entry * 0.04
     atr_stop = entry - pcfg["stop_atr_frac"] * atr
     vwap_stop = float(row["pm_vwap"]) * (1 - pcfg["stop_vwap_buffer_pct"] / 100)
-    cands = [(atr_stop, "ATR"), (vwap_stop, "VWAP")]
-    cands = [(s, b) for s, b in cands if s < entry]
-    stop, basis = max(cands) if cands else (atr_stop, "ATR")
+    if pcfg.get("stop_mode", "closest") == "atr":
+        stop, basis = atr_stop, "ATR"
+    else:  # old rule: the closer of the ATR- and VWAP-based levels
+        cands = [(x, b) for x, b in [(atr_stop, "ATR"), (vwap_stop, "VWAP")] if x < entry]
+        stop, basis = max(cands) if cands else (atr_stop, "ATR")
     min_r = entry * pcfg["min_risk_pct"] / 100
     if entry - stop < min_r:
         stop, basis = entry - min_r, basis + "+min"
@@ -42,16 +45,18 @@ def plan_levels(row, pcfg: dict) -> dict:
 
 # ------------------------------------------------------- outcome (real bars)
 def simulate_outcome(bars: pd.DataFrame, entry: float, stop: float, target: float,
-                     atr_pct: float) -> dict:
-    """Walk real 1-minute bars (09:30 → window end). Same-bar stop+target counts as a stop."""
+                     atr_pct: float, entry_until=None) -> dict:
+    """Walk real 1-minute bars (09:30 → window end). Same-bar stop+target counts as a stop.
+    entry_until: datetime after which the buy-stop is cancelled (None = whole window)."""
     res = {"triggered": False, "result": "no_trigger", "fill": None, "exit": None, "r": 0.0,
            "trigger_time": None, "mfe_r": None, "mae_r": None, "path": []}
     if bars is None or bars.empty:
         res["result"] = "no_data"
         return res
-    bars = bars.sort_values("t")
+    bars = bars.sort_values("t").reset_index(drop=True)
     o, h, l, c = (bars[k].to_numpy(float) for k in ("o", "h", "l", "c"))
-    idx = np.nonzero(h >= entry)[0]
+    lim = len(h) if entry_until is None else int((bars["t"] < entry_until).sum())
+    idx = np.nonzero(h[:lim] >= entry)[0]
     if len(idx) == 0:
         return res
     i = int(idx[0])

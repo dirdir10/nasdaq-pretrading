@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה b8600bb · נבנה אוטומטית 2026-12-01 12:44 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה fab9547 · נבנה אוטומטית 2026-12-01 13:07 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -69,7 +69,8 @@
     <tr><td>09:01</td><td>16:01</td><td>סריקה סופית (נתונים עד 08:45), קטליזטורים, היסטוריה ומבנה הבוקר</td></tr>
     <tr><td>09:06</td><td>16:06</td><td>אימות מחיר עדכני ב-Yahoo, מודל, תוכנית עסקה, מונטה קרלו, כמויות</td></tr>
     <tr><td><b>עד 09:20</b></td><td><b>עד 16:20</b></td><td><b>המלצות סופיות בדשבורד ובטלגרם</b></td></tr>
-    <tr><td>09:30–10:30</td><td>16:30–17:30</td><td>חלון הכניסה: קונים רק אם המחיר שובר את מחיר הכניסה</td></tr>
+    <tr><td>09:30–10:30</td><td>16:30–17:30</td><td>חלון הכניסה: קונים רק אם המחיר שובר את מחיר הכניסה (Buy Stop). אחרי 10:30 מבטלים</td></tr>
+    <tr><td>עד 16:00</td><td>עד 23:00</td><td>יציאה ביעד (+3R), בסטופ (0.5×ATR), או בסגירת המסחר</td></tr>
     <tr><td>17:40</td><td>00:40</td><td>יומן: מה קרה בפועל לכל המלצה (טלגרם + לשונית "יומן תוצאות"), ואחריו בקטסט מעודכן על 5 הימים האחרונים</td></tr>
   </table>
   <p class="muted">* בדרך כלל ישראל מקדימה את ניו יורק ב-7 שעות. בכמה שבועות במרץ ובסוף אוקטובר ההפרש הוא 6 שעות.
@@ -116,7 +117,7 @@
 <td>4</td>
 <td>סורק פערים</td>
 <td>agent/pipeline.py</td>
-<td>פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע, סינון ודירוג, רשימה קצרה של עד 30</td>
+<td>פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע; סינון: פער 4–10%, נפח בוקר 5–25% מהממוצע היומי; דירוג, רשימה קצרה של עד 30</td>
 </tr>
 <tr>
 <td>5</td>
@@ -152,7 +153,7 @@
 <td>10</td>
 <td>תוכנית עסקה</td>
 <td>agent/trade.py</td>
-<td>כניסה = שיא הבוקר + 0.2%; סטופ = הקרוב מבין 0.35×ATR ו-VWAP הבוקר; מינימום 0.6%, מקסימום 6%; יעד = +2R, יעד 2 = +3R; תוקף עד 10:30</td>
+<td>כניסה = שיא הבוקר + 0.2% (Buy Stop, בתוקף עד 10:30); סטופ = כניסה פחות 0.5×ATR; מינימום 0.6%, מקסימום 6%; יעד = +3R, יעד 2 = +4R; יציאה בסגירת המסחר אם לא הגיע ליעד או לסטופ (נבחר בבקטסט של שנתיים, ראה סעיף 6א)</td>
 </tr>
 <tr>
 <td>11</td>
@@ -184,6 +185,15 @@
   <p>כל שורת מניה מתחילה ב: סימול · שם החברה · סקטור · מחיר כניסה · מחיר יעד · Stop loss · % הגעה ליעד (מונטה קרלו) ·
   % הגעה ל-Stop/LIMIT (מונטה קרלו) · רווח למניה · כמות מניות לקנייה · עלות פוזיציה · הפסד משוער. אחריהם כל שאר הפרמטרים לפי סדר הסקילים
   (84 עמודות בסך הכל).</p>
+</section>
+
+<section id="results">
+  <h2>מה למדנו מהבקטסט של שנתיים</h2>
+  <p>הכלל המקורי הפסיד לאורך השנתיים (‎-0.25R בממוצע לעסקה). בבדיקת פרמטרים, שבה הכלל נבחר על השנה הראשונה ונבדק על השנייה,
+  נמצא כלל עם תוחלת חיובית קטנה בשנה שלא נראתה (‎+0.043R להמלצה): סטופ רחב יותר (0.5×ATR), יעד 3R, החזקה עד הסגירה,
+  ורק פערים של 4–10% עם נפח בוקר מתון. הסוכן עובד עכשיו לפי הכלל הזה. התוצאות המלאות, לפני ואחרי, בלשונית "בקטסט שנתיים".</p>
+  <div class="note">יתרון של ‎+0.04R להמלצה הוא קטן ותנודתי (רק כ-20% מהעסקאות מרוויחות; הרווח בא מעסקאות גדולות ומעטות).
+  מומלץ להמשיך במסחר נייר ולעקוב ביומן התוצאות לפני כסף אמיתי.</div>
 </section>
 
 <section id="before">
@@ -301,6 +311,17 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-12-01 · גרסה 1.3.0 – כלל מסחר חדש לפי בקטסט של שנתיים</h2>
+<ul>
+<li><strong>ממצא</strong>: הכלל המקורי הפסיד לאורך שנתיים (1,015 המלצות, ממוצע ‎-0.25R לעסקה, ‎-$4,248). הסטופ היה צמוד מדי
+  (40% מהעסקאות שנעצרו עלו אחר כך ל-+2R), פערים גדולים ונפח בוקר כבד הפסידו יותר, והציון לא דירג.</li>
+<li><strong>בדיקת פרמטרים</strong> (agent/sweep.py, sweep.yml): 180 כללים על 4,450 מועמדים, נבחר על השנה הראשונה ונבדק על השנייה.</li>
+<li><strong>הכלל החדש</strong>: סטופ 0.5×ATR (במקום הקרוב מבין 0.35×ATR ו-VWAP), יעד 3R (במקום 2R), יציאה בסגירה (במקום 11:00),
+  רק פער 4–10% ונפח בוקר עד 25% מהממוצע. שנה שנייה: ‎+0.043R להמלצה במקום ‎-0.076R.</li>
+<li>הכניסה מתבטלת בפועל ב-10:30 גם בסימולציות (קודם נבדקה עד סוף החלון).</li>
+<li>ספריית הלמידה נבנית מחדש (גרסה v2) כי היא שומרת תוצאות לפי הכלל. בבוקר רגיל, אם הספרייה חסרה, היא נבנית עד 08:20 (הימים החדשים קודם).</li>
+<li>הבקטסט המלא מזהה גרסת אסטרטגיה, שומר את התוצאה הקודמת להשוואה ומחשב הכל מחדש. בדשבורד: טבלת "לפני ואחרי".</li>
+</ul>
 <h2>2026-12-01 · גרסה 1.2.0 – בקטסט מלא על השנתיים האחרונות</h2>
 <ul>
 <li>בקטסט מלא (agent/fullbt.py, backtest_full.yml): כל יום מסחר מ-12.2024 עד היום משוחזר כמו בוקר אמיתי, וכל מועמד ברשימה הקצרה
@@ -370,7 +391,7 @@ start chrome "docs\index.html?demo=1"</pre>
 <li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
 </ul>
   <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
-  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-12-01 12:43</td><td>b8600bb</td><td>Local change: requests/sweep.txt</td><td class="muted">requests/sweep.txt</td></tr><tr><td>2026-12-01 12:38</td><td>0b4e71b</td><td>Local change: .github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td><td class="muted">.github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td></tr><tr><td>2026-12-01 11:43</td><td>63edf09</td><td>Local change: requests/backtest_full.txt</td><td class="muted">requests/backtest_full.txt</td></tr><tr><td>2026-12-01 11:38</td><td>34a23fa</td><td>Local change: .github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py</td><td class="muted">.github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py …</td></tr><tr><td>2026-12-01 09:53</td><td>c616af1</td><td>Local change: .github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md, agent/demo.py</td><td class="muted">.github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md …</td></tr><tr><td>2026-11-27 16:50</td><td>b20d54e</td><td>Local change: CHANGELOG.md, tools/sync.ps1</td><td class="muted">CHANGELOG.md, tools/sync.ps1</td></tr><tr><td>2026-11-27 16:48</td><td>3909db3</td><td>Local change: .github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py, docs/guide.html</td><td class="muted">.github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py …</td></tr><tr><td>2026-11-27 16:42</td><td>22d061a</td><td>Local change: CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td><td class="muted">CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
+  <p class="muted">עדיין אין היסטוריית Git (תופיע אחרי ההתקנה).</p>
 </section>
 
 <section id="prompt">
@@ -423,6 +444,8 @@ start chrome "docs\index.html?demo=1"</pre>
 | 09:01–09:06 | קטליזטורים, פרטי חברה, היסטוריה ומבנה הבוקר |
 | 09:06 | אימות מחיר עדכני ב-Yahoo לרשימה הקצרה |
 | 09:06–09:14 | מודל, תוכנית עסקה, מונטה קרלו, ניהול סיכונים |
+| 09:30–10:30 | חלון הכניסה (Buy Stop מעל שיא הבוקר); אחרי 10:30 הפקודה מבוטלת |
+| עד 16:00 | יציאה ביעד, בסטופ, או בסגירת המסחר |
 | עד 09:20 | פרסום בדשבורד ובטלגרם (דדליין קשיח) |
 | 17:40 | יומן: מה קרה בפועל להמלצות של היום (טלגרם + דשבורד), ואחריו בקטסט על 5 ימי המסחר האחרונים (החלון זז כל יום מסחר) |
 
@@ -434,13 +457,13 @@ start chrome "docs\index.html?demo=1"</pre>
 | 1 | לוח מסחר | agent/data.py | יום מסחר או חג, קיצור יום, שעת סגירה, ימי מסחר קודמים (pandas_market_calendars) |
 | 2 | רשימת מניות | agent/data.py, providers.py | nasdaqlisted.txt; בלי ETF, וורנטים, זכויות, יחידות, מניות בדיקה; שם חברה, סקטור, פלוט, שווי שוק |
 | 3 | נתוני בוקר | agent/data.py | נרות דקה מ-04:00 לכל המניות (Alpaca SIP), איסוף מצטבר; מחיר עדכני, bid/ask מ-Yahoo |
-| 4 | סורק פערים | agent/pipeline.py | פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע, סינון ודירוג, רשימה קצרה של עד 30 |
+| 4 | סורק פערים | agent/pipeline.py | פער %, נפח בוקר, מחזור בדולרים, נפח בוקר כ-% מהממוצע; סינון: פער 4–10%, נפח בוקר 5–25% מהממוצע היומי; דירוג, רשימה קצרה של עד 30 |
 | 5 | קטליזטורים | agent/catalyst.py | דיווחי SEC מאז סגירת אתמול, חדשות Yahoo; סוג קטליזטור, ציון 0–10, סימן דילול (הנפקה, ATM, S-3/424B, ספליט הפוך); Gemini אם יש מפתח, אחרת כללים |
 | 6 | היסטוריה | agent/features.py | ATR, ממוצעים 20/50/200, מרחק משיא 52 שבועות, תשואה 5 ימים, התנהגות המניה בימי פער בשנתיים (המשך עלייה, סגירת פער, פתיחה→שיא, פתיחה→שפל), Short volume |
 | 7 | מבנה הבוקר | agent/features.py | מעל VWAP, מרחק משיא הבוקר, שפלים עולים, מגמת נפח, דקות מאז השיא, ציון מבנה 0–10 |
 | 8 | מצב שוק | agent/pipeline.py | QQQ ו-SPY בטרום-מסחר, VIX, מכפיל לציון |
 | 9 | למידה ודירוג | agent/learn.py, pipeline.py | ספריית בקרי פער של שנתיים, רגרסיה לוגיסטית (הסתברות להגיע ליעד לפני הסטופ), ציון 0–100 |
-| 10 | תוכנית עסקה | agent/trade.py | כניסה = שיא הבוקר + 0.2%; סטופ = הקרוב מבין 0.35×ATR ו-VWAP הבוקר; מינימום 0.6%, מקסימום 6%; יעד = +2R, יעד 2 = +3R; תוקף עד 10:30 |
+| 10 | תוכנית עסקה | agent/trade.py | כניסה = שיא הבוקר + 0.2% (Buy Stop, בתוקף עד 10:30); סטופ = כניסה פחות 0.5×ATR; מינימום 0.6%, מקסימום 6%; יעד = +3R, יעד 2 = +4R; יציאה בסגירת המסחר אם לא הגיע ליעד או לסטופ (נבחר בבקטסט של שנתיים, ראה סעיף 6א) |
 | 11 | מונטה קרלו | agent/trade.py | 10,000 מסלולים; Block bootstrap מתשואות דקה של 150 הבקרים ההיסטוריים הדומים ביותר, מנורמלות ל-ATR של המניה; % יעד, % סטופ, % יציאה בזמן, תוחלת ב-R, אחוזונים |
 | 12 | ניהול סיכונים | agent/trade.py | כמות = מינימום של (סיכון לעסקה ÷ R, תקרת פוזיציה, יתרת תקציב, 0.5% מהמחזור); תקרת סיכון יומית; עד 5 פוזיציות |
 | 13 | פרסום | agent/report.py, store.py | latest.json ו-history בענף data, דשבורד, הודעת טלגרם |
@@ -469,6 +492,16 @@ start chrome "docs\index.html?demo=1"</pre>
 מניה מומלצת רק אם: התוכנית בתוך מגבלת הסיכון; תוחלת מונטה קרלו ≥ 0.10R אחרי עלויות; אין סימן דילול;
 אין עצירת מסחר; מרווח bid/ask ≤ 1%. הדירוג: 45% הסתברות המודל, 35% תוחלת מונטה קרלו, 20% ציון קטליזטור,
 כפול מכפיל מצב השוק. אם אין מניה שעומדת בכללים, הפלט הוא &quot;אין המלצה היום&quot;, וזו תוצאה תקינה.
+
+## 6א. ממצאי הבקטסט של שנתיים (12.2024–11.2026) והכלל שנבחר
+
+- הכלל המקורי (סטופ הקרוב מבין 0.35×ATR ו-VWAP, יעד 2R, יציאה ב-11:00, כל פער מעל 4%): 1,015 המלצות, 44% הופעלו, 23.5% מהן ליעד,
+  64% לסטופ, ממוצע ‎-0.25R לעסקה, ‎-$4,248 על תקציב של $10,000. הציון לא דירג (מתאם ‎-0.08), והסתברויות מונטה קרלו היו אופטימיות
+  (נחזה כ-35% ליעד, בפועל כ-24%). 40% מהעסקאות שנעצרו עלו אחר כך ל-+2R: הסטופ היה צמוד מדי.
+- בדיקת פרמטרים (agent/sweep.py) על כל 4,450 המועמדים, עם כמה רוחבי סטופ, יעדים, שעות יציאה, סוגי כניסה ומסננים. הבחירה נעשתה על השנה
+  הראשונה בלבד ונבדקה על השנה השנייה: כניסה בפריצה עד 10:30, סטופ 0.5×ATR, יעד 3R, יציאה בסגירה, פער 4–10%, נפח בוקר עד 25%
+  מהממוצע. שנה ראשונה ‎+0.083R להמלצה, שנה שנייה (שלא נראתה) ‎+0.043R (753 עסקאות). הכלל המקורי באותה שנה שנייה: ‎-0.076R.
+- כלל שינוי: כל שינוי בכלל המסחר מחייב בקטסט מלא חדש (גרסת אסטרטגיה חדשה, ובעת שינוי הכלל גם גרסת ספרייה חדשה: learn.LIB_VERSION).
 
 ## 7. ארכיטקטורה ותפעול
 
@@ -502,7 +535,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה b8600bb, נבנה 2026-12-01 12:44 (שעון ישראל)
+גרסה fab9547, נבנה 2026-12-01 13:07 (שעון ישראל)
 
 ```yaml
 # ============================================================
@@ -530,7 +563,8 @@ schedule:
   yahoo_check: &quot;09:06&quot;             # live price check for the shortlist
   publish_target: &quot;09:14&quot;          # aim to publish here
   hard_deadline: &quot;09:20&quot;           # partial results are published no later than this
-  window_end: &quot;11:00&quot;              # trade window for targets / time stop
+  window_end: &quot;16:00&quot;              # trade window: exit at the close if neither target nor stop was hit
+  entry_valid_until: &quot;10:30&quot;       # the buy-stop is cancelled if not triggered by then
   journal_time: &quot;17:30&quot;            # evening outcome check
 
 data:
@@ -545,21 +579,24 @@ filters:
   min_price: 2.0
   max_price: 200.0
   min_gap_pct: 4.0
+  max_gap_pct: 10.0                # 2-year back-test: gaps above 10% lost money (more stops, worse fills)
   min_pm_volume: 100000
   min_pm_dollar_volume: 1000000
   min_pm_vol_pct_of_avg: 5.0       # pre-market volume as % of 20-day average daily volume
   min_avg_volume_20d: 300000
   max_spread_pct: 1.0
+  max_pm_vol_pct_of_avg: 25.0      # 2-year back-test: very heavy pre-market volume = exhausted move
   shortlist_size: 30
 
 plan:
   entry_buffer_pct: 0.2            # entry = pre-market high + 0.2% (min 1 cent)
-  stop_atr_frac: 0.35              # stop distance = 0.35 x daily ATR14 ...
-  stop_vwap_buffer_pct: 0.3        # ... or just under pre-market VWAP, whichever is closer
+  stop_mode: &quot;atr&quot;                 # &quot;atr&quot; = entry - stop_atr_frac x ATR (chosen by the 2-year back-test); &quot;closest&quot; = old rule
+  stop_atr_frac: 0.5               # stop distance = 0.5 x daily ATR14 (0.35 was too tight: 40% of stops later reached +2R)
+  stop_vwap_buffer_pct: 0.3        # only used with stop_mode &quot;closest&quot;
   min_risk_pct: 0.6                # stop at least 0.6% below entry
   max_risk_pct: 6.0                # skip if the stop would be more than 6% away
-  target_r: 2.0                    # target = entry + 2R
-  target2_r: 3.0
+  target_r: 3.0                    # target = entry + 3R
+  target2_r: 4.0
 
 montecarlo:
   paths: 10000

@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import copy
 import gzip
+import hashlib
 import io
+import json
 import os
 import time
 from datetime import date, datetime, timedelta
@@ -36,6 +38,22 @@ KEEP = ["symbol", "name", "sector", "picked", "rank", "skip_reason", "score", "p
         "last_price", "gap_pct", "pm_volume", "pm_dollar_vol", "pm_vol_pct_avg", "strength", "above_vwap",
         "dist_from_pm_high_pct", "atr_pct", "catalyst_type", "catalyst_score", "dilution_flag", "qqq_gap_pct",
         "regime", "regime_mult", "dist_52w_high_pct", "gap_cont_rate", "shares", "est_loss", "position_cost"]
+
+
+def strategy_id(cfg: dict) -> str:
+    """Fingerprint of the trading rule: results of another rule are never mixed in."""
+    from .learn import LIB_VERSION
+    key = {"plan": cfg["plan"], "filters": cfg["filters"], "window_end": cfg["schedule"]["window_end"],
+           "entry_until": cfg["schedule"].get("entry_valid_until"), "mc": cfg["montecarlo"], "lib": LIB_VERSION}
+    return hashlib.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:10]
+
+
+def rule_text(cfg: dict) -> str:
+    p, f, s = cfg["plan"], cfg["filters"], cfg["schedule"]
+    return (f"כניסה בפריצת שיא הבוקר עד {s.get('entry_valid_until', '10:30')}; סטופ {p['stop_atr_frac']}×ATR"
+            f"{' (או VWAP, הקרוב)' if p.get('stop_mode', 'closest') != 'atr' else ''}; יעד {p['target_r']}R; "
+            f"יציאה עד {s['window_end']}; פער {f['min_gap_pct']}–{f.get('max_gap_pct', '∞')}%"
+            + (f"; נפח בוקר עד {f['max_pm_vol_pct_of_avg']}% מהממוצע" if f.get("max_pm_vol_pct_of_avg") else ""))
 
 
 def full_cfg(cfg: dict) -> dict:
@@ -74,10 +92,10 @@ def evaluate_day(ctx: Context, d: date) -> tuple[list[dict], dict]:
     rows = [dict(p, picked=True) for p in res["picks"]] + [dict(w, picked=False) for w in res["watchlist"]]
     rows = [r for r in rows if r.get("entry") and r.get("stop") and r.get("target")]
     if rows:
-        bars = ctx.p.minute_bars([r["symbol"] for r in rows], hhmm(d, "09:30"), hhmm(d, cfg["schedule"]["window_end"]))
+        bars = ctx.p.minute_bars([r["symbol"] for r in rows], hhmm(d, "09:30"), run.window_end())
         for r in rows:
             o = simulate_outcome(bars[bars["symbol"] == r["symbol"]], r["entry"], r["stop"], r["target"],
-                                 r.get("atr_pct") or 3)
+                                 r.get("atr_pct") or 3, entry_until=run.entry_until())
             o.pop("path", None)
             r["outcome"] = o
             r["pnl_usd"] = round(o["r"] * (r.get("est_loss") or 0), 2) if (r["picked"] and o["triggered"]) else 0.0
@@ -103,8 +121,15 @@ def run_full(cfg, store, provider, start=None, end=None, budget_min=320, pause_l
             provider.alpaca_rl.per_minute = cfg["data"]["alpaca_per_minute"]
     os.environ.pop("GEMINI_API_KEY", None)  # 10,000+ calls would exceed the free tier; rules only
     t0 = time.monotonic()
+    sid = strategy_id(cfg)
     days = day_range(cfg, start, end)
     prog = store.read(f"{PREFIX}/progress.json") or {}
+    if prog and prog.get("strategy") != sid:
+        # a new trading rule: keep the previous result for comparison and start from scratch
+        old_sum = store.read(f"{PREFIX}/summary.json")
+        if old_sum and old_sum.get("strategy") != sid:
+            store.write({f"{PREFIX}/summary_prev.json": old_sum}, "full backtest: keep previous result")
+        prog = {}
     if prog.get("from") and (prog.get("from") != days[0].isoformat() or prog.get("to") != days[-1].isoformat()) \
             and prog.get("state") != "done" and start is None and end is None:
         days = [x for x in day_range(cfg, date.fromisoformat(prog["from"]), date.fromisoformat(prog["to"]))]
@@ -112,11 +137,11 @@ def run_full(cfg, store, provider, start=None, end=None, budget_min=320, pause_l
     done = set()
     for m in sorted({d.strftime("%Y-%m") for d in days}):
         doc = store.read(f"{PREFIX}/months/{m}.json")
-        if doc:
+        if doc and doc.get("strategy") == sid:   # results of another rule are recomputed
             months[m] = doc
             done |= {x["date"] for x in doc.get("days", [])}
     todo = [d for d in days if d.isoformat() not in done]
-    prog.update({"from": days[0].isoformat(), "to": days[-1].isoformat(), "total_days": len(days),
+    prog.update({"strategy": sid, "rule": rule_text(cfg), "from": days[0].isoformat(), "to": days[-1].isoformat(), "total_days": len(days),
                  "done_days": len(done), "state": "running", "updated": now_ny().isoformat(timespec="seconds"),
                  "started": prog.get("started") or now_ny().isoformat(timespec="seconds"),
                  "run_url": _run_url(), "message": "מכין נתונים: היסטוריה של 3 שנים וספריית למידה",
@@ -139,7 +164,7 @@ def run_full(cfg, store, provider, start=None, end=None, budget_min=320, pause_l
                    msg=f"הופסק בגלל מגבלת הזמן של GitHub; ממשיך אוטומטית ({prog['done_days']}/{len(days)})")
             return 3
         m = d.strftime("%Y-%m")
-        doc = months.setdefault(m, {"month": m, "days": [], "rows": []})
+        doc = months.setdefault(m, {"month": m, "strategy": sid, "days": [], "rows": []})
         try:
             rows, meta = evaluate_day(ctx, d)
         except Exception as e:  # noqa: BLE001 - one bad day must not stop two years
@@ -163,6 +188,7 @@ def run_full(cfg, store, provider, start=None, end=None, budget_min=320, pause_l
     metas = [x for m in sorted(months) for x in months[m].get("days", [])]
     summary = analyze_results(rows, metas, cfg)
     summary["range"] = {"from": days[0].isoformat(), "to": days[-1].isoformat(), "days": len(days)}
+    summary["strategy"], summary["rule"] = sid, rule_text(cfg)
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode="wb") as gz:
         gz.write(pd.DataFrame(rows).to_csv(index=False).encode("utf-8"))

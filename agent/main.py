@@ -25,6 +25,12 @@ from .trade import simulate_outcome
 from .util import NY, SimClock, hhmm, load_config, log, now_ny, setup_logging, sleep_until
 
 
+def _window_end(cfg, d):
+    s = D.session_info(d)
+    we = hhmm(d, cfg["schedule"]["window_end"])
+    return min(we, s["close"]) if s else we
+
+
 def dashboard_url(cfg):
     g = cfg["github"]
     return f"https://{g['owner']}.github.io/{g['repo']}/"
@@ -151,11 +157,11 @@ def journal(cfg, day: date | None = None, demo=False):
         return 0
     provider = make_provider(cfg, demo, demo_end=day)
     syms = [p["symbol"] for p in doc["picks"]]
-    bars = provider.minute_bars(syms, hhmm(day, "09:30"), hhmm(day, cfg["schedule"]["window_end"]))
+    bars = provider.minute_bars(syms, hhmm(day, "09:30"), _window_end(cfg, day))
     rows = []
     for p in doc["picks"]:
         out = simulate_outcome(bars[bars["symbol"] == p["symbol"]], p["entry"], p["stop"], p["target"],
-                               p.get("atr_pct") or 3)
+                               p.get("atr_pct") or 3, entry_until=hhmm(day, cfg["schedule"].get("entry_valid_until", "10:30")))
         out.pop("path", None)
         out["pnl_usd"] = round(out["r"] * (p.get("est_loss") or 0), 2) if out["triggered"] else 0.0
         p["outcome"] = out
@@ -226,11 +232,11 @@ def backtest(cfg, demo=False, end: date | None = None, ndays: int | None = None,
             res = run.analyze(sl, col) if len(sl) else {"picks": [], "watchlist": [], "raw_picks": []}
             picks = res["picks"]
             if picks:
-                bars = provider.minute_bars([p["symbol"] for p in picks], hhmm(d, "09:30"),
-                                            hhmm(d, cfg["schedule"]["window_end"]))
+                bars = provider.minute_bars([p["symbol"] for p in picks], hhmm(d, "09:30"), _window_end(cfg, d))
                 for p in picks:
                     o = simulate_outcome(bars[bars["symbol"] == p["symbol"]], p["entry"], p["stop"], p["target"],
-                                         p.get("atr_pct") or 3)
+                                         p.get("atr_pct") or 3,
+                                         entry_until=hhmm(d, cfg["schedule"].get("entry_valid_until", "10:30")))
                     o.pop("path", None)
                     o["pnl_usd"] = round(o["r"] * (p.get("est_loss") or 0), 2) if o["triggered"] else 0.0
                     p["outcome"] = o

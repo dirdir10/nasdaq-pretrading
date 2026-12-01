@@ -43,7 +43,9 @@ def test_plan_levels():
     pl = plan_levels(row, CFG["plan"])
     assert pl["entry"] == pytest.approx(10.02)
     assert pl["stop"] < pl["entry"] < pl["target"]
-    assert pl["target"] - pl["entry"] == pytest.approx(2 * (pl["entry"] - pl["stop"]), abs=0.02)
+    assert pl["target"] - pl["entry"] == pytest.approx(CFG["plan"]["target_r"] * (pl["entry"] - pl["stop"]), abs=0.02)
+    if CFG["plan"].get("stop_mode") == "atr":
+        assert pl["entry"] - pl["stop"] == pytest.approx(max(CFG["plan"]["stop_atr_frac"] * 0.8, 10.02 * CFG["plan"]["min_risk_pct"] / 100), abs=0.01)
     assert pl["valid"]
 
 

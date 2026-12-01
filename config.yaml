@@ -23,7 +23,8 @@ schedule:
   yahoo_check: "09:06"             # live price check for the shortlist
   publish_target: "09:14"          # aim to publish here
   hard_deadline: "09:20"           # partial results are published no later than this
-  window_end: "11:00"              # trade window for targets / time stop
+  window_end: "16:00"              # trade window: exit at the close if neither target nor stop was hit
+  entry_valid_until: "10:30"       # the buy-stop is cancelled if not triggered by then
   journal_time: "17:30"            # evening outcome check
 
 data:
@@ -38,21 +39,24 @@ filters:
   min_price: 2.0
   max_price: 200.0
   min_gap_pct: 4.0
+  max_gap_pct: 10.0                # 2-year back-test: gaps above 10% lost money (more stops, worse fills)
   min_pm_volume: 100000
   min_pm_dollar_volume: 1000000
   min_pm_vol_pct_of_avg: 5.0       # pre-market volume as % of 20-day average daily volume
   min_avg_volume_20d: 300000
   max_spread_pct: 1.0
+  max_pm_vol_pct_of_avg: 25.0      # 2-year back-test: very heavy pre-market volume = exhausted move
   shortlist_size: 30
 
 plan:
   entry_buffer_pct: 0.2            # entry = pre-market high + 0.2% (min 1 cent)
-  stop_atr_frac: 0.35              # stop distance = 0.35 x daily ATR14 ...
-  stop_vwap_buffer_pct: 0.3        # ... or just under pre-market VWAP, whichever is closer
+  stop_mode: "atr"                 # "atr" = entry - stop_atr_frac x ATR (chosen by the 2-year back-test); "closest" = old rule
+  stop_atr_frac: 0.5               # stop distance = 0.5 x daily ATR14 (0.35 was too tight: 40% of stops later reached +2R)
+  stop_vwap_buffer_pct: 0.3        # only used with stop_mode "closest"
   min_risk_pct: 0.6                # stop at least 0.6% below entry
   max_risk_pct: 6.0                # skip if the stop would be more than 6% away
-  target_r: 2.0                    # target = entry + 2R
-  target2_r: 3.0
+  target_r: 3.0                    # target = entry + 3R
+  target2_r: 4.0
 
 montecarlo:
   paths: 10000

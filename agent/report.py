@@ -155,7 +155,8 @@ def telegram_text(doc: dict, dashboard_url: str) -> str:
             f"{p['shares']} מניות · עלות ${p['position_cost']:,.0f} · הפסד אפשרי ${p['est_loss']:,.0f} · רווח ביעד ${p['profit_at_target']:,.0f}\n"
             f"קטליזטור: {e(str(p.get('catalyst_type') or '-'))}")
     lines.append(f"\n<a href=\"{e(dashboard_url)}\">לכל הנתונים בדשבורד</a>")
-    lines.append("<i>כלי עזר בלבד, לא ייעוץ השקעות. הכניסה רק אם המחיר שובר את מחיר הכניסה עד 10:30.</i>")
+    lines.append("<i>כלי עזר בלבד, לא ייעוץ השקעות. כניסה רק אם המחיר שובר את מחיר הכניסה עד 10:30; "
+                 "יציאה ביעד, בסטופ, או בסגירת המסחר.</i>")
     return "\n".join(lines)
 
 

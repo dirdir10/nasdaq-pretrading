@@ -351,10 +351,24 @@ async function refreshFull(){
     <p class="small">${esc(p.message || "")}</p>` + (p.warnings && p.warnings.length ? `<details><summary class="small">אזהרות (${p.warnings.length})</summary><pre class="small">${esc(p.warnings.join("\n"))}</pre></details>` : "");
   const s = p.state === "done" ? await getJSON("backtest_full/summary.json") : null;
   const b = document.getElementById("fBody");
-  if (!s || !s.headline){ b.innerHTML = '<div class="card"><p class="muted">הניתוח יופיע כאן בסיום הריצה.</p></div>'; return; }
+  if (!s || !s.headline){
+    const pv = await getJSON("backtest_full/summary_prev.json");
+    b.innerHTML = '<div class="card"><p class="muted">הניתוח של הכלל הנוכחי יופיע כאן בסיום הריצה.</p>' +
+      (pv && pv.headline ? `<p class="small">התוצאה של הכלל הקודם: ${pv.headline.picks} המלצות, תוחלת ${rTxt(pv.headline.expectancy_r_per_pick)} להמלצה, רווח/הפסד $${Math.round(pv.headline.total_pnl_usd).toLocaleString()}.</p>` : "") + '</div>';
+    return; }
   const h = s.headline;
-  b.innerHTML = `
-  <div class="card"><h2>שורה תחתונה: ההמלצות של הסוכן, ${esc(s.range.from)} – ${esc(s.range.to)}</h2><div class="row">
+  const prev = await getJSON("backtest_full/summary_prev.json");
+  const ph = prev && prev.headline;
+  const cmpRows = ph ? [["כלל קודם", prev.rule || "סטופ 0.35×ATR או VWAP; יעד 2R; יציאה 11:00; פער ≥4%", ph], ["כלל נוכחי", s.rule || "", h]] : null;
+  const cmp = cmpRows ? `<div class="card"><h2>לפני ואחרי שינוי הכלל</h2>${table([
+      {key:"name",label:"גרסה",fmt:"text"},{key:"rule",label:"הכלל",fmt:"text"},{key:"picks",label:"המלצות",fmt:"int"},
+      {key:"trigger_rate",label:"% הופעלו",fmt:"pct"},{key:"win_rate",label:"% ליעד",fmt:"pct"},
+      {key:"avg_r_triggered",label:"ממוצע R לעסקה",fmt:"num"},{key:"expectancy_r_per_pick",label:"תוחלת R להמלצה",fmt:"num"},
+      {key:"profit_factor",label:"Profit factor",fmt:"num"},{key:"total_pnl_usd",label:"רווח/הפסד $",fmt:"usd0"},{key:"max_drawdown_usd",label:"ירידה מקסימלית $",fmt:"usd0"}],
+      cmpRows.map(([n, r, x]) => Object.assign({name: n, rule: r}, x)), {nKey: 0})}</div>` : "";
+  b.innerHTML = cmp + `
+  <div class="card"><h2>שורה תחתונה: ההמלצות של הסוכן, ${esc(s.range.from)} – ${esc(s.range.to)}</h2>
+    <p class="small muted">${esc(s.rule || "")}</p><div class="row">
     ${kpi(h.picks.toLocaleString(), `המלצות ב-${h.days_with_picks} מתוך ${h.trading_days} ימים`)}${kpi(pctTxt(h.trigger_rate), "הופעלו (המחיר שבר את הכניסה)")}
     ${kpi(pctTxt(h.win_rate), "הגיעו ליעד מתוך שהופעלו")}${kpi(rTxt(h.avg_r_triggered), "ממוצע לעסקה שהופעלה")}
     ${kpi(rTxt(h.expectancy_r_per_pick), "תוחלת להמלצה")}${kpi(h.profit_factor ?? "-", "Profit factor")}

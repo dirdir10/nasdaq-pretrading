@@ -69,6 +69,7 @@ class MorningRun:
             try:
                 ctx.lib = update_library(self.p, cfg, ctx.daily, ctx.dfeat, self.day,
                                          max_new_days=None if self.mode != "live" else 5,
+                                         deadline=(hhmm(self.day, cfg["schedule"]["scans"][1]) if self.mode == "live" else None),
                                          status_cb=lambda m: self.st("start", "library", m), tag=ctx.cache_tag)
             except Exception as e:  # noqa: BLE001
                 log.warning("library failed: %s", e)
@@ -95,6 +96,8 @@ class MorningRun:
         df = df.drop(index=[s for s in D.INDEX_ETFS if s in df.index])
         df["qqq_gap_pct"] = self.regime.get("qqq_gap_pct") or 0.0
         m = ((df["last_price"].between(f["min_price"], f["max_price"])) & (df["gap_pct"] >= f["min_gap_pct"])
+             & (df["gap_pct"] <= f.get("max_gap_pct", 1e9))
+             & (df["pm_vol_pct_avg"] <= f.get("max_pm_vol_pct_of_avg", 1e9))
              & (df["pm_volume"] >= f["min_pm_volume"]) & (df["pm_dollar_vol"] >= f["min_pm_dollar_volume"])
              & (df["pm_vol_pct_avg"] >= f["min_pm_vol_pct_of_avg"]) & (df["avg_vol20"] >= f["min_avg_volume_20d"]))
         sl = df[m].copy()
@@ -228,7 +231,7 @@ class MorningRun:
             r.update({k: v for k, v in pl.items() if k != "valid"})
             r["plan_valid"] = pl["valid"]
             r["entry_trigger"] = "פריצת שיא הבוקר (Buy Stop)"
-            r["valid_until"] = "10:30"
+            r["valid_until"] = cfg["schedule"].get("entry_valid_until", "10:30")
             r["cancel_if"] = f"פתיחה מתחת ל-{r['pm_vwap']:.2f} (VWAP)"
         self.st("done", "plan", f"{sum(r['plan_valid'] for r in R.values())}/{len(R)} תוכניות בתוך מגבלת הסיכון")
         self.tick(10)
@@ -239,7 +242,7 @@ class MorningRun:
         lib = self.ctx.lib
         lib_hist = lib[lib["date"] < self.day] if lib is not None and not lib.empty else pd.DataFrame()
         n_paths = mcc["paths"] if not self.urgent() else 2000
-        steps = int((hhmm(self.day, cfg["schedule"]["window_end"]) - hhmm(self.day, "09:30")).total_seconds() // 60)
+        steps = int((self.window_end() - hhmm(self.day, "09:30")).total_seconds() // 60)
         X = model_matrix(df)
         for s, r in R.items():
             pool, ptrig, nwin, nn = [], None, None, 0
@@ -305,6 +308,14 @@ class MorningRun:
             watch.append(report.clean_row(d))
         return {"picks": [report.clean_row(p) for p in picks], "watchlist": watch,
                 "raw_picks": picks}
+
+    def window_end(self):
+        """End of the trade window, never after the (possibly early) close."""
+        we = hhmm(self.day, self.cfg["schedule"]["window_end"])
+        return min(we, self.session["close"]) if self.session else we
+
+    def entry_until(self):
+        return hhmm(self.day, self.cfg["schedule"].get("entry_valid_until", "10:30"))
 
     def universe_map(self):
         u = self.ctx.universe

@@ -20,6 +20,7 @@ from .trade import plan_levels, simulate_outcome
 from .util import CACHE, NY, hhmm, log
 
 LIB_COLS_DROP = ["pm_last_time"]
+LIB_VERSION = "v2"   # bump when the trade rule changes: the library stores outcomes of that rule
 
 
 def data_cutoff(cfg: dict, d: date) -> datetime:
@@ -47,7 +48,11 @@ def build_day_events(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, d:
     if not syms:
         return pd.DataFrame()
     start = datetime.combine(d, dtime(4, 0), NY)
+    sess = D.session_info(d)
     end = hhmm(d, cfg["schedule"]["window_end"])
+    if sess:
+        end = min(end, sess["close"])
+    entry_until = hhmm(d, cfg["schedule"].get("entry_valid_until", "10:30"))
     mins = provider.minute_bars(syms + D.INDEX_ETFS, start, end)
     if mins.empty:
         return pd.DataFrame()
@@ -65,7 +70,8 @@ def build_day_events(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, d:
         pl = plan_levels(r, cfg["plan"])
         if not pl["valid"]:
             continue
-        out = simulate_outcome(rth[rth["symbol"] == sym], pl["entry"], pl["stop"], pl["target"], r["atr_pct"])
+        out = simulate_outcome(rth[rth["symbol"] == sym], pl["entry"], pl["stop"], pl["target"], r["atr_pct"],
+                               entry_until=entry_until)
         rec = r.drop(labels=[c for c in LIB_COLS_DROP if c in r.index]).to_dict()
         rec.update({"symbol": sym, "date": d, "entry": pl["entry"], "stop": pl["stop"], "target": pl["target"],
                     "triggered": out["triggered"], "result": out["result"], "r": out["r"],
@@ -75,14 +81,15 @@ def build_day_events(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, d:
 
 
 def update_library(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, as_of: date, max_new_days: int | None = None,
-                   status_cb=None, tag: str = "") -> pd.DataFrame:
+                   status_cb=None, tag: str = "", deadline=None) -> pd.DataFrame:
     """Incremental: only trading days not processed yet are fetched. `tag` keeps a separate cache."""
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"library_{provider.name}{tag}.parquet"
-    fd = CACHE / f"library_days_{provider.name}{tag}.json"
+    f = CACHE / f"library_{provider.name}{tag}_{LIB_VERSION}.parquet"
+    fd = CACHE / f"library_days_{provider.name}{tag}_{LIB_VERSION}.json"
     if tag and not f.exists():   # seed the separate cache from the normal one (saves hours of downloads)
         import shutil
-        base_f, base_d = CACHE / f"library_{provider.name}.parquet", CACHE / f"library_days_{provider.name}.json"
+        base_f = CACHE / f"library_{provider.name}_{LIB_VERSION}.parquet"
+        base_d = CACHE / f"library_days_{provider.name}_{LIB_VERSION}.json"
         if base_f.exists() and base_d.exists():
             shutil.copy(base_f, f)
             shutil.copy(base_d, fd)
@@ -90,10 +97,17 @@ def update_library(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, as_o
     if not lib.empty:
         lib["date"] = pd.to_datetime(lib["date"]).dt.date
     done = set(json.loads(fd.read_text())) if fd.exists() else set()
-    days = [d for d in D.previous_sessions(as_of, cfg["data"]["library_days"]) if d.isoformat() not in done]
-    days = days[-max_new_days:] if max_new_days else days
+    all_days = D.previous_sessions(as_of, cfg["data"]["library_days"])
+    days = [d for d in all_days if d.isoformat() not in done]
+    if max_new_days and len(done) >= 0.6 * len(all_days):   # normal day: only the newest days
+        days = days[-max_new_days:]
+    days = sorted(days, reverse=True)                         # newest first (most useful if time runs out)
     new = []
+    from .util import now_ny
     for i, d in enumerate(days):
+        if deadline is not None and now_ny() >= deadline:
+            log.info("library: stopping at the deadline, %d days left for the next run", len(days) - i)
+            break
         try:
             ev = build_day_events(provider, cfg, daily, dfeat, d)
             if not ev.empty:
