@@ -19,6 +19,7 @@ class Context:
     def __init__(self, cfg, provider, store=None):
         self.cfg, self.p, self.store = cfg, provider, store
         self.universe = self.daily = self.dfeat = self.lib = None
+        self.cache_tag = ""
 
 
 class MorningRun:
@@ -59,7 +60,7 @@ class MorningRun:
         if ctx.daily is None:
             self.st("start", "daily", "טוען נרות יומיים")
             ctx.daily = D.load_daily(self.p, ctx.universe["symbol"], max(self.day, now_ny().date() if self.mode == "live" else self.day),
-                                     cfg["data"]["daily_history_days"])
+                                     cfg["data"]["daily_history_days"], tag=ctx.cache_tag)
             ctx.dfeat = daily_features(ctx.daily, cfg["filters"]["min_gap_pct"])
             self.st("done", "daily", f"{ctx.daily['symbol'].nunique():,} מניות, {len(ctx.daily):,} נרות")
             self.tick(60)
@@ -68,7 +69,7 @@ class MorningRun:
             try:
                 ctx.lib = update_library(self.p, cfg, ctx.daily, ctx.dfeat, self.day,
                                          max_new_days=None if self.mode != "live" else 5,
-                                         status_cb=lambda m: self.st("start", "library", m))
+                                         status_cb=lambda m: self.st("start", "library", m), tag=ctx.cache_tag)
             except Exception as e:  # noqa: BLE001
                 log.warning("library failed: %s", e)
                 self.st("warn", f"ספריית הלמידה לא עודכנה: {e}")

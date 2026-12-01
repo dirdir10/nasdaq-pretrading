@@ -75,11 +75,17 @@ def build_day_events(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, d:
 
 
 def update_library(provider, cfg, daily: pd.DataFrame, dfeat: pd.DataFrame, as_of: date, max_new_days: int | None = None,
-                   status_cb=None) -> pd.DataFrame:
-    """Incremental: only trading days not processed yet are fetched."""
+                   status_cb=None, tag: str = "") -> pd.DataFrame:
+    """Incremental: only trading days not processed yet are fetched. `tag` keeps a separate cache."""
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"library_{provider.name}.parquet"
-    fd = CACHE / f"library_days_{provider.name}.json"
+    f = CACHE / f"library_{provider.name}{tag}.parquet"
+    fd = CACHE / f"library_days_{provider.name}{tag}.json"
+    if tag and not f.exists():   # seed the separate cache from the normal one (saves hours of downloads)
+        import shutil
+        base_f, base_d = CACHE / f"library_{provider.name}.parquet", CACHE / f"library_days_{provider.name}.json"
+        if base_f.exists() and base_d.exists():
+            shutil.copy(base_f, f)
+            shutil.copy(base_d, fd)
     lib = pd.read_parquet(f) if f.exists() else pd.DataFrame()
     if not lib.empty:
         lib["date"] = pd.to_datetime(lib["date"]).dt.date

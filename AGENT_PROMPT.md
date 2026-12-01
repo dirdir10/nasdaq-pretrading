@@ -66,7 +66,7 @@
 | 11 | מונטה קרלו | agent/trade.py | 10,000 מסלולים; Block bootstrap מתשואות דקה של 150 הבקרים ההיסטוריים הדומים ביותר, מנורמלות ל-ATR של המניה; % יעד, % סטופ, % יציאה בזמן, תוחלת ב-R, אחוזונים |
 | 12 | ניהול סיכונים | agent/trade.py | כמות = מינימום של (סיכון לעסקה ÷ R, תקרת פוזיציה, יתרת תקציב, 0.5% מהמחזור); תקרת סיכון יומית; עד 5 פוזיציות |
 | 13 | פרסום | agent/report.py, store.py | latest.json ו-history בענף data, דשבורד, הודעת טלגרם |
-| 14 | בקטסט ויומן | agent/main.py | בקטסט על 5 ימים עוקבים; יומן ערב עם התוצאה בפועל; כיול (Brier) |
+| 14 | בקטסט ויומן | agent/main.py, agent/fullbt.py | בקטסט על 5 ימים עוקבים (כל ערב); בקטסט מלא על השנתיים האחרונות עם תוצאה בפועל לכל מועמד, השוואה לבסיס, כללי בחירה חלופיים, כיול, חמישוני ציון, יציאות; יומן ערב |
 
 ## 5. סדר העמודות בדפדפן (חובה)
 
@@ -100,6 +100,10 @@
 - תזמון: GitHub cron לא אמין (ב-30.11.2026 הפעיל ריצות באיחור של 13–16 שעות). הטריגר העיקרי הוא cron-job.org (חינמי),
   שקורא ל-workflow_dispatch בשעון ניו יורק עם טוקן GitHub מוגבל (Actions: Read and write למאגר הזה בלבד). ההגדרה: setup_trigger.bat → tools/setup_trigger.ps1.
   גיבוי: משימות Windows NasdaqAgentMorning_1405/1505 (tools/dispatch.ps1 דרך gh). journal.yml מפעיל בסופו את backtest.yml.
+- בקטסט מלא: backtest_full.yml (מופעל כשהקובץ requests/backtest_full.txt משתנה, או ידנית). כל יום מסחר משתי השנים האחרונות
+  משוחזר כמו בבוקר אמיתי (09:01, נתונים עד 08:45, רק מידע שהיה זמין). חימום: היסטוריה של 3 שנים וספריית למידה של 760 ימים (מטמון נפרד _full).
+  נשמר לפי חודשים בענף data (backtest_full/months), ממשיך לבד אחרי מגבלת 6 השעות של GitHub, ונעצר 06:55–09:35 בימי מסחר כדי לא להפריע לריצה החיה.
+  הניתוח: backtest_full/summary.json, והנתונים הגולמיים: backtest_full/candidates.csv.gz. מוצג בלשונית "בקטסט שנתיים".
 - סודות (GitHub Secrets): ALPACA_KEY_ID, ALPACA_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SEC_USER_AGENT, GEMINI_API_KEY (אופציונלי).
 - תוצאות וסטטוס: ענף `data` במאגר (status.json, latest.json, history/, journal.json, backtest.json, backtest_status.json).
 - דשבורד: docs/index.html ב-GitHub Pages. קורא את ענף data דרך GitHub API עם ETag (תשובות 304 לא נספרות במגבלה).

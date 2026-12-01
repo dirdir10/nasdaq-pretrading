@@ -93,9 +93,22 @@ class Store:
         else:
             self._write_demo_js()
 
+    def write_bytes(self, rel: str, data: bytes, msg: str = "update"):
+        p = self.dir / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        if self.mode == "git":
+            try:
+                self._push(msg)
+            except Exception as e:  # noqa: BLE001
+                log.warning("publish failed: %s", e)
+
     def _write_demo_js(self):
         bundle = {}
         for p in self.dir.rglob("*.json"):
-            bundle[p.relative_to(self.dir).as_posix()] = json.loads(p.read_text(encoding="utf-8"))
+            rel = p.relative_to(self.dir).as_posix()
+            if "/months/" in rel:
+                continue
+            bundle[rel] = json.loads(p.read_text(encoding="utf-8"))
         (ROOT / "docs" / "demo-data.js").write_text(
             "window.DEMO_DATA = " + dumps(bundle) + ";\n", encoding="utf-8")

@@ -64,3 +64,4 @@ montecarlo:
 
 backtest:
   days: 5                          # consecutive trading days
+  full_years: 2                    # full back-test length (backtest_full.yml)

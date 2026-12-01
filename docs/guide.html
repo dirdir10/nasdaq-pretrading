@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה 2d85e97 · נבנה אוטומטית 2026-12-01 10:36 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה fab9547 · נבנה אוטומטית 2026-12-01 11:34 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -175,8 +175,8 @@
 <tr>
 <td>14</td>
 <td>בקטסט ויומן</td>
-<td>agent/main.py</td>
-<td>בקטסט על 5 ימים עוקבים; יומן ערב עם התוצאה בפועל; כיול (Brier)</td>
+<td>agent/main.py, agent/fullbt.py</td>
+<td>בקטסט על 5 ימים עוקבים (כל ערב); בקטסט מלא על השנתיים האחרונות עם תוצאה בפועל לכל מועמד, השוואה לבסיס, כללי בחירה חלופיים, כיול, חמישוני ציון, יציאות; יומן ערב</td>
 </tr>
 </tbody>
 </table>
@@ -240,6 +240,9 @@
     <li><b>המלצות</b>: 12 העמודות הראשונות מודגשות ונשארות קבועות בצד, ואפשר לגלול ימינה ושמאלה לכל שאר הנתונים. כותרת העמודה מראה לאיזה סקיל היא שייכת.</li>
     <li><b>מניות שנבדקו ולא נבחרו</b>: כל מניה מהרשימה הקצרה עם הסיבה שלא נבחרה.</li>
     <li><b>בקטסט</b> ו<b>יומן תוצאות</b>: מה הסוכן חזה מול מה שקרה בפועל.</li>
+    <li><b>בקטסט שנתיים</b>: כל יום מסחר של השנתיים האחרונות, כאילו הסוכן רץ בו בבוקר. מציג את השורה התחתונה, עקומת רווח,
+      השוואה ל"בלי בחירה", כללי בחירה חלופיים, כיול ההסתברויות, ופילוח לפי פער, קטליזטור, מבנה בוקר, מחיר, מצב שוק וזמן.
+      להרצה מחדש: משנים כל שורה בקובץ <code>requests\backtest_full.txt</code> ושומרים. הסנכרון מעלה את השינוי והבקטסט מתחיל לבד (כמה שעות).</li>
   </ul>
   <h3>שינוי הגדרות</h3>
   <p>פותחים את <code>config.yaml</code> בתיקייה (בפנקס רשימות או ב-VS Code), משנים ושומרים. לדוגמה:
@@ -298,6 +301,16 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-12-01 · גרסה 1.2.0 – בקטסט מלא על השנתיים האחרונות</h2>
+<ul>
+<li>בקטסט מלא (agent/fullbt.py, backtest_full.yml): כל יום מסחר מ-12.2024 עד היום משוחזר כמו בוקר אמיתי, וכל מועמד ברשימה הקצרה
+  (לא רק ההמלצות) נבדק מול מה שקרה בפועל בין 09:30 ל-11:00.</li>
+<li>ניתוח: שורה תחתונה ועקומת רווח, השוואה ל"כל המועמדים" ול"הפער הגדול ביותר", 5 כללי בחירה חלופיים על אותם נתונים,
+  כיול ההסתברויות (יעד והפעלה), חמישוני ציון, ניתוח יציאות (יעד/סטופ), פילוחים ויציבות לאורך זמן. לשונית חדשה בדשבורד: "בקטסט שנתיים".</li>
+<li>ממשיך אוטומטית אחרי מגבלת 6 השעות של GitHub, שומר לפי חודשים, ומושהה בזמן ריצת הבוקר החיה.</li>
+<li>MFE/MAE נמדדים עכשיו עד היציאה ובנפרד לכל חלון הזמן (קודם: רק לכל החלון, ולכן עסקה שנעצרה יכלה להיראות כאילו הגיעה ל-2R).</li>
+<li>מטמון SEC לכל חברה, קצב Alpaca ניתן להגדרה, הרחבת היסטוריה אחורה במטמון.</li>
+</ul>
 <h2>2026-12-01 · גרסה 1.1.0 – הסוכן לא רץ בבוקר והבקטסט לא התעדכן</h2>
 <p>שתי תקלות נמצאו ותוקנו:</p>
 <ul>
@@ -357,7 +370,7 @@ start chrome "docs\index.html?demo=1"</pre>
 <li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
 </ul>
   <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
-  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-12-01 09:53</td><td>c616af1</td><td>Local change: .github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md, agent/demo.py</td><td class="muted">.github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md …</td></tr><tr><td>2026-11-27 16:50</td><td>b20d54e</td><td>Local change: CHANGELOG.md, tools/sync.ps1</td><td class="muted">CHANGELOG.md, tools/sync.ps1</td></tr><tr><td>2026-11-27 16:48</td><td>3909db3</td><td>Local change: .github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py, docs/guide.html</td><td class="muted">.github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py …</td></tr><tr><td>2026-11-27 16:42</td><td>22d061a</td><td>Local change: CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td><td class="muted">CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
+  <p class="muted">עדיין אין היסטוריית Git (תופיע אחרי ההתקנה).</p>
 </section>
 
 <section id="prompt">
@@ -431,7 +444,7 @@ start chrome "docs\index.html?demo=1"</pre>
 | 11 | מונטה קרלו | agent/trade.py | 10,000 מסלולים; Block bootstrap מתשואות דקה של 150 הבקרים ההיסטוריים הדומים ביותר, מנורמלות ל-ATR של המניה; % יעד, % סטופ, % יציאה בזמן, תוחלת ב-R, אחוזונים |
 | 12 | ניהול סיכונים | agent/trade.py | כמות = מינימום של (סיכון לעסקה ÷ R, תקרת פוזיציה, יתרת תקציב, 0.5% מהמחזור); תקרת סיכון יומית; עד 5 פוזיציות |
 | 13 | פרסום | agent/report.py, store.py | latest.json ו-history בענף data, דשבורד, הודעת טלגרם |
-| 14 | בקטסט ויומן | agent/main.py | בקטסט על 5 ימים עוקבים; יומן ערב עם התוצאה בפועל; כיול (Brier) |
+| 14 | בקטסט ויומן | agent/main.py, agent/fullbt.py | בקטסט על 5 ימים עוקבים (כל ערב); בקטסט מלא על השנתיים האחרונות עם תוצאה בפועל לכל מועמד, השוואה לבסיס, כללי בחירה חלופיים, כיול, חמישוני ציון, יציאות; יומן ערב |
 
 ## 5. סדר העמודות בדפדפן (חובה)
 
@@ -465,6 +478,10 @@ start chrome "docs\index.html?demo=1"</pre>
 - תזמון: GitHub cron לא אמין (ב-30.11.2026 הפעיל ריצות באיחור של 13–16 שעות). הטריגר העיקרי הוא cron-job.org (חינמי),
   שקורא ל-workflow_dispatch בשעון ניו יורק עם טוקן GitHub מוגבל (Actions: Read and write למאגר הזה בלבד). ההגדרה: setup_trigger.bat → tools/setup_trigger.ps1.
   גיבוי: משימות Windows NasdaqAgentMorning_1405/1505 (tools/dispatch.ps1 דרך gh). journal.yml מפעיל בסופו את backtest.yml.
+- בקטסט מלא: backtest_full.yml (מופעל כשהקובץ requests/backtest_full.txt משתנה, או ידנית). כל יום מסחר משתי השנים האחרונות
+  משוחזר כמו בבוקר אמיתי (09:01, נתונים עד 08:45, רק מידע שהיה זמין). חימום: היסטוריה של 3 שנים וספריית למידה של 760 ימים (מטמון נפרד _full).
+  נשמר לפי חודשים בענף data (backtest_full/months), ממשיך לבד אחרי מגבלת 6 השעות של GitHub, ונעצר 06:55–09:35 בימי מסחר כדי לא להפריע לריצה החיה.
+  הניתוח: backtest_full/summary.json, והנתונים הגולמיים: backtest_full/candidates.csv.gz. מוצג בלשונית &quot;בקטסט שנתיים&quot;.
 - סודות (GitHub Secrets): ALPACA_KEY_ID, ALPACA_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SEC_USER_AGENT, GEMINI_API_KEY (אופציונלי).
 - תוצאות וסטטוס: ענף `data` במאגר (status.json, latest.json, history/, journal.json, backtest.json, backtest_status.json).
 - דשבורד: docs/index.html ב-GitHub Pages. קורא את ענף data דרך GitHub API עם ETag (תשובות 304 לא נספרות במגבלה).
@@ -485,7 +502,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה 2d85e97, נבנה 2026-12-01 10:36 (שעון ישראל)
+גרסה fab9547, נבנה 2026-12-01 11:34 (שעון ישראל)
 
 ```yaml
 # ============================================================
@@ -554,6 +571,7 @@ montecarlo:
 
 backtest:
   days: 5                          # consecutive trading days
+  full_years: 2                    # full back-test length (backtest_full.yml)
 ```
 </pre>
 </section>

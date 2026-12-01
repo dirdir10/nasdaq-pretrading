@@ -64,16 +64,19 @@ def load_universe(provider, today: date) -> pd.DataFrame:
 
 
 # ----------------------------------------------------- skill 6: daily history
-def load_daily(provider, symbols, as_of: date, days: int) -> pd.DataFrame:
-    """Incremental cache of ~2 years of daily bars (+ QQQ/SPY)."""
+def load_daily(provider, symbols, as_of: date, days: int, tag: str = "") -> pd.DataFrame:
+    """Incremental cache of ~2 years of daily bars (+ QQQ/SPY). `tag` keeps a separate cache (full back-test)."""
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"daily_{provider.name}.parquet"
+    f = CACHE / f"daily_{provider.name}{tag}.parquet"
     want = sorted(set(symbols) | set(INDEX_ETFS))
     start = as_of - timedelta(days=int(days * 1.45))
     end = as_of - timedelta(days=1)
     old = pd.read_parquet(f) if f.exists() else pd.DataFrame(columns=["symbol", "date", "o", "h", "l", "c", "v"])
     if not old.empty:
         old["date"] = pd.to_datetime(old["date"]).dt.date
+        if old["date"].min() > start + timedelta(days=10):   # cache too short for the history asked for
+            log.info("daily cache starts %s, need %s - downloading the full history", old["date"].min(), start)
+            old = old.iloc[0:0]
     parts = [old]
     have = set(old["symbol"]) if not old.empty else set()
     new_syms = [s for s in want if s not in have]

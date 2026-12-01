@@ -58,19 +58,21 @@ def simulate_outcome(bars: pd.DataFrame, entry: float, stop: float, target: floa
     fill = max(entry, o[i])
     r = entry - stop
     res.update(triggered=True, fill=round(fill, 4), trigger_time=bars["t"].iloc[i].isoformat())
-    exit_px, result = c[-1], "timeout"
+    exit_px, result, jx = c[-1], "timeout", len(c) - 1
     for j in range(i, len(c)):
         if l[j] <= stop:
-            exit_px, result = min(stop, o[j]) if j > i else stop, "stop"
+            exit_px, result, jx = (min(stop, o[j]) if j > i else stop), "stop", j
             break
         if h[j] >= target:
-            exit_px, result = target, "target"
+            exit_px, result, jx = target, "target", j
             break
-    seg_h, seg_l = h[i:], l[i:]
-    res.update(result=result, exit=round(float(exit_px), 4),
+    # MFE/MAE until the exit (what the trade saw) and over the whole window (what was possible)
+    res.update(result=result, exit=round(float(exit_px), 4), exit_time=bars["t"].iloc[jx].isoformat(),
                r=round(float((exit_px - fill) / r), 3),
-               mfe_r=round(float((seg_h.max() - fill) / r), 3),
-               mae_r=round(float((seg_l.min() - fill) / r), 3))
+               mfe_r=round(float((h[i:jx + 1].max() - fill) / r), 3),
+               mae_r=round(float((l[i:jx + 1].min() - fill) / r), 3),
+               mfe_window_r=round(float((h[i:].max() - fill) / r), 3),
+               mae_window_r=round(float((l[i:].min() - fill) / r), 3))
     closes = np.concatenate([[fill], c[i:]])
     lr = np.diff(np.log(closes))
     a = max(atr_pct, 0.1) / 100

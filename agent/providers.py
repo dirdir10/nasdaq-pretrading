@@ -94,9 +94,10 @@ class RealProvider:
             "APCA-API-KEY-ID": secret("ALPACA_KEY_ID"),
             "APCA-API-SECRET-KEY": secret("ALPACA_SECRET_KEY"),
         }
-        self.alpaca_rl = RateLimiter(180)
+        self.alpaca_rl = RateLimiter(int(cfg["data"].get("alpaca_per_minute", 180)))
         self.sec_rl = RateLimiter(500)  # SEC allows 10/second
         self._sec_map: dict | None = None
+        self._subs: dict[str, dict] = {}
         self._yf_info: dict[str, dict] = {}
 
     def data_limit(self) -> datetime:
@@ -204,15 +205,21 @@ class RealProvider:
         return self._sec_map
 
     def _submissions(self, symbol: str) -> dict:
+        if symbol in self._subs:          # one download per company per run
+            return self._subs[symbol]
         info = self.sec_map().get(symbol)
         if not info:
             return {}
         self.sec_rl.wait()
         try:
-            return self.http.get(SEC_SUBMISSIONS.format(cik=int(info["cik"])), timeout=30).json()
+            js = self.http.get(SEC_SUBMISSIONS.format(cik=int(info["cik"])), timeout=30).json()
         except Exception as e:  # noqa: BLE001
             log.warning("SEC submissions %s: %s", symbol, e)
-            return {}
+            js = {}
+        if len(self._subs) > 5000:
+            self._subs.clear()
+        self._subs[symbol] = js
+        return js
 
     def filings(self, symbol: str, since: datetime, until: datetime) -> list[dict]:
         js = self._submissions(symbol)

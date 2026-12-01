@@ -1,0 +1,95 @@
+# Full back-test over the last ~2 years (every trading day, all candidates, real outcomes).
+# Starts when requests/backtest_full.txt changes (written into the folder, synced to GitHub)
+# or manually. Resumable: after ~5h20m it saves and starts itself again until done.
+# Pauses 06:55-09:35 New York on trading days so the live morning run keeps the Alpaca limit.
+name: backtest_full
+
+on:
+  push:
+    branches: [main]
+    paths: ["requests/backtest_full.txt"]
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day YYYY-MM-DD (empty = 2 years back, or continue the running test)"
+        required: false
+      end:
+        description: "Last day YYYY-MM-DD (empty = last trading day)"
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: backtest-full
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests first (never run a broken version for hours)
+        run: python -m pytest -q
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: agent-full-${{ github.run_id }}
+          restore-keys: |
+            agent-full-
+            agent-cache-
+      - name: Full back-test (resumable)
+        id: bt
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          set +e
+          python -m agent.main fullbacktest --budget 320 \
+            ${{ inputs.start && format('--start {0}', inputs.start) || '' }} \
+            ${{ inputs.end && format('--date {0}', inputs.end) || '' }}
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit $code; fi
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache
+          key: agent-full-${{ github.run_id }}
+      - name: Continue in a new run (GitHub limits a job to 6 hours)
+        if: steps.bt.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run backtest_full.yml -R "${{ github.repository }}"
+      - name: Telegram when finished
+        if: steps.bt.outputs.code == '0'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOK=$(printf %s "$TELEGRAM_BOT_TOKEN" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          CHAT=$(printf %s "$TELEGRAM_CHAT_ID" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          curl -s -X POST "https://api.telegram.org/bot${TOK}/sendMessage" --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text=✅ הבקטסט המלא (שנתיים) של סוכן הבורסה הסתיים. התוצאות בדשבורד, בלשונית 'בקטסט שנתיים'." > /dev/null
+      - name: Telegram alert on failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          TOK=$(printf %s "$TELEGRAM_BOT_TOKEN" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          CHAT=$(printf %s "$TELEGRAM_CHAT_ID" | sed 's/^\xEF\xBB\xBF//' | tr -d '\r\n ')
+          curl -s -X POST "https://api.telegram.org/bot${TOK}/sendMessage" --data-urlencode "chat_id=${CHAT}" \
+            --data-urlencode "text=⚠️ הבקטסט המלא נכשל: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > /dev/null

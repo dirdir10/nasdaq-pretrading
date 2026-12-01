@@ -90,6 +90,7 @@
     <button data-tab="today" class="on">היום</button>
     <button data-tab="backtest">בקטסט (5 ימים)</button>
     <button data-tab="history">יומן תוצאות</button>
+    <button data-tab="full">בקטסט שנתיים</button>
   </div>
 
   <section id="tab-today">
@@ -114,6 +115,11 @@
     <div class="card"><h2>סטטוס הבקטסט</h2><div class="stages" id="btStages"></div></div>
     <div class="card"><h2>סיכום</h2><div class="row" id="btKpis"></div><p class="small muted" id="btNote"></p></div>
     <div class="card"><h2>המלצות ותוצאות לפי יום</h2><div class="tblwrap" id="btWrap"></div></div>
+  </section>
+
+  <section id="tab-full" class="hidden">
+    <div class="card"><h2>התקדמות <span id="fRun" class="small"></span></h2><div id="fProg"></div></div>
+    <div id="fBody"></div>
   </section>
 
   <section id="tab-history" class="hidden">
@@ -196,10 +202,10 @@ function table(cols, rows, opts = {}){
   }
   g += "</tr>";
   const h = '<tr class="c">' + all.map((c, i) => {
-    const st = i < 2 ? ` stk stk${i}` : ""; const key = i < keyN ? " keyh" : "";
+    const st = (i < 2 && nKey > 0) ? ` stk stk${i}` : ""; const key = i < keyN ? " keyh" : "";
     return `<th class="${st}${key}" title="${esc(c.key)}">${esc(c.label)}</th>`; }).join("") + "</tr>";
   const body = rows.map(r => "<tr>" + all.map((c, i) => {
-    const st = i < 2 ? ` stk stk${i}` : ""; const key = i < keyN ? " key" : "";
+    const st = (i < 2 && nKey > 0) ? ` stk stk${i}` : ""; const key = i < keyN ? " key" : "";
     const v = c.get ? c.get(r) : r[c.key];
     const cls = (NUMF.has(c.fmt) ? "num" : "") + (c.fmt === "text" && String(v || "").length > 40 ? " wrap" : "") + st + key;
     return `<td class="${cls}">${c.html ? v : fmt(v, c.fmt)}</td>`; }).join("") + "</tr>").join("");
@@ -308,11 +314,74 @@ async function refreshHistory(){
   document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0});
 }
 
+
+const FSTATE = {running: "רץ", paused: "מושהה (ריצת בוקר חיה)", continuing: "ממשיך בריצה הבאה", analyzing: "מנתח", done: "הסתיים", failed: "נכשל"};
+function pctTxt(v){ return v == null ? "-" : Number(v).toFixed(1) + "%"; }
+function rTxt(v){ return v == null ? "-" : (v > 0 ? "+" : "") + Number(v).toFixed(3) + "R"; }
+function statsTable(rows, firstLabel){
+  if (!rows || !rows.length) return '<p class="muted">אין מספיק נתונים</p>';
+  const cols = [{key:"label",label:firstLabel,fmt:"text"},{key:"n",label:"מספר",fmt:"int"},{key:"trigger_rate",label:"% הופעלו",fmt:"pct"},
+    {key:"win_rate",label:"% ליעד (מתוך שהופעלו)",fmt:"pct"},{key:"stop_rate",label:"% לסטופ",fmt:"pct"},
+    {key:"avg_r_triggered",label:"ממוצע R לעסקה שהופעלה",fmt:"num"},{key:"expectancy_r",label:"תוחלת R להמלצה",fmt:"num"}];
+  return table(cols, rows, {nKey: 0});
+}
+function equitySVG(pts){
+  if (!pts || pts.length < 2) return "";
+  const W = 900, H = 220, P = 34, ys = pts.map(p => p.equity), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+  const X = i => P + i * (W - 2*P) / (pts.length - 1), Y = v => H - P - (v - lo) * (H - 2*P) / ((hi - lo) || 1);
+  const d = pts.map((p,i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.equity).toFixed(1)).join(" ");
+  const last = ys[ys.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:900px;height:auto" role="img" aria-label="עקומת רווח מצטבר">
+    <line x1="${P}" x2="${W-P}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c9d1db" stroke-dasharray="4 4"/>
+    <path d="${d}" fill="none" stroke="${last >= 0 ? '#1a7f4b' : '#c0392b'}" stroke-width="2"/>
+    <text x="${P}" y="16" font-size="12" fill="#5b6673">${esc(pts[0].date)}</text>
+    <text x="${W-P}" y="16" font-size="12" fill="#5b6673" text-anchor="end">${esc(pts[pts.length-1].date)} · $${Math.round(last).toLocaleString()}</text>
+    <text x="${P-4}" y="${Y(hi)+4}" font-size="11" fill="#5b6673" text-anchor="end">$${Math.round(hi).toLocaleString()}</text>
+    <text x="${P-4}" y="${Y(lo)+4}" font-size="11" fill="#5b6673" text-anchor="end">$${Math.round(lo).toLocaleString()}</text></svg>`;
+}
+async function refreshFull(){
+  const p = await getJSON("backtest_full/progress.json");
+  const pr = document.getElementById("fProg");
+  if (!p){ pr.innerHTML = '<p class="muted">הבקטסט המלא עוד לא התחיל.</p>'; document.getElementById("fBody").innerHTML = ""; return; }
+  const pc = p.total_days ? Math.round(p.done_days / p.total_days * 100) : 0;
+  document.getElementById("fRun").innerHTML = p.run_url ? `<a href="${esc(p.run_url)}" target="_blank">לוג הריצה</a>` : "";
+  pr.innerHTML = `<div class="row">${kpi(esc(FSTATE[p.state] || p.state), "מצב")}${kpi(`${p.done_days} / ${p.total_days}`, `ימי מסחר (${esc(p.from)} – ${esc(p.to)})`)}
+    ${kpi(p.eta_minutes != null && p.state !== "done" ? Math.round(p.eta_minutes) + " דק'" : "-", "זמן משוער לסיום")}${kpi(ny(p.updated) + " NY", "עדכון אחרון")}</div>
+    <div style="background:#e9eef5;border-radius:6px;height:10px;margin:10px 0"><div style="width:${pc}%;background:#1f5fbf;height:10px;border-radius:6px"></div></div>
+    <p class="small">${esc(p.message || "")}</p>` + (p.warnings && p.warnings.length ? `<details><summary class="small">אזהרות (${p.warnings.length})</summary><pre class="small">${esc(p.warnings.join("\n"))}</pre></details>` : "");
+  const s = p.state === "done" ? await getJSON("backtest_full/summary.json") : null;
+  const b = document.getElementById("fBody");
+  if (!s || !s.headline){ b.innerHTML = '<div class="card"><p class="muted">הניתוח יופיע כאן בסיום הריצה.</p></div>'; return; }
+  const h = s.headline;
+  b.innerHTML = `
+  <div class="card"><h2>שורה תחתונה: ההמלצות של הסוכן, ${esc(s.range.from)} – ${esc(s.range.to)}</h2><div class="row">
+    ${kpi(h.picks.toLocaleString(), `המלצות ב-${h.days_with_picks} מתוך ${h.trading_days} ימים`)}${kpi(pctTxt(h.trigger_rate), "הופעלו (המחיר שבר את הכניסה)")}
+    ${kpi(pctTxt(h.win_rate), "הגיעו ליעד מתוך שהופעלו")}${kpi(rTxt(h.avg_r_triggered), "ממוצע לעסקה שהופעלה")}
+    ${kpi(rTxt(h.expectancy_r_per_pick), "תוחלת להמלצה")}${kpi(h.profit_factor ?? "-", "Profit factor")}
+    ${kpi("$" + Math.round(h.total_pnl_usd).toLocaleString(), "רווח/הפסד כולל לפי התקציב")}${kpi("$" + Math.round(h.max_drawdown_usd).toLocaleString(), "ירידה מקסימלית")}
+    ${kpi(pctTxt(h.avg_predicted_p_target), "ממוצע ההסתברות שנחזתה ליעד")}</div>${equitySVG(s.equity)}</div>
+  <div class="card"><h2>האם הבחירה מוסיפה ערך? (השוואה לאותם מועמדים)</h2>${statsTable(s.baselines, "קבוצה")}</div>
+  <div class="card"><h2>כללי בחירה חלופיים על אותם נתונים</h2>${statsTable(s.variants, "כלל")}</div>
+  <div class="card"><h2>כיול: הסתברות שנחזתה מול מה שקרה</h2><div class="row"><div style="flex:1;min-width:320px">
+    ${table([{key:"label",label:"נחזה ליעד",fmt:"text"},{key:"n",label:"עסקאות",fmt:"int"},{key:"predicted",label:"ממוצע נחזה",fmt:"pct"},{key:"actual",label:"בפועל",fmt:"pct"}], s.calibration_target, {nKey:0})}</div>
+    <div style="flex:1;min-width:320px">${table([{key:"label",label:"נחזה להפעלה",fmt:"text"},{key:"n",label:"מועמדים",fmt:"int"},{key:"predicted",label:"ממוצע נחזה",fmt:"pct"},{key:"actual",label:"בפועל",fmt:"pct"}], s.calibration_trigger, {nKey:0})}</div></div>
+    <p class="small muted">Brier: ${s.brier ?? "-"} (נמוך יותר = טוב יותר). מתאם דירוג בין הציון לתוצאה: ${s.score_r_spearman ?? "-"}.</p></div>
+  <div class="card"><h2>האם הציון מדרג נכון? (חמישונים של כל המועמדים)</h2>${statsTable(s.score_quintiles, "חמישון ציון")}</div>
+  <div class="card"><h2>יציאות: יעד וסטופ</h2><div class="row">
+    ${kpi(pctTxt(s.exits.triggered_reached_1r_pct), "הגיעו ל-1R")}${kpi(pctTxt(s.exits.triggered_reached_1_5r_pct), "הגיעו ל-1.5R")}${kpi(pctTxt(s.exits.triggered_reached_2r_pct), "הגיעו ל-2R")}
+    ${kpi(pctTxt(s.exits.triggered_reached_3r_pct), "הגיעו ל-3R")}${kpi(pctTxt(s.exits.stopped_then_reached_1r_pct), "נעצרו ואז עלו ל-1R")}${kpi(pctTxt(s.exits.stopped_then_reached_2r_pct), "נעצרו ואז עלו ל-2R")}</div>
+    <p class="small muted">"הגיעו" = במהלך חלון 09:30–11:00, מתוך כל העסקאות שהופעלו.</p></div>
+  ${[["gap","לפי גודל הפער"],["catalyst","לפי סוג קטליזטור"],["strength","לפי ציון מבנה הבוקר"],["pm_volume","לפי נפח בוקר מהממוצע"],["price","לפי מחיר"],["regime","לפי מצב שוק"],["weekday","לפי יום בשבוע"],["half_year","לפי חצי שנה (יציבות)"]]
+     .map(([k,t]) => `<div class="card"><h2>${t}</h2>${statsTable(s.by[k], t.replace("לפי ",""))}</div>`).join("")}
+  <div class="card"><h2>לפי חודש (ההמלצות)</h2>${table([{key:"month",label:"חודש",fmt:"text"},{key:"picks",label:"המלצות",fmt:"int"},{key:"triggered",label:"הופעלו",fmt:"int"},{key:"wins",label:"ביעד",fmt:"int"},{key:"avg_r",label:"ממוצע R",fmt:"num"},{key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}], [...s.monthly].reverse(), {nKey:0})}</div>
+  <div class="card"><h2>הסתייגויות</h2><ul>${(s.caveats||[]).map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
+}
+
 let tab = "today";
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   tab = b.dataset.tab;
-  ["today","backtest","history"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  ["today","backtest","history","full"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
   tick();
 });
 
@@ -330,6 +399,7 @@ async function tick(){
     if (tab === "today") await refreshToday();
     if (tab === "backtest") await refreshBacktest();
     if (tab === "history") await refreshHistory();
+    if (tab === "full") await refreshFull();
   } catch (e) { document.getElementById("banner").innerHTML = `<div class="warn err">${esc(e.message)}</div>`; }
 }
 function toggleSettings(){ const s = document.getElementById("settings"); s.classList.toggle("hidden");
@@ -337,7 +407,7 @@ function toggleSettings(){ const s = document.getElementById("settings"); s.clas
 function saveTok(){ localStorage.setItem("gh_token", document.getElementById("tok").value.trim()); toggleSettings(); tick(); }
 function clearTok(){ localStorage.removeItem("gh_token"); toggleSettings(); tick(); }
 
-tick();
+if (qs.get("tab")) { const b = document.querySelector(`.tabs button[data-tab="${qs.get("tab")}"]`); if (b) b.click(); else tick(); } else tick();
 setInterval(clocks, 15000);
 (function loop(){ setTimeout(async () => { await tick(); loop(); }, activeWindow() ? 30000 : 120000); })();
 </script>

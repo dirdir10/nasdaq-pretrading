@@ -1061,16 +1061,16 @@ window.DEMO_DATA = {
   "run_url": null,
   "overall": "done",
   "message": "הבקטסט הסתיים",
-  "started": "2026-12-01T02:51:05-05:00",
-  "updated": "2026-12-01T02:51:14-05:00",
+  "started": "2026-12-01T04:32:20-05:00",
+  "updated": "2026-12-01T04:32:57-05:00",
   "stages": [
    {
     "id": "prep",
     "name": "הכנת נתונים: רשימה, היסטוריה, ספרייה",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:05-05:00",
-    "ended": "2026-12-01T02:51:07-05:00",
+    "started": "2026-12-01T04:32:20-05:00",
+    "ended": "2026-12-01T04:32:50-05:00",
     "detail": "240 מניות; ספרייה: 868 בקרי פער"
    },
    {
@@ -1078,8 +1078,8 @@ window.DEMO_DATA = {
     "name": "יום 1",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:07-05:00",
-    "ended": "2026-12-01T02:51:08-05:00",
+    "started": "2026-12-01T04:32:50-05:00",
+    "ended": "2026-12-01T04:32:51-05:00",
     "detail": "2026-11-23: 3 המלצות, 1 הופעלו, P&L $+25"
    },
    {
@@ -1087,8 +1087,8 @@ window.DEMO_DATA = {
     "name": "יום 2",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:08-05:00",
-    "ended": "2026-12-01T02:51:10-05:00",
+    "started": "2026-12-01T04:32:51-05:00",
+    "ended": "2026-12-01T04:32:52-05:00",
     "detail": "2026-11-24: 0 המלצות, 0 הופעלו, P&L $+0"
    },
    {
@@ -1096,8 +1096,8 @@ window.DEMO_DATA = {
     "name": "יום 3",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:10-05:00",
-    "ended": "2026-12-01T02:51:11-05:00",
+    "started": "2026-12-01T04:32:52-05:00",
+    "ended": "2026-12-01T04:32:54-05:00",
     "detail": "2026-11-25: 2 המלצות, 2 הופעלו, P&L $+28"
    },
    {
@@ -1105,8 +1105,8 @@ window.DEMO_DATA = {
     "name": "יום 4",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:11-05:00",
-    "ended": "2026-12-01T02:51:13-05:00",
+    "started": "2026-12-01T04:32:54-05:00",
+    "ended": "2026-12-01T04:32:55-05:00",
     "detail": "2026-11-27: 2 המלצות, 2 הופעלו, P&L $-153"
    },
    {
@@ -1114,8 +1114,8 @@ window.DEMO_DATA = {
     "name": "יום 5",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:13-05:00",
-    "ended": "2026-12-01T02:51:14-05:00",
+    "started": "2026-12-01T04:32:55-05:00",
+    "ended": "2026-12-01T04:32:57-05:00",
     "detail": "2026-11-30: 0 המלצות, 0 הופעלו, P&L $+0"
    },
    {
@@ -1123,15 +1123,15 @@ window.DEMO_DATA = {
     "name": "סיכום",
     "skill": 14,
     "state": "done",
-    "started": "2026-12-01T02:51:14-05:00",
-    "ended": "2026-12-01T02:51:14-05:00",
+    "started": "2026-12-01T04:32:57-05:00",
+    "ended": "2026-12-01T04:32:57-05:00",
     "detail": "7 המלצות, 5 הופעלו, 1 הגיעו ליעד, P&L $-100"
    }
   ],
   "warnings": []
  },
  "backtest.json": {
-  "generated_at": "2026-12-01T02:51:14-05:00",
+  "generated_at": "2026-12-01T04:32:57-05:00",
   "summary": {
    "days": 5,
    "from": "2026-11-23",
@@ -1446,6 +1446,9 @@ window.DEMO_DATA = {
        "trigger_time": "2026-11-23T09:30:00-05:00",
        "mfe_r": 1.174,
        "mae_r": -0.641,
+       "exit_time": "2026-11-23T11:00:00-05:00",
+       "mfe_window_r": 1.174,
+       "mae_window_r": -0.641,
        "pnl_usd": 25.12
       }
      }
@@ -1568,8 +1571,11 @@ window.DEMO_DATA = {
        "exit": 71.21,
        "r": 1.969,
        "trigger_time": "2026-11-25T09:30:00-05:00",
-       "mfe_r": 2.633,
+       "mfe_r": 2.105,
        "mae_r": -0.087,
+       "exit_time": "2026-11-25T10:18:00-05:00",
+       "mfe_window_r": 2.633,
+       "mae_window_r": -0.087,
        "pnl_usd": 94.28
       }
      },
@@ -1665,8 +1671,11 @@ window.DEMO_DATA = {
        "exit": 20.91,
        "r": -1.207,
        "trigger_time": "2026-11-25T09:30:00-05:00",
-       "mfe_r": 1.492,
-       "mae_r": -1.653,
+       "mfe_r": 0.281,
+       "mae_r": -1.232,
+       "exit_time": "2026-11-25T09:50:00-05:00",
+       "mfe_window_r": 1.492,
+       "mae_window_r": -1.653,
        "pnl_usd": -65.81
       }
      }
@@ -1777,7 +1786,10 @@ window.DEMO_DATA = {
        "r": -1.0,
        "trigger_time": "2026-11-27T09:37:00-05:00",
        "mfe_r": 0.02,
-       "mae_r": -1.907,
+       "mae_r": -1.107,
+       "exit_time": "2026-11-27T10:02:00-05:00",
+       "mfe_window_r": 0.02,
+       "mae_window_r": -1.907,
        "pnl_usd": -70.8
       }
      },
@@ -1874,7 +1886,10 @@ window.DEMO_DATA = {
        "r": -1.474,
        "trigger_time": "2026-11-27T09:30:00-05:00",
        "mfe_r": 1.162,
-       "mae_r": -2.381,
+       "mae_r": -1.498,
+       "exit_time": "2026-11-27T10:43:00-05:00",
+       "mfe_window_r": 1.162,
+       "mae_window_r": -2.381,
        "pnl_usd": -82.54
       }
      }
@@ -3706,5 +3721,748 @@ window.DEMO_DATA = {
    }
   ],
   "provider": "demo"
+ },
+ "backtest_full/progress.json": {
+  "from": "2026-09-01",
+  "to": "2026-11-30",
+  "total_days": 63,
+  "done_days": 63,
+  "state": "done",
+  "updated": "2026-12-01T04:31:20-05:00",
+  "started": "2026-12-01T04:27:21-05:00",
+  "run_url": null,
+  "message": "הבקטסט המלא הסתיים",
+  "warnings": [],
+  "current_day": "2026-11-30",
+  "eta_minutes": 0
+ },
+ "backtest_full/summary.json": {
+  "generated_at": "2026-12-01T04:31:20-05:00",
+  "headline": {
+   "trading_days": 63,
+   "days_with_picks": 42,
+   "candidates": 438,
+   "picks": 68,
+   "triggered": 56,
+   "trigger_rate": 82.4,
+   "wins": 15,
+   "stops": 19,
+   "timeouts": 22,
+   "win_rate": 26.8,
+   "avg_r_triggered": 0.206,
+   "expectancy_r_per_pick": 0.169,
+   "profit_factor": 1.472,
+   "total_pnl_usd": 671.93,
+   "max_drawdown_usd": -353.5,
+   "best_day_usd": 248.63,
+   "worst_day_usd": -105.35,
+   "avg_predicted_p_target": 20.061,
+   "avg_predicted_p_trigger": 88.069
+  },
+  "baselines": [
+   {
+    "label": "ההמלצות של הסוכן",
+    "n": 68,
+    "trigger_rate": 82.4,
+    "win_rate": 26.8,
+    "stop_rate": 33.9,
+    "avg_r_triggered": 0.206,
+    "expectancy_r": 0.169,
+    "key": "picks"
+   },
+   {
+    "label": "כל המועמדים ברשימה הקצרה (בלי בחירה)",
+    "n": 438,
+    "trigger_rate": 85.8,
+    "win_rate": 24.5,
+    "stop_rate": 38.0,
+    "avg_r_triggered": 0.101,
+    "expectancy_r": 0.087,
+    "key": "all"
+   },
+   {
+    "label": "הפער הגדול ביותר בכל יום",
+    "n": 63,
+    "trigger_rate": 93.7,
+    "win_rate": 32.2,
+    "stop_rate": 32.2,
+    "avg_r_triggered": 0.311,
+    "expectancy_r": 0.291,
+    "key": "top_gap"
+   }
+  ],
+  "variants": [
+   {
+    "label": "עד 5 לפי ציון (הכלל הנוכחי)",
+    "n": 68,
+    "trigger_rate": 82.4,
+    "win_rate": 26.8,
+    "stop_rate": 33.9,
+    "avg_r_triggered": 0.206,
+    "expectancy_r": 0.169,
+    "key": "score"
+   },
+   {
+    "label": "עד 5 לפי ציון × הסתברות הפעלה",
+    "n": 68,
+    "trigger_rate": 82.4,
+    "win_rate": 26.8,
+    "stop_rate": 33.9,
+    "avg_r_triggered": 0.206,
+    "expectancy_r": 0.169,
+    "key": "score_trig"
+   },
+   {
+    "label": "עד 5 לפי תוחלת × הסתברות הפעלה",
+    "n": 68,
+    "trigger_rate": 82.4,
+    "win_rate": 26.8,
+    "stop_rate": 33.9,
+    "avg_r_triggered": 0.206,
+    "expectancy_r": 0.169,
+    "key": "ev_trig"
+   },
+   {
+    "label": "עד 5 לפי ציון, רק אם הסתברות הפעלה ≥ 50%",
+    "n": 67,
+    "trigger_rate": 82.1,
+    "win_rate": 27.3,
+    "stop_rate": 32.7,
+    "avg_r_triggered": 0.228,
+    "expectancy_r": 0.187,
+    "key": "trig50"
+   },
+   {
+    "label": "רק המניה המובילה בכל יום",
+    "n": 42,
+    "trigger_rate": 83.3,
+    "win_rate": 22.9,
+    "stop_rate": 40.0,
+    "avg_r_triggered": 0.008,
+    "expectancy_r": 0.007,
+    "key": "top1"
+   }
+  ],
+  "calibration_target": [
+   {
+    "label": "0-10%",
+    "n": 11,
+    "predicted": 8.655,
+    "actual": 0.0
+   },
+   {
+    "label": "10-20%",
+    "n": 317,
+    "predicted": 16.036,
+    "actual": 24.0
+   },
+   {
+    "label": "20-30%",
+    "n": 48,
+    "predicted": 21.379,
+    "actual": 33.3
+   }
+  ],
+  "calibration_trigger": [
+   {
+    "label": "40-60%",
+    "n": 8,
+    "predicted": 50.917,
+    "actual": 37.5
+   },
+   {
+    "label": "60-80%",
+    "n": 33,
+    "predicted": 72.263,
+    "actual": 60.6
+   },
+   {
+    "label": "80-100%",
+    "n": 397,
+    "predicted": 91.54,
+    "actual": 88.9
+   }
+  ],
+  "brier": 0.188,
+  "score_quintiles": [
+   {
+    "label": "1 (נמוך)",
+    "n": 88,
+    "trigger_rate": 80.7,
+    "win_rate": 16.9,
+    "stop_rate": 39.4,
+    "avg_r_triggered": 0.042,
+    "expectancy_r": 0.034
+   },
+   {
+    "label": "2",
+    "n": 87,
+    "trigger_rate": 81.6,
+    "win_rate": 23.9,
+    "stop_rate": 45.1,
+    "avg_r_triggered": 0.014,
+    "expectancy_r": 0.011
+   },
+   {
+    "label": "3",
+    "n": 88,
+    "trigger_rate": 84.1,
+    "win_rate": 17.6,
+    "stop_rate": 33.8,
+    "avg_r_triggered": 0.149,
+    "expectancy_r": 0.125
+   },
+   {
+    "label": "4",
+    "n": 87,
+    "trigger_rate": 92.0,
+    "win_rate": 22.5,
+    "stop_rate": 36.2,
+    "avg_r_triggered": 0.052,
+    "expectancy_r": 0.047
+   },
+   {
+    "label": "5 (גבוה)",
+    "n": 88,
+    "trigger_rate": 90.9,
+    "win_rate": 40.0,
+    "stop_rate": 36.2,
+    "avg_r_triggered": 0.237,
+    "expectancy_r": 0.215
+   }
+  ],
+  "score_r_spearman": 0.032,
+  "by": {
+   "gap": [
+    {
+     "label": "4-6%",
+     "n": 135,
+     "trigger_rate": 77.8,
+     "win_rate": 17.1,
+     "stop_rate": 41.9,
+     "avg_r_triggered": -0.003,
+     "expectancy_r": -0.003
+    },
+    {
+     "label": "6-10%",
+     "n": 162,
+     "trigger_rate": 87.7,
+     "win_rate": 22.5,
+     "stop_rate": 39.4,
+     "avg_r_triggered": 0.069,
+     "expectancy_r": 0.061
+    },
+    {
+     "label": "10-20%",
+     "n": 140,
+     "trigger_rate": 91.4,
+     "win_rate": 32.8,
+     "stop_rate": 32.8,
+     "avg_r_triggered": 0.232,
+     "expectancy_r": 0.212
+    },
+    {
+     "label": "20-40%",
+     "n": 1,
+     "trigger_rate": 100.0,
+     "win_rate": 0.0,
+     "stop_rate": 100.0,
+     "avg_r_triggered": -1.103,
+     "expectancy_r": -1.103
+    },
+    {
+     "label": "40%+",
+     "n": 0,
+     "trigger_rate": null,
+     "win_rate": null,
+     "stop_rate": null,
+     "avg_r_triggered": null,
+     "expectancy_r": null
+    }
+   ],
+   "strength": [
+    {
+     "label": "0-4",
+     "n": 8,
+     "trigger_rate": 50.0,
+     "win_rate": 0.0,
+     "stop_rate": 75.0,
+     "avg_r_triggered": -0.625,
+     "expectancy_r": -0.312
+    },
+    {
+     "label": "4-6",
+     "n": 22,
+     "trigger_rate": 72.7,
+     "win_rate": 25.0,
+     "stop_rate": 43.8,
+     "avg_r_triggered": 0.226,
+     "expectancy_r": 0.164
+    },
+    {
+     "label": "6-8",
+     "n": 41,
+     "trigger_rate": 68.3,
+     "win_rate": 17.9,
+     "stop_rate": 39.3,
+     "avg_r_triggered": 0.106,
+     "expectancy_r": 0.072
+    },
+    {
+     "label": "8-10",
+     "n": 367,
+     "trigger_rate": 89.4,
+     "win_rate": 25.3,
+     "stop_rate": 37.2,
+     "avg_r_triggered": 0.103,
+     "expectancy_r": 0.092
+    }
+   ],
+   "pm_volume": [
+    {
+     "label": "<10%",
+     "n": 0,
+     "trigger_rate": null,
+     "win_rate": null,
+     "stop_rate": null,
+     "avg_r_triggered": null,
+     "expectancy_r": null
+    },
+    {
+     "label": "10-25%",
+     "n": 0,
+     "trigger_rate": null,
+     "win_rate": null,
+     "stop_rate": null,
+     "avg_r_triggered": null,
+     "expectancy_r": null
+    },
+    {
+     "label": "25-50%",
+     "n": 34,
+     "trigger_rate": 76.5,
+     "win_rate": 15.4,
+     "stop_rate": 46.2,
+     "avg_r_triggered": -0.184,
+     "expectancy_r": -0.141
+    },
+    {
+     "label": "50-100%",
+     "n": 202,
+     "trigger_rate": 83.7,
+     "win_rate": 22.5,
+     "stop_rate": 44.4,
+     "avg_r_triggered": 0.034,
+     "expectancy_r": 0.029
+    },
+    {
+     "label": "100%+",
+     "n": 202,
+     "trigger_rate": 89.6,
+     "win_rate": 27.6,
+     "stop_rate": 30.9,
+     "avg_r_triggered": 0.204,
+     "expectancy_r": 0.183
+    }
+   ],
+   "price": [
+    {
+     "label": "<$5",
+     "n": 1,
+     "trigger_rate": 100.0,
+     "win_rate": 100.0,
+     "stop_rate": 0.0,
+     "avg_r_triggered": 1.889,
+     "expectancy_r": 1.889
+    },
+    {
+     "label": "$5-10",
+     "n": 28,
+     "trigger_rate": 78.6,
+     "win_rate": 27.3,
+     "stop_rate": 40.9,
+     "avg_r_triggered": 0.265,
+     "expectancy_r": 0.208
+    },
+    {
+     "label": "$10-20",
+     "n": 56,
+     "trigger_rate": 83.9,
+     "win_rate": 21.3,
+     "stop_rate": 53.2,
+     "avg_r_triggered": -0.232,
+     "expectancy_r": -0.195
+    },
+    {
+     "label": "$20-50",
+     "n": 129,
+     "trigger_rate": 86.0,
+     "win_rate": 21.6,
+     "stop_rate": 35.1,
+     "avg_r_triggered": 0.127,
+     "expectancy_r": 0.11
+    },
+    {
+     "label": "$50+",
+     "n": 224,
+     "trigger_rate": 87.1,
+     "win_rate": 26.2,
+     "stop_rate": 35.9,
+     "avg_r_triggered": 0.139,
+     "expectancy_r": 0.121
+    }
+   ],
+   "catalyst": [
+    {
+     "label": "FDA/רגולציה",
+     "n": 57,
+     "trigger_rate": 82.5,
+     "win_rate": 19.1,
+     "stop_rate": 38.3,
+     "avg_r_triggered": 0.068,
+     "expectancy_r": 0.056
+    },
+    {
+     "label": "דוח רבעוני (8-K 2.02)",
+     "n": 43,
+     "trigger_rate": 88.4,
+     "win_rate": 36.8,
+     "stop_rate": 34.2,
+     "avg_r_triggered": 0.281,
+     "expectancy_r": 0.248
+    },
+    {
+     "label": "דילול/הנפקה",
+     "n": 99,
+     "trigger_rate": 83.8,
+     "win_rate": 24.1,
+     "stop_rate": 41.0,
+     "avg_r_triggered": 0.08,
+     "expectancy_r": 0.067
+    },
+    {
+     "label": "העלאת תחזית",
+     "n": 69,
+     "trigger_rate": 88.4,
+     "win_rate": 23.0,
+     "stop_rate": 41.0,
+     "avg_r_triggered": -0.007,
+     "expectancy_r": -0.007
+    },
+    {
+     "label": "חוזה/שותפות",
+     "n": 55,
+     "trigger_rate": 80.0,
+     "win_rate": 27.3,
+     "stop_rate": 36.4,
+     "avg_r_triggered": 0.085,
+     "expectancy_r": 0.068
+    },
+    {
+     "label": "ללא קטליזטור",
+     "n": 115,
+     "trigger_rate": 89.6,
+     "win_rate": 22.3,
+     "stop_rate": 35.9,
+     "avg_r_triggered": 0.138,
+     "expectancy_r": 0.124
+    }
+   ],
+   "regime": [
+    {
+     "label": "חיובי",
+     "n": 40,
+     "trigger_rate": 85.0,
+     "win_rate": 23.5,
+     "stop_rate": 41.2,
+     "avg_r_triggered": 0.102,
+     "expectancy_r": 0.087
+    },
+    {
+     "label": "נייטרלי",
+     "n": 398,
+     "trigger_rate": 85.9,
+     "win_rate": 24.6,
+     "stop_rate": 37.7,
+     "avg_r_triggered": 0.101,
+     "expectancy_r": 0.087
+    }
+   ],
+   "weekday": [
+    {
+     "label": "שני",
+     "n": 90,
+     "trigger_rate": 82.2,
+     "win_rate": 21.6,
+     "stop_rate": 40.5,
+     "avg_r_triggered": 0.062,
+     "expectancy_r": 0.051
+    },
+    {
+     "label": "שלישי",
+     "n": 92,
+     "trigger_rate": 87.0,
+     "win_rate": 31.2,
+     "stop_rate": 28.7,
+     "avg_r_triggered": 0.216,
+     "expectancy_r": 0.188
+    },
+    {
+     "label": "רביעי",
+     "n": 95,
+     "trigger_rate": 86.3,
+     "win_rate": 19.5,
+     "stop_rate": 41.5,
+     "avg_r_triggered": -0.046,
+     "expectancy_r": -0.04
+    },
+    {
+     "label": "חמישי",
+     "n": 83,
+     "trigger_rate": 88.0,
+     "win_rate": 21.9,
+     "stop_rate": 41.1,
+     "avg_r_triggered": 0.102,
+     "expectancy_r": 0.089
+    },
+    {
+     "label": "שישי",
+     "n": 78,
+     "trigger_rate": 85.9,
+     "win_rate": 28.4,
+     "stop_rate": 38.8,
+     "avg_r_triggered": 0.186,
+     "expectancy_r": 0.16
+    }
+   ],
+   "half_year": [
+    {
+     "label": "2026-H2",
+     "n": 438,
+     "trigger_rate": 85.8,
+     "win_rate": 24.5,
+     "stop_rate": 38.0,
+     "avg_r_triggered": 0.101,
+     "expectancy_r": 0.087
+    }
+   ]
+  },
+  "exits": {
+   "stopped_then_reached_2r_pct": 1.4,
+   "stopped_then_reached_1r_pct": 13.3,
+   "triggered_reached_1r_pct": 49.2,
+   "triggered_reached_1_5r_pct": 30.6,
+   "triggered_reached_2r_pct": 19.1,
+   "triggered_reached_3r_pct": 3.2,
+   "median_mae_window_r": -0.849
+  },
+  "monthly": [
+   {
+    "month": "2026-09",
+    "picks": 24,
+    "triggered": 21,
+    "wins": 8,
+    "pnl_usd": 444.18,
+    "avg_r": 0.438
+   },
+   {
+    "month": "2026-10",
+    "picks": 20,
+    "triggered": 17,
+    "wins": 6,
+    "pnl_usd": 242.17,
+    "avg_r": 0.156
+   },
+   {
+    "month": "2026-11",
+    "picks": 24,
+    "triggered": 18,
+    "wins": 1,
+    "pnl_usd": -14.42,
+    "avg_r": -0.018
+   }
+  ],
+  "equity": [
+   {
+    "date": "2026-09-01",
+    "equity": 37.07
+   },
+   {
+    "date": "2026-09-04",
+    "equity": 168.86
+   },
+   {
+    "date": "2026-09-08",
+    "equity": 388.07
+   },
+   {
+    "date": "2026-09-09",
+    "equity": 320.81
+   },
+   {
+    "date": "2026-09-10",
+    "equity": 360.9
+   },
+   {
+    "date": "2026-09-11",
+    "equity": 305.52
+   },
+   {
+    "date": "2026-09-14",
+    "equity": 392.23
+   },
+   {
+    "date": "2026-09-15",
+    "equity": 640.86
+   },
+   {
+    "date": "2026-09-16",
+    "equity": 535.51
+   },
+   {
+    "date": "2026-09-23",
+    "equity": 468.85
+   },
+   {
+    "date": "2026-09-24",
+    "equity": 428.05
+   },
+   {
+    "date": "2026-09-25",
+    "equity": 500.54
+   },
+   {
+    "date": "2026-09-28",
+    "equity": 434.2
+   },
+   {
+    "date": "2026-09-29",
+    "equity": 444.18
+   },
+   {
+    "date": "2026-09-30",
+    "equity": 444.18
+   },
+   {
+    "date": "2026-10-05",
+    "equity": 494.54
+   },
+   {
+    "date": "2026-10-08",
+    "equity": 449.9
+   },
+   {
+    "date": "2026-10-12",
+    "equity": 396.04
+   },
+   {
+    "date": "2026-10-13",
+    "equity": 352.73
+   },
+   {
+    "date": "2026-10-16",
+    "equity": 287.36
+   },
+   {
+    "date": "2026-10-19",
+    "equity": 304.13
+   },
+   {
+    "date": "2026-10-21",
+    "equity": 508.81
+   },
+   {
+    "date": "2026-10-22",
+    "equity": 435.37
+   },
+   {
+    "date": "2026-10-23",
+    "equity": 481.07
+   },
+   {
+    "date": "2026-10-26",
+    "equity": 607.67
+   },
+   {
+    "date": "2026-10-28",
+    "equity": 592.37
+   },
+   {
+    "date": "2026-10-29",
+    "equity": 686.35
+   },
+   {
+    "date": "2026-11-02",
+    "equity": 686.35
+   },
+   {
+    "date": "2026-11-03",
+    "equity": 672.72
+   },
+   {
+    "date": "2026-11-04",
+    "equity": 575.53
+   },
+   {
+    "date": "2026-11-05",
+    "equity": 510.8
+   },
+   {
+    "date": "2026-11-06",
+    "equity": 510.8
+   },
+   {
+    "date": "2026-11-10",
+    "equity": 476.24
+   },
+   {
+    "date": "2026-11-11",
+    "equity": 513.4
+   },
+   {
+    "date": "2026-11-12",
+    "equity": 586.65
+   },
+   {
+    "date": "2026-11-13",
+    "equity": 633.9
+   },
+   {
+    "date": "2026-11-16",
+    "equity": 594.72
+   },
+   {
+    "date": "2026-11-18",
+    "equity": 642.58
+   },
+   {
+    "date": "2026-11-19",
+    "equity": 593.39
+   },
+   {
+    "date": "2026-11-23",
+    "equity": 593.39
+   },
+   {
+    "date": "2026-11-25",
+    "equity": 766.73
+   },
+   {
+    "date": "2026-11-30",
+    "equity": 671.93
+   }
+  ],
+  "days_failed": 0,
+  "caveats": [
+   "רשימת המניות היא של היום (הטיית שורדים: מניות שנמחקו לא נבדקו).",
+   "חדשות Yahoo אינן זמינות היסטורית: הקטליזטורים בבקטסט מבוססים רק על דיווחי SEC.",
+   "אימות המחיר ב-09:06 נעשה מנר Alpaca ולא מ-Yahoo.",
+   "התוצאות בדולרים מניחות מילוי במחיר הכניסה (או בפתיחה אם נפתח מעליו) ועמלות לפי cost_pct."
+  ],
+  "range": {
+   "from": "2026-09-01",
+   "to": "2026-11-30",
+   "days": 63
+  }
  }
 };

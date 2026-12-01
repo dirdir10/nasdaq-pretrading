@@ -175,3 +175,22 @@ def test_pm_stats_symbols_missing_in_one_window():
     assert set(pm.index) == {"AAA", "BBB", "CCC"}
     assert not pm.loc["AAA", "higher_lows"] and not pm.loc["BBB", "higher_lows"]
     assert bool(pm.loc["CCC", "higher_lows"])
+
+
+def test_full_backtest_analysis():
+    from agent.fullbt import analyze_results
+    rng = np.random.default_rng(3)
+    rows = []
+    for i in range(300):
+        trig = bool(rng.random() < 0.7)
+        res = rng.choice(["target", "stop", "timeout"]) if trig else "no_trigger"
+        r = {"target": 2.0, "stop": -1.0, "timeout": 0.2, "no_trigger": 0.0}[res]
+        rows.append({"date": f"2025-{1 + i % 12:02d}-{1 + i % 27:02d}", "symbol": f"S{i}", "picked": i % 5 == 0,
+                     "score": float(rng.random() * 100), "p_target": float(rng.random() * 60), "p_trigger": float(rng.random() * 100),
+                     "ev_r": 0.2, "dilution_flag": False, "entry": 10.0, "gap_pct": 8.0, "strength": 7.0, "pm_vol_pct_avg": 30.0,
+                     "last_price": 9.0, "catalyst_type": "דוח חזק", "regime": "נייטרלי", "triggered": trig, "result": res,
+                     "r": r, "mfe_window_r": 2.5 if res == "target" else 0.5, "mae_window_r": -0.5, "pnl_usd": r * 100})
+    s = analyze_results(rows, [{"date": r["date"]} for r in rows], CFG)
+    assert s["headline"]["picks"] == 60
+    assert s["baselines"][0]["key"] == "picks" and len(s["variants"]) == 5
+    assert len(s["score_quintiles"]) == 5 and s["equity"]
