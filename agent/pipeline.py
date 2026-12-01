@@ -306,6 +306,9 @@ class MorningRun:
                 why.append("סטופ רחוק מדי")
             if r["ev_r"] < mcc["min_ev_r"]:
                 why.append(f"תוחלת נמוכה ({r['ev_r']:.2f}R)")
+            mpt = mcc.get("min_p_trigger")
+            if mpt and pd.notna(r.get("p_trigger")) and r["p_trigger"] < mpt:
+                why.append(f"סיכוי הפעלה נמוך ({r['p_trigger']:.0f}%)")
             if dil[s]:
                 why.append("דילול/הנפקה")
             if r["halted"]:

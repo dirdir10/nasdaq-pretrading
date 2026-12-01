@@ -99,6 +99,9 @@ def neighbors(lib: pd.DataFrame, row_x: pd.Series, k: int) -> pd.DataFrame:
 
 def monte_carlo(entry, stop, target, atr_pct, pool_paths, steps=90, n_paths=10000, block=5,
                 cost_pct=0.1, seed=7) -> dict:
+    if not (entry > 0 and 0 < stop < entry < target):   # e.g. stop below zero on a tiny, very volatile stock
+        return {"p_target": 0.0, "p_stop": 100.0, "p_timeout": 0.0, "ev_r": -1.0, "p5_r": -1.0, "p95_r": -1.0,
+                "mc_source": "invalid"}
     rng = np.random.default_rng(seed)
     a = max(atr_pct, 0.1) / 100
     pool = [np.asarray(p, float) for p in pool_paths if len(p) >= block]

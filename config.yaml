@@ -65,6 +65,8 @@ montecarlo:
   neighbors: 150
   min_neighbors: 30
   min_ev_r: 0.10                   # minimum expected value (in R) to recommend
+  min_p_trigger: 50                # recommend only if >=50% of similar past mornings broke the pre-market high
+                                   # (2-year backtest: +0.08R -> +0.13R per pick, better in both years)
   cost_pct: 0.10                   # round-trip cost/slippage assumption
 
 backtest:

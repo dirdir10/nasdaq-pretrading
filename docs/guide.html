@@ -32,7 +32,7 @@
 <body>
 <header>
   <h1>סוכן טרום-מסחר Nasdaq – מדריך מלא</h1>
-  <p>גרסה 2212dc5 · נבנה אוטומטית 2026-12-01 16:24 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
+  <p>גרסה 27adaf2 · נבנה אוטומטית 2026-12-01 17:27 (שעון ישראל) · <a href="./">לדשבורד ההמלצות</a> · <a href="https://github.com/dirdir10/nasdaq-pretrading">המאגר ב-GitHub</a></p>
 </header>
 <nav>
   <a href="#what">מה הסוכן עושה</a><a href="#day">יום טיפוסי</a><a href="#skills">הסקילים</a>
@@ -312,6 +312,16 @@ start chrome "docs\index.html?demo=1"</pre>
 <section id="changes">
   <h2>שינויים ועדכונים</h2>
   <p>כל שינוי בסוכן נרשם כאן (החדש למעלה). בנוסף, המדריך מציג אוטומטית את כל ה-commits מהיסטוריית Git.</p>
+<h2>2026-12-01 · גרסה 1.4.0 – לקחים מהבקטסט המלא של הכלל החדש</h2>
+<ul>
+<li>הבקטסט המלא של הכלל החדש (500 ימי מסחר, 2.12.2024–30.11.2026) הסתיים. 504 המלצות, 241 הופעלו.
+  התוחלת הייתה ‎+0.08R להמלצה (לעומת ‎-0.11R בכלל הישן), רווח של ‎+$2,908 (לעומת ‎-$4,248), ירידה מקסימלית של ‎-$911 (לעומת ‎-$4,604), ו-profit factor של 1.30.
+  התוצאה חיובית בכל ארבעת חצאי השנה.</li>
+<li><strong>סינון חדש:</strong> ממליצים רק אם סיכוי ההפעלה (שיעור בקרי הפער הדומים בעבר שפרצו את שיא הבוקר) הוא לפחות 50%.
+  בבקטסט התוחלת עלתה מ-‎+0.08R ל-‎+0.13R להמלצה, והשיפור הופיע גם בשנה הראשונה (‎+0.08→+0.13) וגם בשנייה (‎+0.07→+0.16).</li>
+<li>תיקון: 3 ימים בבקטסט נכשלו בשגיאה מתמטית (סטופ מתחת לאפס במניה זולה ותנודתית מאוד). מונטה קרלו מסמן עכשיו מקרה כזה כלא תקין, במקום לקרוס.
+  אותה שגיאה הייתה עלולה להפיל גם ריצת בוקר.</li>
+</ul>
 <h2>2026-12-01 · גרסה 1.3.2 – תיקון סינון המרווח</h2>
 <ul>
 <li>בריצה החיה הראשונה (1.12.2026) הרשימה פורסמה בזמן, ב-09:06, אבל עם 0 המלצות: כל 8 המועמדים נפסלו בגלל "מרווח רחב",
@@ -409,7 +419,7 @@ start chrome "docs\index.html?demo=1"</pre>
 <li>מדריך HTML עם הוראות התקנה, יומן שינויים ופרומפט מלא שמתעדכנים אוטומטית.</li>
 </ul>
   <h3>כל השינויים בקוד (אוטומטי מ-Git)</h3>
-  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-12-01 16:23</td><td>2212dc5</td><td>Local change: CHANGELOG.md, agent/pipeline.py, docs/guide.html, tests/test_agent.py</td><td class="muted">CHANGELOG.md, agent/pipeline.py, docs/guide.html, tests/test_agent.py</td></tr><tr><td>2026-12-01 13:43</td><td>ee40742</td><td>Local change: AGENT_PROMPT.md, CHANGELOG.md, agent/catalyst.py, agent/demo.py, agent/fullbt.py, agent/main.py, agent/pipeline.py, agent/providers.py</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, agent/catalyst.py, agent/demo.py, agent/fullbt.py, agent/main.py, agent/pipeline.py …</td></tr><tr><td>2026-12-01 13:13</td><td>e763658</td><td>Local change: requests/backtest_full.txt</td><td class="muted">requests/backtest_full.txt</td></tr><tr><td>2026-12-01 13:08</td><td>8cfce2a</td><td>Local change: AGENT_PROMPT.md, CHANGELOG.md, agent/demo.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py, agent/report.py</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, agent/demo.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py …</td></tr><tr><td>2026-12-01 12:43</td><td>b8600bb</td><td>Local change: requests/sweep.txt</td><td class="muted">requests/sweep.txt</td></tr><tr><td>2026-12-01 12:38</td><td>0b4e71b</td><td>Local change: .github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td><td class="muted">.github/workflows/sweep.yml, agent/main.py, agent/store.py, agent/sweep.py, workflows/sweep.yml</td></tr><tr><td>2026-12-01 11:43</td><td>63edf09</td><td>Local change: requests/backtest_full.txt</td><td class="muted">requests/backtest_full.txt</td></tr><tr><td>2026-12-01 11:38</td><td>34a23fa</td><td>Local change: .github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py, agent/pipeline.py</td><td class="muted">.github/workflows/backtest_full.yml, AGENT_PROMPT.md, CHANGELOG.md, agent/data.py, agent/fullbt.py, agent/learn.py, agent/main.py …</td></tr><tr><td>2026-12-01 09:53</td><td>c616af1</td><td>Local change: .github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md, agent/demo.py</td><td class="muted">.github/workflows/backtest.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md, CHANGELOG.md, README.md …</td></tr><tr><td>2026-11-27 16:50</td><td>b20d54e</td><td>Local change: CHANGELOG.md, tools/sync.ps1</td><td class="muted">CHANGELOG.md, tools/sync.ps1</td></tr><tr><td>2026-11-27 16:48</td><td>3909db3</td><td>Local change: .github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py, docs/guide.html</td><td class="muted">.github/workflows/ci.yml, .github/workflows/morning.yml, CHANGELOG.md, agent/catalyst.py, agent/providers.py, agent/report.py, agent/util.py …</td></tr><tr><td>2026-11-27 16:42</td><td>22d061a</td><td>Local change: CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td><td class="muted">CHANGELOG.md, docs/guide.html, docs_src/guide_template.html, sync_setup.bat, tools/install.ps1, tools/register_sync.ps1</td></tr><tr><td>2026-11-27 16:26</td><td>9e15900</td><td>Install / update from PARDESSI-PC</td><td class="muted">AGENT_PROMPT.md, CHANGELOG.md, README.md, docs/guide.html, docs_src/guide_template.html, install.bat, tools/install.ps1</td></tr><tr><td>2026-11-27 16:17</td><td>5398637</td><td>Install / update from PARDESSI-PC</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .gitignore, AGENT_PROMPT.md …</td></tr></table>
+  <table class="log"><tr><th>מתי</th><th>גרסה</th><th>שינוי</th><th>קבצים</th></tr><tr><td>2026-12-01 16:23</td><td>2212dc5</td><td>Local change: CHANGELOG.md, agent/pipeline.py, docs/guide.html, tests/test_agent.py</td><td class="muted">CHANGELOG.md, agent/pipeline.py, docs/guide.html, tests/test_agent.py</td></tr><tr><td>2026-12-01 13:43</td><td>ee40742</td><td>Local change: AGENT_PROMPT.md, CHANGELOG.md, agent/catalyst.py, agent/demo.py, agent/fullbt.py, agent/main.py, agent/pipeline.py, agent/providers.py</td><td class="muted">.gitattributes, .github/workflows/backtest.yml, .github/workflows/backtest_full.yml, .github/workflows/ci.yml, .github/workflows/journal.yml, .github/workflows/morning.yml, .github/workflows/sweep.yml …</td></tr></table>
 </section>
 
 <section id="prompt">
@@ -511,7 +521,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 6. כללי בחירה
 
-מניה מומלצת רק אם: התוכנית בתוך מגבלת הסיכון; תוחלת מונטה קרלו ≥ 0.10R אחרי עלויות; אין סימן דילול;
+מניה מומלצת רק אם: התוכנית בתוך מגבלת הסיכון; תוחלת מונטה קרלו ≥ 0.10R אחרי עלויות; לפחות 50% מבקרי הפער הדומים בעבר פרצו את שיא הבוקר (סיכוי הפעלה ≥ 50%); אין סימן דילול;
 אין עצירת מסחר; מרווח bid/ask ≤ 1%. הדירוג: 45% הסתברות המודל, 35% תוחלת מונטה קרלו, 20% ציון קטליזטור,
 כפול מכפיל מצב השוק. אם אין מניה שעומדת בכללים, הפלט הוא &quot;אין המלצה היום&quot;, וזו תוצאה תקינה.
 
@@ -557,7 +567,7 @@ start chrome "docs\index.html?demo=1"</pre>
 
 ## 9. ההגדרות הנוכחיות (config.yaml, נוצר אוטומטית)
 
-גרסה 2212dc5, נבנה 2026-12-01 16:24 (שעון ישראל)
+גרסה 27adaf2, נבנה 2026-12-01 17:27 (שעון ישראל)
 
 ```yaml
 # ============================================================
@@ -627,6 +637,8 @@ montecarlo:
   neighbors: 150
   min_neighbors: 30
   min_ev_r: 0.10                   # minimum expected value (in R) to recommend
+  min_p_trigger: 50                # recommend only if &gt;=50% of similar past mornings broke the pre-market high
+                                   # (2-year backtest: +0.08R -&gt; +0.13R per pick, better in both years)
   cost_pct: 0.10                   # round-trip cost/slippage assumption
 
 backtest:

@@ -204,3 +204,9 @@ def test_sane_spread_ignores_bogus_premarket_quotes():
     assert sane_spread(100.0, 112.0, 111.32) is None      # stale bid far from the price (COIN, 1.12.2026)
     assert sane_spread(0, 15.6, 15.5) is None             # placeholder bid
     assert sane_spread(None, None, 10) is None
+
+
+def test_monte_carlo_invalid_stop_does_not_crash():
+    from agent.trade import monte_carlo
+    r = monte_carlo(2.0, -0.5, 9.5, 80.0, [])
+    assert r["mc_source"] == "invalid" and r["ev_r"] < 0
