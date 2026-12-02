@@ -704,7 +704,18 @@
    "skip_reason": "סיכוי הפעלה נמוך (29%)",
    "shadow_score": 0.397,
    "shadow_ev_r": -0.056,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {

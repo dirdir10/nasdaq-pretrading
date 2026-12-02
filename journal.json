@@ -159,6 +159,24 @@
    "mfe_window_r": 0.502,
    "mae_window_r": -0.55,
    "pnl_usd": 0.0
+  },
+  {
+   "date": "2026-12-02",
+   "symbol": "BNAI",
+   "p_target": 29.5,
+   "p_stop": 70.1,
+   "p_trigger": 28.6667,
+   "ev_r": 0.163,
+   "skip_reason": "סיכוי הפעלה נמוך (29%)",
+   "triggered": false,
+   "result": "no_trigger",
+   "fill": null,
+   "exit": null,
+   "r": 0.0,
+   "trigger_time": null,
+   "mfe_r": null,
+   "mae_r": null,
+   "pnl_usd": 0.0
   }
  ],
  "days": [
@@ -171,10 +189,24 @@
    "pnl_usd": 0,
    "watch_triggered": 5,
    "watch_avg_r": -0.201
+  },
+  {
+   "date": "2026-12-02",
+   "picks": 0,
+   "watchlist": 1,
+   "partial": false,
+   "published": "2026-12-02T09:06:35-05:00",
+   "pnl_usd": 0,
+   "watch_triggered": 0,
+   "watch_avg_r": null,
+   "shadow_enabled": true,
+   "shadow_picks": 0,
+   "shadow_r": 0,
+   "official_r": 0
   }
  ],
  "summary": {
-  "days": 1,
+  "days": 2,
   "days_with_picks": 0,
   "picks": 0,
   "triggered": 0,
@@ -182,5 +214,25 @@
   "avg_r": null,
   "pnl_usd": 0
  },
- "updated": "2026-12-02T01:09:17-05:00"
+ "updated": "2026-12-02T17:40:35-05:00",
+ "shadow_rows": [],
+ "shadow_summary": {
+  "since": "2026-12-02",
+  "official": {
+   "days": 1,
+   "picks": 0,
+   "triggered": 0,
+   "wins": 0,
+   "exp_r": null,
+   "total_r": 0
+  },
+  "shadow": {
+   "days": 1,
+   "picks": 0,
+   "triggered": 0,
+   "wins": 0,
+   "exp_r": null,
+   "total_r": 0
+  }
+ }
 }
