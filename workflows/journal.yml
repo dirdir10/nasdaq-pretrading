@@ -2,6 +2,9 @@
 name: journal
 
 on:
+  push:
+    branches: [main]
+    paths: ["requests/journal.txt"]
   schedule:
     - cron: "35 21 * * 1-5"
     - cron: "35 22 * * 1-5"
@@ -41,11 +44,6 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m agent.main journal ${{ inputs.date && format('--date {0}', inputs.date) || '' }}
-      - name: Refresh the 5-day back-test (window moves every trading day)
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run backtest.yml -R "${{ github.repository }}" -f mode=backtest -f days=5 || true
       - name: Keep the morning schedule enabled
         if: always()
         env:

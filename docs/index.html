@@ -88,9 +88,9 @@
   <div id="banner"></div>
   <div class="tabs">
     <button data-tab="today" class="on">היום</button>
-    <button data-tab="backtest">בקטסט (5 ימים)</button>
     <button data-tab="history">יומן תוצאות</button>
     <button data-tab="full">בקטסט שנתיים</button>
+    <button data-tab="model">מודל חיזוי</button>
   </div>
 
   <section id="tab-today">
@@ -111,20 +111,21 @@
     </div>
   </section>
 
-  <section id="tab-backtest" class="hidden">
-    <div class="card"><h2>סטטוס הבקטסט</h2><div class="stages" id="btStages"></div></div>
-    <div class="card"><h2>סיכום</h2><div class="row" id="btKpis"></div><p class="small muted" id="btNote"></p></div>
-    <div class="card"><h2>המלצות ותוצאות לפי יום</h2><div class="tblwrap" id="btWrap"></div></div>
-  </section>
-
   <section id="tab-full" class="hidden">
     <div class="card"><h2>התקדמות <span id="fRun" class="small"></span></h2><div id="fProg"></div></div>
     <div id="fBody"></div>
   </section>
 
   <section id="tab-history" class="hidden">
-    <div class="card"><h2>סיכום מצטבר</h2><div class="row" id="jKpis"></div></div>
+    <div class="card"><h2>סיכום מצטבר</h2><div class="row" id="jKpis"></div><p class="small muted" id="jNote"></p></div>
+    <div class="card"><h2>ימי מסחר</h2><div class="tblwrap" id="jDays"></div></div>
     <div class="card"><h2>כל ההמלצות ומה קרה בפועל</h2><div class="tblwrap" id="jWrap"></div></div>
+    <div class="card"><details><summary>מניות שנבדקו ולא הומלצו – מה היה קורה לו נכנסו</summary>
+      <div class="tblwrap" id="jWatch" style="margin-top:10px"></div></details></div>
+  </section>
+
+  <section id="tab-model" class="hidden">
+    <div class="card"><h2>השוואת מודלי חיזוי – שנתיים אחרונות</h2><div id="mBody"><p class="muted">טוען…</p></div></div>
   </section>
 </main>
 <footer>
@@ -278,42 +279,48 @@ function renderLatest(lt){
   document.getElementById("srcinfo").textContent = lt.provider === "demo" ? "· מוצגים נתוני הדגמה" : "";
 }
 
-async function refreshBacktest(){
-  const st = await getJSON("backtest_status.json");
-  document.getElementById("btStages").innerHTML = stagesHTML(st);
-  const bt = await getJSON("backtest.json");
-  if (!bt){ document.getElementById("btWrap").innerHTML = '<p class="muted" style="padding:12px">הבקטסט עוד לא רץ.</p>'; return; }
-  const s = bt.summary;
-  document.getElementById("btKpis").innerHTML = kpi(`${s.from} – ${s.to}`, `${s.days} ימי מסחר`) + kpi(s.picks, "המלצות") +
-    kpi(s.triggered, "הופעלו") + kpi(s.wins, "הגיעו ליעד") + kpi(s.stops, "נעצרו בסטופ") +
-    kpi(s.win_rate != null ? s.win_rate + "%" : "-", "% הצלחה מתוך שהופעלו") +
-    kpi(s.avg_predicted_p_target != null ? s.avg_predicted_p_target + "%" : "-", "ממוצע הסתברות שחזה המודל") +
-    kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R לעסקה") + kpi("$" + Math.round(s.total_pnl_usd).toLocaleString(), "רווח/הפסד כולל");
-  document.getElementById("btNote").textContent = s.note + (bt.provider === "demo" ? " (נתוני הדגמה)" : "");
-  const rows = [];
-  bt.days.forEach(d => (d.picks || []).forEach(p => rows.push(Object.assign({date: d.date}, p))));
-  const cols = [{key: "date", label: "תאריך", fmt: "text", group: ""}, ...bt.columns.slice(0, 12),
-    {key: "res", label: "תוצאה", html: true, group: "", get: r => `<span class="res-${r.outcome.result}">${RES_HE[r.outcome.result] || r.outcome.result}</span>`},
-    {key: "rr", label: "R בפועל", fmt: "num", group: "", get: r => r.outcome.triggered ? r.outcome.r : null},
-    {key: "pnl", label: "רווח/הפסד $", fmt: "usd0", group: "", get: r => r.outcome.pnl_usd},
-    ...bt.columns.slice(12)];
-  document.getElementById("btWrap").innerHTML = table(cols, rows, {nKey: 16, empty: "לא היו המלצות בימי הבקטסט."});
-}
-
 async function refreshHistory(){
   const j = await getJSON("journal.json");
-  if (!j){ document.getElementById("jWrap").innerHTML = '<p class="muted" style="padding:12px">עדיין אין תוצאות. היומן מתעדכן כל ערב.</p>'; return; }
+  if (!j){ document.getElementById("jWrap").innerHTML = '<p class="muted" style="padding:12px">עדיין אין תוצאות. היומן מתעדכן כל ערב ב-17:40 (ניו יורק).</p>'; return; }
   const s = j.summary || {};
-  document.getElementById("jKpis").innerHTML = kpi(s.days ?? "-", "ימים") + kpi(s.picks ?? "-", "המלצות") + kpi(s.triggered ?? "-", "הופעלו") +
-    kpi(s.wins ?? "-", "ביעד") + kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R") + kpi(s.pnl_usd != null ? "$" + Math.round(s.pnl_usd).toLocaleString() : "-", "רווח/הפסד מצטבר");
+  document.getElementById("jKpis").innerHTML = kpi(s.days ?? "-", "ימי מסחר") + kpi(s.days_with_picks ?? "-", "ימים עם המלצות") +
+    kpi(s.picks ?? "-", "המלצות") + kpi(s.triggered ?? "-", "הופעלו") + kpi(s.wins ?? "-", "ביעד") +
+    kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R") + kpi(s.pnl_usd != null ? "$" + Math.round(s.pnl_usd).toLocaleString() : "-", "רווח/הפסד מצטבר");
+  document.getElementById("jNote").textContent = j.updated ? "עודכן " + ny(j.updated) + " (ניו יורק)" : "";
+  const dcols = [{key:"date",label:"תאריך",fmt:"text"},{key:"published",label:"פורסם",fmt:"time"},{key:"picks",label:"המלצות",fmt:"int"},
+    {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"},{key:"watchlist",label:"נבדקו ולא הומלצו",fmt:"int"},
+    {key:"watch_triggered",label:"מהן הופעלו",fmt:"int"},{key:"watch_avg_r",label:"ממוצע R שלהן",fmt:"num"},
+    {key:"partial",label:"הערה",fmt:"text",get:r=>r.partial ? "ניתוח מהיר (09:16)" : (r.picks ? "" : "אין המלצות")}];
+  document.getElementById("jDays").innerHTML = table(dcols, [...(j.days || [])].reverse(), {nKey: 0, empty: "אין ימים עדיין"});
+  const res = {key:"result",label:"תוצאה",html:true,get:r=>`<span class="res-${r.result}">${RES_HE[r.result]||r.result}</span>`};
   const cols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"p_target",label:"% יעד שנחזה",fmt:"pct"},
     {key:"p_stop",label:"% סטופ שנחזה",fmt:"pct"},{key:"trigger_time",label:"שעת כניסה",fmt:"time"},{key:"fill",label:"מחיר כניסה בפועל",fmt:"usd"},
-    {key:"result",label:"תוצאה",html:true,get:r=>`<span class="res-${r.result}">${RES_HE[r.result]||r.result}</span>`},
-    {key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},
+    res,{key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},
     {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}];
-  document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0});
+  document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0, empty: "עדיין לא היו המלצות."});
+  const wcols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"skip_reason",label:"למה לא הומלצה",fmt:"text"},
+    {key:"p_trigger",label:"% הפעלה שנחזה",fmt:"pct"},{key:"ev_r",label:"תוחלת שנחזתה (R)",fmt:"num"},
+    {key:"trigger_time",label:"שעת כניסה",fmt:"time"},res,{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"}];
+  document.getElementById("jWatch").innerHTML = table(wcols, [...(j.watch_rows || [])].reverse(), {nKey: 0, empty: "אין"});
 }
 
+async function refreshModel(){
+  const m = await getJSON("backtest_full/model_study.json");
+  const el = document.getElementById("mBody");
+  if (!m){ el.innerHTML = '<p class="muted">המחקר עוד רץ בענן. התוצאות יופיעו כאן כשיסתיים.</p>'; return; }
+  const mc = [{key:"label",label:"מודל",fmt:"text"},{key:"auc_trigger",label:"AUC הפעלה",fmt:"num"},{key:"auc_win",label:"AUC יעד (מתוך שהופעלו)",fmt:"num"},
+    {key:"spearman_r",label:"מתאם לתוצאה (R)",fmt:"num"},{key:"brier_win",label:"Brier",fmt:"num"}];
+  const sc = [{key:"label",label:"כלל בחירה",fmt:"text"},{key:"n_y1",label:"המלצות שנה 1",fmt:"int"},{key:"exp_y1",label:"תוחלת R שנה 1",fmt:"num"},
+    {key:"n_y2",label:"המלצות שנה 2",fmt:"int"},{key:"exp_y2",label:"תוחלת R שנה 2",fmt:"num"},{key:"trig_y2",label:"% הופעלו שנה 2",fmt:"pct"},
+    {key:"win_y2",label:"% ליעד שנה 2",fmt:"pct"},{key:"pf_y2",label:"Profit factor שנה 2",fmt:"num"}];
+  const cal = [{key:"label",label:"הסתברות שנחזתה",fmt:"text"},{key:"n",label:"מספר",fmt:"int"},{key:"predicted",label:"חזוי %",fmt:"pct"},{key:"actual",label:"בפועל %",fmt:"pct"}];
+  const fi = [{key:"feature",label:"מאפיין",fmt:"text"},{key:"importance",label:"השפעה על התוחלת",fmt:"num"}];
+  el.innerHTML = `<p>${esc(m.verdict || "")}</p><p class="small muted">${esc(m.method || "")}</p>
+    <h3>איכות החיזוי (מחוץ למדגם, אימון מחדש כל חודש)</h3>${table(mc, m.models, {nKey:0})}
+    <h3>תוצאה בפועל לפי כלל בחירה (שנה 1: ${esc(m.y1)} · שנה 2: ${esc(m.y2)})</h3>${table(sc, m.selection, {nKey:0})}
+    <h3>כיול המודל הנבחר – הסתברות להגיע ליעד</h3>${table(cal, m.calibration || [], {nKey:0})}
+    <h3>מה משפיע על המודל הנבחר</h3>${table(fi, m.importance || [], {nKey:0})}`;
+}
 
 const FSTATE = {running: "רץ", paused: "מושהה (ריצת בוקר חיה)", continuing: "ממשיך בריצה הבאה", analyzing: "מנתח", done: "הסתיים", failed: "נכשל"};
 function pctTxt(v){ return v == null ? "-" : Number(v).toFixed(1) + "%"; }
@@ -395,7 +402,7 @@ let tab = "today";
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   tab = b.dataset.tab;
-  ["today","backtest","history","full"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+  ["today","history","full","model"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
   tick();
 });
 
@@ -411,9 +418,9 @@ async function tick(){
   clocks();
   try {
     if (tab === "today") await refreshToday();
-    if (tab === "backtest") await refreshBacktest();
     if (tab === "history") await refreshHistory();
     if (tab === "full") await refreshFull();
+    if (tab === "model") await refreshModel();
   } catch (e) { document.getElementById("banner").innerHTML = `<div class="warn err">${esc(e.message)}</div>`; }
 }
 function toggleSettings(){ const s = document.getElementById("settings"); s.classList.toggle("hidden");

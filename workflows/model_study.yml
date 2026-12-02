@@ -1,0 +1,48 @@
+# Model study: compares prediction models on the last two years (walk-forward, no look-ahead).
+# Starts when requests/model_study.txt changes (written into the folder, synced to GitHub) or manually.
+# Uses only the cached learning library (no market-data calls), so it never competes with the live run.
+name: model_study
+
+on:
+  push:
+    branches: [main]
+    paths: ["requests/model_study.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: model-study
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: agent-full-none
+          restore-keys: |
+            agent-full-
+      - name: Model study
+        run: python -m agent.main modelstudy
+      - name: Telegram when finished
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          T=$(printf %s "$TELEGRAM_BOT_TOKEN" | tr -d '\r\n\357\273\277')
+          curl -s -X POST "https://api.telegram.org/bot$T/sendMessage" -d chat_id="$TELEGRAM_CHAT_ID" \
+            --data-urlencode text="🧪 מחקר מודל החיזוי הסתיים. התוצאות בלוח הבקרה, בלשונית 'מודל חיזוי'." >/dev/null || true

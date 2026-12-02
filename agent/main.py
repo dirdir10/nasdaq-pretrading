@@ -184,44 +184,91 @@ def morning(cfg, demo=False, force=False):
 
 
 # ================================================================ journal
-def journal(cfg, day: date | None = None, demo=False):
-    day = day or now_ny().date()
-    store = Store(cfg, mode="local" if demo else None)
-    doc = store.read(f"history/{day.isoformat()}.json")
-    if not doc or not doc.get("picks"):
-        log.info("no picks to evaluate for %s", day)
-        return 0
-    provider = make_provider(cfg, demo, demo_end=day)
-    syms = [p["symbol"] for p in doc["picks"]]
+def _evaluate(provider, cfg, day, items):
+    """Real outcome of each plan (entry/stop/target) on `day`."""
+    if not items:
+        return []
+    syms = sorted({p["symbol"] for p in items})
     bars = provider.minute_bars(syms, hhmm(day, "09:30"), _window_end(cfg, day))
+    until = hhmm(day, cfg["schedule"].get("entry_valid_until", "10:30"))
     rows = []
-    for p in doc["picks"]:
+    for p in items:
+        if not p.get("entry") or not p.get("stop") or not p.get("target"):
+            continue
         out = simulate_outcome(bars[bars["symbol"] == p["symbol"]], p["entry"], p["stop"], p["target"],
-                               p.get("atr_pct") or 3, entry_until=hhmm(day, cfg["schedule"].get("entry_valid_until", "10:30")))
+                               p.get("atr_pct") or 3, entry_until=until)
         out.pop("path", None)
         out["pnl_usd"] = round(out["r"] * (p.get("est_loss") or 0), 2) if out["triggered"] else 0.0
         p["outcome"] = out
         rows.append({"date": day.isoformat(), "symbol": p["symbol"], "p_target": p.get("p_target"),
-                     "p_stop": p.get("p_stop"), **out})
+                     "p_stop": p.get("p_stop"), "p_trigger": p.get("p_trigger"), "ev_r": p.get("ev_r"),
+                     "skip_reason": p.get("skip_reason"), **out})
+    return rows
+
+
+def journal(cfg, day: date | None = None, demo=False):
+    """Every evening: what really happened to the morning's picks, and (for learning) to the stocks that were
+    checked but not recommended. Days with 0 picks are recorded too, and missed days are filled in."""
+    today = now_ny().date()
+    store = Store(cfg, mode="local" if demo else None)
+    provider = make_provider(cfg, demo, demo_end=day or today)
     j = store.read("journal.json") or {"rows": []}
-    j["rows"] = [r for r in j["rows"] if r["date"] != day.isoformat()] + rows
+    j.setdefault("rows", []), j.setdefault("watch_rows", []), j.setdefault("days", [])
+    done = {d["date"] for d in j["days"]} | {r["date"] for r in j["rows"]}
+    if day:
+        todo = [day]
+    else:
+        todo = [d for d in D.previous_sessions(today + timedelta(days=1), 10)
+                if d.isoformat() not in done and (d < today or now_ny() >= _window_end(cfg, d))]
+    files, msgs = {}, []
+    for d in sorted(todo):
+        doc = store.read(f"history/{d.isoformat()}.json")
+        if not doc:
+            continue
+        picks, watch = doc.get("picks") or [], doc.get("watchlist") or []
+        try:
+            rows = _evaluate(provider, cfg, d, picks)
+            wrows = _evaluate(provider, cfg, d, watch)
+        except Exception as e:  # noqa: BLE001 - one bad day must not stop the rest
+            log.exception("journal %s failed", d)
+            continue
+        ds = d.isoformat()
+        j["rows"] = [r for r in j["rows"] if r["date"] != ds] + rows
+        j["watch_rows"] = [r for r in j["watch_rows"] if r["date"] != ds] + wrows
+        wt = [r for r in wrows if r["triggered"]]
+        j["days"] = [x for x in j["days"] if x["date"] != ds] + [{
+            "date": ds, "picks": len(picks), "watchlist": len(watch), "partial": bool(doc.get("partial")),
+            "published": doc.get("generated_at"), "pnl_usd": round(sum(r["pnl_usd"] for r in rows), 2),
+            "watch_triggered": len(wt), "watch_avg_r": round(sum(r["r"] for r in wt) / len(wt), 3) if wt else None}]
+        files[f"history/{ds}.json"] = doc
+        latest = store.read("latest.json")
+        if latest and latest.get("date") == ds:
+            files["latest.json"] = doc
+        txt = [f"<b>📊 סיכום יום {ds}</b>"]
+        if not rows:
+            txt.append("לא היו המלצות היום.")
+        for r in rows:
+            txt.append("{}: {} ({:+.2f}R, ${:+,.0f})".format(r["symbol"], r["result"], r["r"], r["pnl_usd"])
+                       if r["triggered"] else "{}: לא הופעלה".format(r["symbol"]))
+        if wt:
+            txt.append("מניות שנבדקו ולא הומלצו: {} הופעלו, ממוצע {:+.2f}R".format(
+                len(wt), sum(r["r"] for r in wt) / len(wt)))
+        msgs.append("\n".join(txt))
+    if not files:
+        log.info("journal: nothing new to evaluate")
+        return 0
+    j["days"].sort(key=lambda x: x["date"])
     trig = [r for r in j["rows"] if r["triggered"]]
-    j["summary"] = {"days": len({r["date"] for r in j["rows"]}), "picks": len(j["rows"]), "triggered": len(trig),
+    j["summary"] = {"days": len(j["days"]), "days_with_picks": sum(1 for x in j["days"] if x["picks"]),
+                    "picks": len(j["rows"]), "triggered": len(trig),
                     "wins": sum(r["result"] == "target" for r in trig),
                     "avg_r": round(sum(r["r"] for r in trig) / len(trig), 3) if trig else None,
                     "pnl_usd": round(sum(r.get("pnl_usd") or 0 for r in j["rows"]), 2)}
-    files = {f"history/{day.isoformat()}.json": doc, "journal.json": j}
-    latest = store.read("latest.json")
-    if latest and latest.get("date") == day.isoformat():
-        files["latest.json"] = doc
-    store.write(files, f"journal {day}")
-    txt = [f"<b>📊 סיכום יום {day.isoformat()}</b>"]
-    for r in rows:
-        if r["triggered"]:
-            txt.append("{}: {} ({:+.2f}R, ${:+,.0f})".format(r["symbol"], r["result"], r["r"], r["pnl_usd"]))
-        else:
-            txt.append("{}: לא הופעלה".format(r["symbol"]))
-    report.send_telegram("\n".join(txt))
+    j["updated"] = now_ny().isoformat(timespec="seconds")
+    files["journal.json"] = j
+    store.write(files, "journal " + ", ".join(sorted(k[8:18] for k in files if k.startswith("history/"))))
+    for m in msgs:
+        report.send_telegram(m)
     return 0
 
 
@@ -326,7 +373,7 @@ class _SubStore:
 def main(argv=None):
     setup_logging()
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["morning", "journal", "backtest", "bootstrap", "fullbacktest", "sweep", "demo"])
+    ap.add_argument("cmd", choices=["morning", "journal", "backtest", "bootstrap", "fullbacktest", "sweep", "modelstudy", "demo"])
     ap.add_argument("--demo", action="store_true", help="synthetic data, no network")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--date", help="YYYY-MM-DD (journal) / last day (backtest)")
@@ -349,6 +396,9 @@ def main(argv=None):
         st = date.fromisoformat(a.start) if a.start else None
         return run_full(cfg, Store(cfg, mode="local" if a.demo else None), make_provider(cfg, a.demo, demo_end=now_ny().date()),
                         start=st, end=d, budget_min=a.budget, pause_live=not a.demo)
+    if a.cmd == "modelstudy":
+        from .modelstudy import run_study
+        return run_study(cfg, Store(cfg, mode="local" if a.demo else None))
     if a.cmd == "sweep":
         from .sweep import run_sweep
         run_sweep(cfg, Store(cfg, mode="local" if a.demo else None), make_provider(cfg, a.demo, demo_end=now_ny().date()))
