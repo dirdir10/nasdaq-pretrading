@@ -210,3 +210,21 @@ def test_monte_carlo_invalid_stop_does_not_crash():
     from agent.trade import monte_carlo
     r = monte_carlo(2.0, -0.5, 9.5, 80.0, [])
     assert r["mc_source"] == "invalid" and r["ev_r"] < 0
+
+
+def test_shadow_model_trains_and_picks_on_demo_library():
+    from agent.shadow import ShadowModel
+    from agent.util import load_config
+    cfg = load_config()
+    lib = pd.read_parquet("cache/library_demo_v2.parquet") if __import__("os").path.exists("cache/library_demo_v2.parquet") else None
+    if lib is None:
+        pytest.skip("demo library not built yet")
+    lib["date"] = pd.to_datetime(lib["date"]).dt.date
+    last = sorted(lib["date"].unique())[-1]
+    m = ShadowModel(cfg, min_events=100).fit(lib, last)
+    assert m.ok, m.error
+    today = lib[lib["date"] == last].set_index("symbol").copy()
+    today["p_trigger"] = 60.0
+    today["plan_valid"] = True
+    out = m.pick(today, last, {"day_events": len(today), "day_gap_med": float(today["gap_pct"].median())})
+    assert out["enabled"] and len(out["picks"]) <= 5 and set(out["picks"]) <= set(today.index)

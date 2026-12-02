@@ -49,6 +49,11 @@ class MorningRun:
         self.regime = {}
         self.model = Model()
         self.session = D.session_info(day)
+        self.shadow = None                       # parallel trial: never changes the official picks
+        if mode == "live" and (self.cfg.get("shadow") or {}).get("enabled"):
+            from .shadow import ShadowModel
+            self.shadow = ShadowModel(self.cfg)
+        self.day_ctx = {}
 
     # -------------------------------------------------------------- helpers
     def now(self):
@@ -93,6 +98,8 @@ class MorningRun:
                 self.st("warn", f"ספריית הלמידה לא עודכנה: {e}")
                 ctx.lib = ctx.lib if ctx.lib is not None else pd.DataFrame()
         self.model.fit(ctx.lib, self.day)
+        if self.shadow is not None:
+            self.shadow.fit(ctx.lib, self.day)
         nlib = int((ctx.lib["date"] < self.day).sum()) if ctx.lib is not None and not ctx.lib.empty else 0
         auc = f", AUC {self.model.auc:.2f}" if self.model.auc else ""
         msg = (f"{nlib:,} בקרי פער בספרייה; מודל אומן על {self.model.n:,} עסקאות{auc}" if self.model.clf
@@ -112,6 +119,12 @@ class MorningRun:
         self._regime(df)
         df = df.drop(index=[s for s in D.INDEX_ETFS if s in df.index])
         df["qqq_gap_pct"] = self.regime.get("qqq_gap_pct") or 0.0
+        if self.shadow is not None:
+            try:
+                from .shadow import day_context
+                self.day_ctx = day_context(df, self.cfg)
+            except Exception as e:  # noqa: BLE001
+                log.warning("day context: %s", e)
         m = ((df["last_price"].between(f["min_price"], f["max_price"])) & (df["gap_pct"] >= f["min_gap_pct"])
              & (df["gap_pct"] <= f.get("max_gap_pct", 1e9))
              & (df["pm_vol_pct_avg"] <= f.get("max_pm_vol_pct_of_avg", 1e9))
@@ -334,8 +347,18 @@ class MorningRun:
             d = dict(r, symbol=s)
             d["skip_reason"] = " · ".join(reasons.get(s) or [])
             watch.append(report.clean_row(d))
-        return {"picks": [report.clean_row(p) for p in picks], "watchlist": watch,
-                "raw_picks": picks}
+        shadow = self.shadow.pick(df, self.day, self.day_ctx) if self.shadow is not None else None
+        if shadow and shadow.get("scores"):
+            for row in watch:
+                row.update(shadow["scores"].get(row["symbol"], {}))
+        out = {"picks": [report.clean_row(p) for p in picks], "watchlist": watch, "raw_picks": picks, "shadow": shadow}
+        if shadow and shadow.get("scores"):
+            for row in out["picks"]:
+                row.update(shadow["scores"].get(row["symbol"], {}))
+            shadow = dict(shadow)
+            shadow.pop("scores")
+            out["shadow"] = shadow
+        return out
 
     def window_end(self):
         """End of the trade window, never after the (possibly early) close."""
@@ -359,5 +382,5 @@ class MorningRun:
             "model": {"trained_on": self.model.n, "auc": self.model.auc, "base_rate": self.model.base_rate},
             "budget": cfg["budget"], "columns": report.columns_meta(),
             "picks": result.get("picks", []), "watchlist": result.get("watchlist", []),
-            "provider": self.p.name,
+            "shadow": result.get("shadow"), "provider": self.p.name,
         }

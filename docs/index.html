@@ -118,6 +118,11 @@
 
   <section id="tab-history" class="hidden">
     <div class="card"><h2>סיכום מצטבר</h2><div class="row" id="jKpis"></div><p class="small muted" id="jNote"></p></div>
+    <div class="card"><h2>🧪 ניסוי מקביל: Gradient Boosting + סינון kNN</h2>
+      <p class="small muted">המודל הניסיוני לא ממליץ. הוא רק רושם בכל בוקר מה היה בוחר, וכאן משווים את מה שקרה בפועל לבחירות הרשמיות, מאותו יום ואילך.
+      תוחלת = ממוצע R להמלצה; מניה שלא הופעלה = 0R. צריך 2–3 חודשים (כ-100 בחירות) כדי שההשוואה תהיה משמעותית.</p>
+      <div class="tblwrap" id="jShadowSum"></div>
+      <details><summary>בחירות הניסוי</summary><div class="tblwrap" id="jShadow" style="margin-top:10px"></div></details></div>
     <div class="card"><h2>ימי מסחר</h2><div class="tblwrap" id="jDays"></div></div>
     <div class="card"><h2>כל ההמלצות ומה קרה בפועל</h2><div class="tblwrap" id="jWrap"></div></div>
     <div class="card"><details><summary>מניות שנבדקו ולא הומלצו – מה היה קורה לו נכנסו</summary>
@@ -263,7 +268,9 @@ function renderLatest(lt){
     (lt.data_cutoff ? `נתוני Alpaca עד ${ny(lt.data_cutoff)}. ` : "") +
     (m.trained_on ? `מודל אומן על ${m.trained_on.toLocaleString()} עסקאות היסטוריות` + (m.auc ? ` (AUC ${m.auc.toFixed(2)})` : "") + ". " : "") +
     (lt.partial ? '<b style="color:#b7791f">תוצאה חלקית.</b> ' : "") +
-    (lt.budget ? `תקציב $${Number(lt.budget.total_usd).toLocaleString()}, סיכון ${lt.budget.risk_per_trade_pct}% לעסקה.` : "");
+    (lt.budget ? `תקציב $${Number(lt.budget.total_usd).toLocaleString()}, סיכון ${lt.budget.risk_per_trade_pct}% לעסקה.` : "") +
+    (lt.shadow && lt.shadow.enabled ? `<br>🧪 <b>ניסוי מקביל</b> (${esc(lt.shadow.label)}, לא המלצה): ` +
+      (lt.shadow.picks.length ? esc(lt.shadow.picks.join(", ")) : "לא בחר מניות היום") : "");
   const outcome = [{key: "outcome", label: "תוצאה בפועל", group: "", html: true,
     get: r => r.outcome ? `<span class="res-${r.outcome.result}">${RES_HE[r.outcome.result] || r.outcome.result}</span>` +
       (r.outcome.triggered ? ` ${r.outcome.r > 0 ? "+" : ""}${r.outcome.r}R` : "") : '<span class="muted">-</span>'}];
@@ -298,6 +305,15 @@ async function refreshHistory(){
     res,{key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},
     {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}];
   document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0, empty: "עדיין לא היו המלצות."});
+  const ss = j.shadow_summary;
+  const scol = [{key:"label",label:"",fmt:"text"},{key:"days",label:"ימים",fmt:"int"},{key:"picks",label:"בחירות",fmt:"int"},
+    {key:"triggered",label:"הופעלו",fmt:"int"},{key:"wins",label:"ביעד",fmt:"int"},{key:"exp_r",label:"תוחלת R לבחירה",fmt:"num"},{key:"total_r",label:"סה\"כ R",fmt:"num"}];
+  document.getElementById("jShadowSum").innerHTML = ss && ss.since ? table(scol, [Object.assign({label:"המלצות רשמיות"}, ss.official),
+    Object.assign({label:"ניסוי מקביל"}, ss.shadow)], {nKey:0}) : '<p class="muted">הניסוי מתחיל מריצת הבוקר הבאה.</p>';
+  const shcols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"official",label:"גם המלצה רשמית",fmt:"bool"},
+    {key:"trigger_time",label:"שעת כניסה",fmt:"time"},res,{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},
+    {key:"pnl_usd",label:"רווח/הפסד $ (באותו סיכון)",fmt:"usd0"}];
+  document.getElementById("jShadow").innerHTML = table(shcols, [...(j.shadow_rows || [])].reverse(), {nKey:0, empty:"אין עדיין"});
   const wcols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"skip_reason",label:"למה לא הומלצה",fmt:"text"},
     {key:"p_trigger",label:"% הפעלה שנחזה",fmt:"pct"},{key:"ev_r",label:"תוחלת שנחזתה (R)",fmt:"num"},
     {key:"trigger_time",label:"שעת כניסה",fmt:"time"},res,{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"}];

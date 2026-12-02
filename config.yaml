@@ -69,6 +69,9 @@ montecarlo:
                                    # (2-year backtest: +0.08R -> +0.13R per pick, better in both years)
   cost_pct: 0.10                   # round-trip cost/slippage assumption
 
+shadow:
+  enabled: true                    # parallel trial: Gradient Boosting + kNN filter, recorded but never recommended
+
 backtest:
   days: 5                          # consecutive trading days
   full_years: 2                    # full back-test length (backtest_full.yml)

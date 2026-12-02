@@ -154,6 +154,9 @@ def telegram_text(doc: dict, dashboard_url: str) -> str:
             f"יעד {p['p_target']:.0f}% · סטופ {p['p_stop']:.0f}% · כניסה תופעל {p.get('p_trigger') or 0:.0f}%\n"
             f"{p['shares']} מניות · עלות ${p['position_cost']:,.0f} · הפסד אפשרי ${p['est_loss']:,.0f} · רווח ביעד ${p['profit_at_target']:,.0f}\n"
             f"קטליזטור: {e(str(p.get('catalyst_type') or '-'))}")
+    sh = doc.get("shadow") or {}
+    if sh.get("enabled"):
+        lines.append("\n🧪 ניסוי מקביל (לא המלצה): " + (e(", ".join(sh.get("picks") or [])) or "לא בחר מניות"))
     lines.append(f"\n<a href=\"{e(dashboard_url)}\">לכל הנתונים בדשבורד</a>")
     lines.append("<i>כלי עזר בלבד, לא ייעוץ השקעות. כניסה רק אם המחיר שובר את מחיר הכניסה עד 10:30; "
                  "יציאה ביעד, בסטופ, או בסגירת המסחר.</i>")

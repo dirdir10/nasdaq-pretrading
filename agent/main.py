@@ -233,13 +233,24 @@ def journal(cfg, day: date | None = None, demo=False):
             log.exception("journal %s failed", d)
             continue
         ds = d.isoformat()
+        # parallel trial: the shadow model's picks, evaluated with the same plans
+        sh = doc.get("shadow") or {}
+        by_sym = {r["symbol"]: r for r in wrows + rows}
+        risk_usd = cfg["budget"]["total_usd"] * cfg["budget"]["risk_per_trade_pct"] / 100
+        srows = [dict(by_sym[s], official=s in {p["symbol"] for p in picks},
+                      pnl_usd=round(by_sym[s]["r"] * risk_usd, 2) if by_sym[s]["triggered"] else 0.0)
+                 for s in sh.get("picks") or [] if s in by_sym]
+        j.setdefault("shadow_rows", [])
+        j["shadow_rows"] = [r for r in j["shadow_rows"] if r["date"] != ds] + srows
         j["rows"] = [r for r in j["rows"] if r["date"] != ds] + rows
         j["watch_rows"] = [r for r in j["watch_rows"] if r["date"] != ds] + wrows
         wt = [r for r in wrows if r["triggered"]]
         j["days"] = [x for x in j["days"] if x["date"] != ds] + [{
             "date": ds, "picks": len(picks), "watchlist": len(watch), "partial": bool(doc.get("partial")),
             "published": doc.get("generated_at"), "pnl_usd": round(sum(r["pnl_usd"] for r in rows), 2),
-            "watch_triggered": len(wt), "watch_avg_r": round(sum(r["r"] for r in wt) / len(wt), 3) if wt else None}]
+            "watch_triggered": len(wt), "watch_avg_r": round(sum(r["r"] for r in wt) / len(wt), 3) if wt else None,
+            "shadow_enabled": bool(sh.get("enabled")), "shadow_picks": len(srows),
+            "shadow_r": round(sum(r["r"] for r in srows), 3), "official_r": round(sum(r["r"] for r in rows), 3)}]
         files[f"history/{ds}.json"] = doc
         latest = store.read("latest.json")
         if latest and latest.get("date") == ds:
@@ -250,6 +261,8 @@ def journal(cfg, day: date | None = None, demo=False):
         for r in rows:
             txt.append("{}: {} ({:+.2f}R, ${:+,.0f})".format(r["symbol"], r["result"], r["r"], r["pnl_usd"])
                        if r["triggered"] else "{}: לא הופעלה".format(r["symbol"]))
+        if sh.get("enabled"):
+            txt.append("🧪 ניסוי מקביל: " + (", ".join("{} {:+.2f}R".format(r["symbol"], r["r"]) for r in srows) or "לא בחר מניות"))
         if wt:
             txt.append("מניות שנבדקו ולא הומלצו: {} הופעלו, ממוצע {:+.2f}R".format(
                 len(wt), sum(r["r"] for r in wt) / len(wt)))
@@ -264,6 +277,14 @@ def journal(cfg, day: date | None = None, demo=False):
                     "wins": sum(r["result"] == "target" for r in trig),
                     "avg_r": round(sum(r["r"] for r in trig) / len(trig), 3) if trig else None,
                     "pnl_usd": round(sum(r.get("pnl_usd") or 0 for r in j["rows"]), 2)}
+    def _cmp(rs, days):
+        t = [r for r in rs if r["triggered"]]
+        return {"days": days, "picks": len(rs), "triggered": len(t), "wins": sum(r["result"] == "target" for r in t),
+                "exp_r": round(sum(r["r"] for r in rs) / len(rs), 3) if rs else None, "total_r": round(sum(r["r"] for r in rs), 2)}
+    sdays = {x["date"] for x in j["days"] if x.get("shadow_enabled")}
+    j["shadow_summary"] = {"since": min(sdays) if sdays else None,
+                           "official": _cmp([r for r in j["rows"] if r["date"] in sdays], len(sdays)),
+                           "shadow": _cmp([r for r in j.get("shadow_rows", []) if r["date"] in sdays], len(sdays))}
     j["updated"] = now_ny().isoformat(timespec="seconds")
     files["journal.json"] = j
     store.write(files, "journal " + ", ".join(sorted(k[8:18] for k in files if k.startswith("history/"))))
