@@ -701,7 +701,21 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "מרווח רחב"
+   "skip_reason": "מרווח רחב",
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 112.56,
+    "exit": 109.3,
+    "r": -0.896,
+    "trigger_time": "2026-12-01T09:33:00-05:00",
+    "mfe_r": 0.291,
+    "mae_r": -0.912,
+    "exit_time": "2026-12-01T16:00:00-05:00",
+    "mfe_window_r": 0.291,
+    "mae_window_r": -0.912,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "HUT",
@@ -788,7 +802,21 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "תוחלת נמוכה (-0.09R) · מרווח רחב"
+   "skip_reason": "תוחלת נמוכה (-0.09R) · מרווח רחב",
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 62.62,
+    "exit": 65.0,
+    "r": 0.721,
+    "trigger_time": "2026-12-01T09:32:00-05:00",
+    "mfe_r": 1.371,
+    "mae_r": -0.336,
+    "exit_time": "2026-12-01T16:00:00-05:00",
+    "mfe_window_r": 1.371,
+    "mae_window_r": -0.336,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "IREN",
@@ -875,7 +903,21 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "סטופ רחוק מדי · מרווח רחב"
+   "skip_reason": "סטופ רחוק מדי · מרווח רחב",
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 15.97,
+    "exit": 15.85,
+    "r": -0.11,
+    "trigger_time": "2026-12-01T09:45:00-05:00",
+    "mfe_r": 0.78,
+    "mae_r": -0.271,
+    "exit_time": "2026-12-01T16:00:00-05:00",
+    "mfe_window_r": 0.78,
+    "mae_window_r": -0.271,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "HOOD",
@@ -962,7 +1004,18 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "תוחלת נמוכה (0.00R) · מרווח רחב"
+   "skip_reason": "תוחלת נמוכה (0.00R) · מרווח רחב",
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "BULL",
@@ -1049,7 +1102,21 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "תוחלת נמוכה (0.05R) · מרווח רחב"
+   "skip_reason": "תוחלת נמוכה (0.05R) · מרווח רחב",
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 4.42,
+    "exit": 4.27,
+    "r": -1.0,
+    "trigger_time": "2026-12-01T10:15:00-05:00",
+    "mfe_r": 0.767,
+    "mae_r": -1.0,
+    "exit_time": "2026-12-01T15:28:00-05:00",
+    "mfe_window_r": 0.767,
+    "mae_window_r": -1.133,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "MSTR",
@@ -1136,7 +1203,18 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "תוחלת נמוכה (-0.08R) · מרווח רחב"
+   "skip_reason": "תוחלת נמוכה (-0.08R) · מרווח רחב",
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "ASST",
@@ -1223,7 +1301,18 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "תוחלת נמוכה (0.02R) · מרווח רחב"
+   "skip_reason": "תוחלת נמוכה (0.02R) · מרווח רחב",
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "AEHR",
@@ -1310,7 +1399,21 @@
    "risk_usd": null,
    "profit_at_target": null,
    "pct_of_budget": null,
-   "skip_reason": "סטופ רחוק מדי · תוחלת נמוכה (-0.03R) · מרווח רחב"
+   "skip_reason": "סטופ רחוק מדי · תוחלת נמוכה (-0.03R) · מרווח רחב",
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 53.09,
+    "exit": 54.02,
+    "r": 0.281,
+    "trigger_time": "2026-12-01T09:49:00-05:00",
+    "mfe_r": 0.502,
+    "mae_r": -0.55,
+    "exit_time": "2026-12-01T16:00:00-05:00",
+    "mfe_window_r": 0.502,
+    "mae_window_r": -0.55,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "provider": "real"
