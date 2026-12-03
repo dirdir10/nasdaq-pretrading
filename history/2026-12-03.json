@@ -1,0 +1,902 @@
+{
+ "date": "2026-12-03",
+ "stage": "final",
+ "generated_at": "2026-12-03T09:06:19-05:00",
+ "partial": false,
+ "deadline": "2026-12-03T09:20:00-05:00",
+ "data_cutoff": "2026-12-03T08:45:00-05:00",
+ "regime": {
+  "vix": 18.3799991607666,
+  "qqq_gap_pct": -0.68,
+  "spy_gap_pct": -0.83,
+  "regime": "נייטרלי",
+  "regime_mult": 1.0
+ },
+ "model": {
+  "trained_on": 3099,
+  "auc": 0.6954533577214528,
+  "base_rate": 0.1510164569215876
+ },
+ "budget": {
+  "total_usd": 10000,
+  "risk_per_trade_pct": 1.0,
+  "max_position_pct": 25,
+  "max_positions": 5,
+  "daily_max_loss_r": 3
+ },
+ "columns": [
+  {
+   "key": "symbol",
+   "label": "סימול",
+   "skill": 0,
+   "group": "",
+   "fmt": "text"
+  },
+  {
+   "key": "name",
+   "label": "שם החברה",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "text"
+  },
+  {
+   "key": "sector",
+   "label": "סקטור",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "text"
+  },
+  {
+   "key": "entry",
+   "label": "מחיר כניסה",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "usd"
+  },
+  {
+   "key": "target",
+   "label": "מחיר יעד",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "usd"
+  },
+  {
+   "key": "stop",
+   "label": "Stop loss",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "usd"
+  },
+  {
+   "key": "p_target",
+   "label": "% הגעה ליעד (מונטה קרלו)",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "pct"
+  },
+  {
+   "key": "p_stop",
+   "label": "% הגעה ל-Stop/LIMIT (מונטה קרלו)",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "pct"
+  },
+  {
+   "key": "profit_per_share",
+   "label": "רווח למניה",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "usd"
+  },
+  {
+   "key": "shares",
+   "label": "כמות מניות לקנייה",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "int"
+  },
+  {
+   "key": "position_cost",
+   "label": "עלות פוזיציה",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "usd0"
+  },
+  {
+   "key": "est_loss",
+   "label": "הפסד משוער (בסטופ)",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "usd0"
+  },
+  {
+   "key": "session_close",
+   "label": "סגירת המסחר היום",
+   "skill": 1,
+   "group": "1 לוח מסחר",
+   "fmt": "text"
+  },
+  {
+   "key": "industry",
+   "label": "תעשייה",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "text"
+  },
+  {
+   "key": "market_cap",
+   "label": "שווי שוק",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "big"
+  },
+  {
+   "key": "float_shares",
+   "label": "פלוט (מניות)",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "big"
+  },
+  {
+   "key": "avg_vol20",
+   "label": "מחזור יומי ממוצע 20 יום",
+   "skill": 2,
+   "group": "2 מניה וחברה",
+   "fmt": "big"
+  },
+  {
+   "key": "last_price",
+   "label": "מחיר טרום-מסחר (Alpaca)",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "prev_close",
+   "label": "סגירת אתמול",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "price_check",
+   "label": "מחיר עדכני (Yahoo)",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "spread_pct",
+   "label": "מרווח bid/ask %",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "pct2"
+  },
+  {
+   "key": "pm_volume",
+   "label": "נפח טרום-מסחר",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "big"
+  },
+  {
+   "key": "pm_dollar_vol",
+   "label": "מחזור טרום-מסחר $",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "big"
+  },
+  {
+   "key": "pm_vwap",
+   "label": "VWAP טרום-מסחר",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "pm_high",
+   "label": "שיא טרום-מסחר",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "pm_low",
+   "label": "שפל טרום-מסחר",
+   "skill": 3,
+   "group": "3 נתוני בוקר",
+   "fmt": "usd"
+  },
+  {
+   "key": "gap_pct",
+   "label": "פער %",
+   "skill": 4,
+   "group": "4 סריקה",
+   "fmt": "pct"
+  },
+  {
+   "key": "pm_vol_pct_avg",
+   "label": "נפח בוקר כ-% מהממוצע",
+   "skill": 4,
+   "group": "4 סריקה",
+   "fmt": "pct"
+  },
+  {
+   "key": "scan_rank",
+   "label": "דירוג בסריקה",
+   "skill": 4,
+   "group": "4 סריקה",
+   "fmt": "int"
+  },
+  {
+   "key": "catalyst_type",
+   "label": "סוג קטליזטור",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "text"
+  },
+  {
+   "key": "catalyst_score",
+   "label": "ציון קטליזטור 0-10",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "num"
+  },
+  {
+   "key": "catalyst_headline",
+   "label": "כותרת",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "text"
+  },
+  {
+   "key": "catalyst_time",
+   "label": "זמן פרסום",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "time"
+  },
+  {
+   "key": "filings_forms",
+   "label": "דיווחי SEC",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "text"
+  },
+  {
+   "key": "dilution_flag",
+   "label": "סימן דילול",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "bool"
+  },
+  {
+   "key": "catalyst_source",
+   "label": "מקור הניתוח",
+   "skill": 5,
+   "group": "5 קטליזטור",
+   "fmt": "text"
+  },
+  {
+   "key": "atr14",
+   "label": "ATR 14 יום",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "usd"
+  },
+  {
+   "key": "atr_pct",
+   "label": "ATR %",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "above_ma20",
+   "label": "מעל ממוצע 20",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "bool"
+  },
+  {
+   "key": "above_ma50",
+   "label": "מעל ממוצע 50",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "bool"
+  },
+  {
+   "key": "above_ma200",
+   "label": "מעל ממוצע 200",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "bool"
+  },
+  {
+   "key": "dist_52w_high_pct",
+   "label": "מרחק משיא 52 שבועות %",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "ret_5d_pct",
+   "label": "תשואה 5 ימים %",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "prev_high",
+   "label": "גבוה אתמול",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "usd"
+  },
+  {
+   "key": "n_gaps_2y",
+   "label": "ימי פער בשנתיים",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "int"
+  },
+  {
+   "key": "gap_cont_rate",
+   "label": "% המשך עלייה אחרי פער",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "gap_fill_rate",
+   "label": "% סגירת פער",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "avg_open_to_high_pct",
+   "label": "ממוצע פתיחה→שיא %",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "avg_open_to_low_pct",
+   "label": "ממוצע פתיחה→שפל %",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct"
+  },
+  {
+   "key": "short_vol_ratio",
+   "label": "יחס מכירות בחסר (FINRA)",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct_ratio"
+  },
+  {
+   "key": "short_pct_float",
+   "label": "שורט % מהפלוט",
+   "skill": 6,
+   "group": "6 היסטוריה",
+   "fmt": "pct_ratio"
+  },
+  {
+   "key": "above_vwap",
+   "label": "מעל VWAP",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "bool"
+  },
+  {
+   "key": "dist_from_pm_high_pct",
+   "label": "מרחק משיא הבוקר %",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "pct"
+  },
+  {
+   "key": "higher_lows",
+   "label": "שפלים עולים",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "bool"
+  },
+  {
+   "key": "vol_trend",
+   "label": "מגמת נפח (30 דק' אחרונות)",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "num"
+  },
+  {
+   "key": "mins_since_pm_high",
+   "label": "דקות מאז שיא הבוקר",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "int"
+  },
+  {
+   "key": "strength",
+   "label": "ציון מבנה 0-10",
+   "skill": 7,
+   "group": "7 מבנה בוקר",
+   "fmt": "num"
+  },
+  {
+   "key": "qqq_gap_pct",
+   "label": "QQQ טרום-מסחר %",
+   "skill": 8,
+   "group": "8 מצב שוק",
+   "fmt": "pct"
+  },
+  {
+   "key": "spy_gap_pct",
+   "label": "SPY טרום-מסחר %",
+   "skill": 8,
+   "group": "8 מצב שוק",
+   "fmt": "pct"
+  },
+  {
+   "key": "vix",
+   "label": "VIX",
+   "skill": 8,
+   "group": "8 מצב שוק",
+   "fmt": "num"
+  },
+  {
+   "key": "regime",
+   "label": "מצב שוק",
+   "skill": 8,
+   "group": "8 מצב שוק",
+   "fmt": "text"
+  },
+  {
+   "key": "regime_mult",
+   "label": "מכפיל שוק",
+   "skill": 8,
+   "group": "8 מצב שוק",
+   "fmt": "num"
+  },
+  {
+   "key": "p_model",
+   "label": "% הצלחה לפי המודל",
+   "skill": 9,
+   "group": "9 דירוג",
+   "fmt": "pct"
+  },
+  {
+   "key": "score",
+   "label": "ציון כולל 0-100",
+   "skill": 9,
+   "group": "9 דירוג",
+   "fmt": "num"
+  },
+  {
+   "key": "rank",
+   "label": "דירוג סופי",
+   "skill": 9,
+   "group": "9 דירוג",
+   "fmt": "int"
+  },
+  {
+   "key": "entry_trigger",
+   "label": "טריגר כניסה",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "text"
+  },
+  {
+   "key": "target2",
+   "label": "יעד 2",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "usd"
+  },
+  {
+   "key": "risk_per_share",
+   "label": "סיכון למניה (R)",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "usd"
+  },
+  {
+   "key": "risk_pct",
+   "label": "סיכון %",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "pct"
+  },
+  {
+   "key": "stop_basis",
+   "label": "בסיס הסטופ",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "text"
+  },
+  {
+   "key": "room_to_prev_high_r",
+   "label": "מרחק לגבוה אתמול (R)",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "num"
+  },
+  {
+   "key": "valid_until",
+   "label": "תוקף הכניסה",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "text"
+  },
+  {
+   "key": "cancel_if",
+   "label": "ביטול אם",
+   "skill": 10,
+   "group": "10 תוכנית",
+   "fmt": "text"
+  },
+  {
+   "key": "p_trigger",
+   "label": "% שהכניסה תופעל",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "pct"
+  },
+  {
+   "key": "p_timeout",
+   "label": "% יציאה בזמן",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "pct"
+  },
+  {
+   "key": "ev_r",
+   "label": "תוחלת (R)",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "num"
+  },
+  {
+   "key": "p5_r",
+   "label": "אחוזון 5 (R)",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "num"
+  },
+  {
+   "key": "p95_r",
+   "label": "אחוזון 95 (R)",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "num"
+  },
+  {
+   "key": "neighbors_win_rate",
+   "label": "% הצלחה בבקרים דומים",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "pct"
+  },
+  {
+   "key": "mc_neighbors",
+   "label": "בקרים דומים בסימולציה",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "int"
+  },
+  {
+   "key": "mc_source",
+   "label": "מקור התשואות",
+   "skill": 11,
+   "group": "11 מונטה קרלו",
+   "fmt": "text"
+  },
+  {
+   "key": "risk_usd",
+   "label": "סיכון $",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "usd0"
+  },
+  {
+   "key": "profit_at_target",
+   "label": "רווח ביעד $",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "usd0"
+  },
+  {
+   "key": "pct_of_budget",
+   "label": "% מהתקציב",
+   "skill": 12,
+   "group": "12 סיכון",
+   "fmt": "pct"
+  }
+ ],
+ "picks": [
+  {
+   "symbol": "CSCO",
+   "name": "Cisco Systems, Inc.",
+   "sector": "Technology",
+   "entry": 106.8,
+   "target": 112.56,
+   "stop": 104.89,
+   "p_target": 19.3,
+   "p_stop": 59.0,
+   "profit_per_share": 5.76,
+   "shares": 23,
+   "position_cost": 2456.4,
+   "est_loss": 43.93,
+   "session_close": "16:00",
+   "industry": "Communication Equipment",
+   "market_cap": 399921938432.0,
+   "float_shares": 3936258540.0,
+   "avg_vol20": 23691147.55,
+   "last_price": 106.2566,
+   "prev_close": 101.44,
+   "price_check": 106.36,
+   "spread_pct": null,
+   "pm_volume": 2712746.0,
+   "pm_dollar_vol": 287965383.1731,
+   "pm_vwap": 106.1527,
+   "pm_high": 106.59,
+   "pm_low": 100.54,
+   "gap_pct": 4.7482,
+   "pm_vol_pct_avg": 11.4505,
+   "scan_rank": 1,
+   "catalyst_type": "חדשות כלליות",
+   "catalyst_score": 2.0,
+   "catalyst_headline": "Armenia's chip sector is strong in design but thin on home-grown products, industry body says",
+   "catalyst_time": "2026-12-03T07:36:22-05:00",
+   "filings_forms": null,
+   "dilution_flag": false,
+   "catalyst_source": "rules",
+   "atr14": 3.835,
+   "atr_pct": 3.7806,
+   "above_ma20": true,
+   "above_ma50": false,
+   "above_ma200": false,
+   "dist_52w_high_pct": 28.515,
+   "ret_5d_pct": 7.9264,
+   "prev_high": 101.95,
+   "n_gaps_2y": 4,
+   "gap_cont_rate": 25.0,
+   "gap_fill_rate": 0.0,
+   "avg_open_to_high_pct": 1.1729,
+   "avg_open_to_low_pct": -2.997,
+   "short_vol_ratio": 0.487,
+   "short_pct_float": 0.0168,
+   "above_vwap": true,
+   "dist_from_pm_high_pct": 0.3138,
+   "higher_lows": true,
+   "vol_trend": 19.2719,
+   "mins_since_pm_high": 9,
+   "strength": 10.0,
+   "qqq_gap_pct": -0.68,
+   "spy_gap_pct": -0.83,
+   "vix": 18.38,
+   "regime": "נייטרלי",
+   "regime_mult": 1.0,
+   "p_model": 19.6701,
+   "score": 25.9,
+   "rank": 1,
+   "entry_trigger": "פריצת שיא הבוקר (Buy Stop)",
+   "target2": 114.47,
+   "risk_per_share": 1.9175,
+   "risk_pct": 1.8,
+   "stop_basis": "ATR",
+   "room_to_prev_high_r": null,
+   "valid_until": "10:30",
+   "cancel_if": "פתיחה מתחת ל-106.15 (VWAP)",
+   "p_trigger": 63.3333,
+   "p_timeout": 21.7,
+   "ev_r": 0.143,
+   "p5_r": -1.06,
+   "p95_r": 2.96,
+   "neighbors_win_rate": 18.9474,
+   "mc_neighbors": 150,
+   "mc_source": "bootstrap",
+   "risk_usd": 43.93,
+   "profit_at_target": 132.48,
+   "pct_of_budget": 24.6,
+   "shadow_score": 0.452,
+   "shadow_ev_r": 0.002,
+   "shadow_reg_r": -0.266
+  }
+ ],
+ "watchlist": [
+  {
+   "symbol": "FTNT",
+   "name": "Fortinet, Inc.",
+   "sector": "Technology",
+   "entry": 160.2,
+   "target": 170.09,
+   "stop": 156.91,
+   "p_target": 14.9,
+   "p_stop": 59.0,
+   "profit_per_share": null,
+   "shares": null,
+   "position_cost": null,
+   "est_loss": null,
+   "session_close": "16:00",
+   "industry": "Software - Infrastructure",
+   "market_cap": 108619489280.0,
+   "float_shares": 620102369.0,
+   "avg_vol20": 5207700.6,
+   "last_price": 157.15,
+   "prev_close": 147.84,
+   "price_check": 158.0,
+   "spread_pct": null,
+   "pm_volume": 266022.0,
+   "pm_dollar_vol": 41769684.2911,
+   "pm_vwap": 157.0159,
+   "pm_high": 159.8834,
+   "pm_low": 149.0,
+   "gap_pct": 6.2973,
+   "pm_vol_pct_avg": 5.1082,
+   "scan_rank": 3,
+   "catalyst_type": "חדשות כלליות",
+   "catalyst_score": 2.0,
+   "catalyst_headline": "Strategy, Coinbase, Nvidia, Salesforce, and More Stocks That Explain Today’s Market",
+   "catalyst_time": "2026-12-03T07:41:00-05:00",
+   "filings_forms": null,
+   "dilution_flag": false,
+   "catalyst_source": "rules",
+   "atr14": 6.5897,
+   "atr_pct": 4.4573,
+   "above_ma20": true,
+   "above_ma50": false,
+   "above_ma200": true,
+   "dist_52w_high_pct": 33.3401,
+   "ret_5d_pct": 11.5774,
+   "prev_high": 148.65,
+   "n_gaps_2y": 7,
+   "gap_cont_rate": 42.8571,
+   "gap_fill_rate": 42.8571,
+   "avg_open_to_high_pct": 2.7515,
+   "avg_open_to_low_pct": -3.706,
+   "short_vol_ratio": 0.57,
+   "short_pct_float": 0.0216,
+   "above_vwap": true,
+   "dist_from_pm_high_pct": 1.7394,
+   "higher_lows": false,
+   "vol_trend": 1.4757,
+   "mins_since_pm_high": 48,
+   "strength": 6.5,
+   "qqq_gap_pct": -0.68,
+   "spy_gap_pct": -0.83,
+   "vix": 18.38,
+   "regime": "נייטרלי",
+   "regime_mult": 1.0,
+   "p_model": 25.1066,
+   "score": 28.2,
+   "rank": null,
+   "entry_trigger": "פריצת שיא הבוקר (Buy Stop)",
+   "target2": 173.38,
+   "risk_per_share": 3.2949,
+   "risk_pct": 2.06,
+   "stop_basis": "ATR",
+   "room_to_prev_high_r": null,
+   "valid_until": "10:30",
+   "cancel_if": "פתיחה מתחת ל-157.02 (VWAP)",
+   "p_trigger": 64.6667,
+   "p_timeout": 26.1,
+   "ev_r": 0.063,
+   "p5_r": -1.05,
+   "p95_r": 2.96,
+   "neighbors_win_rate": 21.6495,
+   "mc_neighbors": 150,
+   "mc_source": "bootstrap",
+   "risk_usd": null,
+   "profit_at_target": null,
+   "pct_of_budget": null,
+   "skip_reason": "תוחלת נמוכה (0.06R)",
+   "shadow_score": 0.57,
+   "shadow_ev_r": 0.097,
+   "shadow_reg_r": 0.0
+  },
+  {
+   "symbol": "RMBS",
+   "name": "Rambus Inc.",
+   "sector": "Technology",
+   "entry": 90.13,
+   "target": 99.18,
+   "stop": 87.11,
+   "p_target": 18.9,
+   "p_stop": 64.0,
+   "profit_per_share": null,
+   "shares": null,
+   "position_cost": null,
+   "est_loss": null,
+   "session_close": "16:00",
+   "industry": "Semiconductors",
+   "market_cap": 8386686464.0,
+   "float_shares": 106254211.0,
+   "avg_vol20": 1375691.2,
+   "last_price": 86.0825,
+   "prev_close": 78.31,
+   "price_check": 86.76,
+   "spread_pct": null,
+   "pm_volume": 192032.0,
+   "pm_dollar_vol": 16370434.6393,
+   "pm_vwap": 85.2485,
+   "pm_high": 89.9468,
+   "pm_low": 77.77,
+   "gap_pct": 9.9253,
+   "pm_vol_pct_avg": 13.9589,
+   "scan_rank": 2,
+   "catalyst_type": "חדשות כלליות",
+   "catalyst_score": 2.0,
+   "catalyst_headline": "Rambus (RMBS) Stock Looks Reasonable After A $93 Target Price Lift",
+   "catalyst_time": "2026-12-03T06:08:52-05:00",
+   "filings_forms": null,
+   "dilution_flag": false,
+   "catalyst_source": "rules",
+   "atr14": 6.0339,
+   "atr_pct": 7.7052,
+   "above_ma20": true,
+   "above_ma50": false,
+   "above_ma200": false,
+   "dist_52w_high_pct": 122.3215,
+   "ret_5d_pct": 13.8889,
+   "prev_high": 79.45,
+   "n_gaps_2y": 30,
+   "gap_cont_rate": 43.3333,
+   "gap_fill_rate": 30.0,
+   "avg_open_to_high_pct": 2.8735,
+   "avg_open_to_low_pct": -4.0567,
+   "short_vol_ratio": 0.561,
+   "short_pct_float": 0.0488,
+   "above_vwap": true,
+   "dist_from_pm_high_pct": 4.4891,
+   "higher_lows": false,
+   "vol_trend": 0.9238,
+   "mins_since_pm_high": 160,
+   "strength": 3.0,
+   "qqq_gap_pct": -0.68,
+   "spy_gap_pct": -0.83,
+   "vix": 18.38,
+   "regime": "נייטרלי",
+   "regime_mult": 1.0,
+   "p_model": 20.8649,
+   "score": 23.6,
+   "rank": null,
+   "entry_trigger": "פריצת שיא הבוקר (Buy Stop)",
+   "target2": 102.19,
+   "risk_per_share": 3.017,
+   "risk_pct": 3.35,
+   "stop_basis": "ATR",
+   "room_to_prev_high_r": null,
+   "valid_until": "10:30",
+   "cancel_if": "פתיחה מתחת ל-85.25 (VWAP)",
+   "p_trigger": 53.3333,
+   "p_timeout": 17.1,
+   "ev_r": 0.054,
+   "p5_r": -1.03,
+   "p95_r": 2.97,
+   "neighbors_win_rate": 23.75,
+   "mc_neighbors": 150,
+   "mc_source": "bootstrap",
+   "risk_usd": null,
+   "profit_at_target": null,
+   "pct_of_budget": null,
+   "skip_reason": "תוחלת נמוכה (0.05R)",
+   "shadow_score": 0.527,
+   "shadow_ev_r": 0.032,
+   "shadow_reg_r": 0.0
+  }
+ ],
+ "shadow": {
+  "enabled": true,
+  "label": "Gradient Boosting + סינון kNN ≥ 50%",
+  "threshold": 0.44,
+  "trained_on": 5767,
+  "picks": [
+   "FTNT",
+   "RMBS",
+   "CSCO"
+  ]
+ },
+ "provider": "real"
+}
