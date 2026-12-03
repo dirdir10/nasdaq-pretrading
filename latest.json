@@ -702,7 +702,21 @@
    "pct_of_budget": 24.6,
    "shadow_score": 0.452,
    "shadow_ev_r": 0.002,
-   "shadow_reg_r": -0.266
+   "shadow_reg_r": -0.266,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 106.8,
+    "exit": 109.06,
+    "r": 1.183,
+    "trigger_time": "2026-12-03T09:30:00-05:00",
+    "mfe_r": 2.576,
+    "mae_r": -0.979,
+    "exit_time": "2026-12-03T15:51:00-05:00",
+    "mfe_window_r": 2.576,
+    "mae_window_r": -0.979,
+    "pnl_usd": 51.97
+   }
   }
  ],
  "watchlist": [
@@ -794,7 +808,21 @@
    "skip_reason": "תוחלת נמוכה (0.06R)",
    "shadow_score": 0.57,
    "shadow_ev_r": 0.097,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "target",
+    "fill": 160.2,
+    "exit": 170.09,
+    "r": 3.006,
+    "trigger_time": "2026-12-03T09:30:00-05:00",
+    "mfe_r": 3.07,
+    "mae_r": -0.742,
+    "exit_time": "2026-12-03T11:58:00-05:00",
+    "mfe_window_r": 3.073,
+    "mae_window_r": -0.742,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "RMBS",
@@ -884,7 +912,21 @@
    "skip_reason": "תוחלת נמוכה (0.05R)",
    "shadow_score": 0.527,
    "shadow_ev_r": 0.032,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 90.13,
+    "exit": 87.11,
+    "r": -1.0,
+    "trigger_time": "2026-12-03T09:33:00-05:00",
+    "mfe_r": 0.122,
+    "mae_r": -1.368,
+    "exit_time": "2026-12-03T09:35:00-05:00",
+    "mfe_window_r": 0.122,
+    "mae_window_r": -2.56,
+    "pnl_usd": -0.0
+   }
   }
  ],
  "shadow": {
