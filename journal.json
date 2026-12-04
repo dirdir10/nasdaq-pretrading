@@ -241,6 +241,24 @@
    "mfe_window_r": 0.122,
    "mae_window_r": -2.56,
    "pnl_usd": -0.0
+  },
+  {
+   "date": "2026-12-04",
+   "symbol": "OMH",
+   "p_target": 37.8,
+   "p_stop": 61.2,
+   "p_trigger": 37.3333,
+   "ev_r": 0.527,
+   "skip_reason": "סטופ רחוק מדי · סיכוי הפעלה נמוך (37%)",
+   "triggered": false,
+   "result": "no_trigger",
+   "fill": null,
+   "exit": null,
+   "r": 0.0,
+   "trigger_time": null,
+   "mfe_r": null,
+   "mae_r": null,
+   "pnl_usd": 0.0
   }
  ],
  "days": [
@@ -281,10 +299,24 @@
    "shadow_picks": 3,
    "shadow_r": 3.189,
    "official_r": 1.183
+  },
+  {
+   "date": "2026-12-04",
+   "picks": 0,
+   "watchlist": 1,
+   "partial": false,
+   "published": "2026-12-04T09:06:15-05:00",
+   "pnl_usd": 0,
+   "watch_triggered": 0,
+   "watch_avg_r": null,
+   "shadow_enabled": true,
+   "shadow_picks": 0,
+   "shadow_r": 0,
+   "official_r": 0
   }
  ],
  "summary": {
-  "days": 3,
+  "days": 4,
   "days_with_picks": 1,
   "picks": 1,
   "triggered": 1,
@@ -292,7 +324,7 @@
   "avg_r": 1.183,
   "pnl_usd": 51.97
  },
- "updated": "2026-12-03T16:07:08-05:00",
+ "updated": "2026-12-04T17:40:40-05:00",
  "shadow_rows": [
   {
    "date": "2026-12-03",
@@ -364,7 +396,7 @@
  "shadow_summary": {
   "since": "2026-12-02",
   "official": {
-   "days": 2,
+   "days": 3,
    "picks": 1,
    "triggered": 1,
    "wins": 0,
@@ -372,7 +404,7 @@
    "total_r": 1.18
   },
   "shadow": {
-   "days": 2,
+   "days": 3,
    "picks": 3,
    "triggered": 3,
    "wins": 1,

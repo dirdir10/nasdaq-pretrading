@@ -704,7 +704,18 @@
    "skip_reason": "סטופ רחוק מדי · סיכוי הפעלה נמוך (37%)",
    "shadow_score": 0.207,
    "shadow_ev_r": -0.194,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {
