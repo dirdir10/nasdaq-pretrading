@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-04T07:05:37-05:00",
- "updated": "2026-12-04T09:01:04-05:00",
+ "updated": "2026-12-04T09:01:06-05:00",
  "stages": [
   {
    "id": "wake",
@@ -84,10 +84,10 @@
    "id": "catalyst",
    "name": "ניתוח קטליזטורים וחדשות",
    "skill": 5,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-04T09:01:06-05:00",
    "ended": null,
-   "detail": ""
+   "detail": "1 מניות: דיווחי SEC, חדשות, פרטי חברה"
   },
   {
    "id": "history",
