@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-04T07:05:37-05:00",
- "updated": "2026-12-04T09:01:00-05:00",
+ "updated": "2026-12-04T09:01:03-05:00",
  "stages": [
   {
    "id": "wake",
@@ -75,10 +75,10 @@
    "id": "scan3",
    "name": "סריקה סופית",
    "skill": 4,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-04T09:01:00-05:00",
-   "ended": null,
-   "detail": "מושך נרות טרום-מסחר עד 09:01"
+   "ended": "2026-12-04T09:01:03-05:00",
+   "detail": "נסרקו 1,166 מניות עם מסחר בבוקר; 1 עברו סינון; ברשימה הקצרה 1 (נתונים עד 08:45)"
   },
   {
    "id": "catalyst",
@@ -156,8 +156,8 @@
  "warnings": [],
  "regime": {
   "vix": 18.459999084472656,
-  "qqq_gap_pct": -1.62,
-  "spy_gap_pct": -0.54,
+  "qqq_gap_pct": -1.29,
+  "spy_gap_pct": -0.29,
   "regime": "שלילי",
   "regime_mult": 0.8
  }
