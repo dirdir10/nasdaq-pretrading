@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-04T07:05:37-05:00",
- "updated": "2026-12-04T09:06:04-05:00",
+ "updated": "2026-12-04T09:06:06-05:00",
  "stages": [
   {
    "id": "wake",
@@ -120,8 +120,8 @@
    "id": "plan",
    "name": "מחיר כניסה, יעד וסטופ",
    "skill": 10,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-04T09:06:06-05:00",
    "ended": null,
    "detail": ""
   },
