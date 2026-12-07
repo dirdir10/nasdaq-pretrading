@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-07T07:05:37-05:00",
- "updated": "2026-12-07T09:06:18-05:00",
+ "updated": "2026-12-07T09:06:22-05:00",
  "stages": [
   {
    "id": "wake",
@@ -147,10 +147,10 @@
    "id": "publish",
    "name": "פרסום לדפדפן ולטלגרם",
    "skill": 13,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-07T09:06:18-05:00",
-   "ended": null,
-   "detail": ""
+   "ended": "2026-12-07T09:06:22-05:00",
+   "detail": "0 המלצות פורסמו ב-09:06 · טלגרם: נשלח"
   }
  ],
  "warnings": [],
