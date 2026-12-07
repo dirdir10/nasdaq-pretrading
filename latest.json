@@ -704,7 +704,21 @@
    "skip_reason": "תוחלת נמוכה (-0.11R) · סיכוי הפעלה נמוך (37%)",
    "shadow_score": 0.555,
    "shadow_ev_r": 0.059,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 3.94,
+    "exit": 3.73,
+    "r": -1.0,
+    "trigger_time": "2026-12-07T09:36:00-05:00",
+    "mfe_r": 0.19,
+    "mae_r": -1.286,
+    "exit_time": "2026-12-07T09:43:00-05:00",
+    "mfe_window_r": 0.19,
+    "mae_window_r": -2.571,
+    "pnl_usd": -0.0
+   }
   }
  ],
  "shadow": {
