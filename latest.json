@@ -1,14 +1,14 @@
 {
  "date": "2026-12-08",
- "stage": "preliminary_scan1",
- "generated_at": "2026-12-08T07:45:06-05:00",
+ "stage": "preliminary_scan2",
+ "generated_at": "2026-12-08T08:20:05-05:00",
  "partial": false,
  "deadline": "2026-12-08T09:20:00-05:00",
  "data_cutoff": "2026-12-08T08:45:00-05:00",
  "regime": {
   "vix": 23.260000228881836,
-  "qqq_gap_pct": 0.8,
-  "spy_gap_pct": 0.46,
+  "qqq_gap_pct": 0.67,
+  "spy_gap_pct": 0.42,
   "regime": "חיובי",
   "regime_mult": 1.05
  },
