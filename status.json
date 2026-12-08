@@ -6,16 +6,16 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-08T07:05:34-05:00",
- "updated": "2026-12-08T07:05:36-05:00",
+ "updated": "2026-12-08T07:05:37-05:00",
  "stages": [
   {
    "id": "wake",
    "name": "בדיקת יום מסחר ושעון",
    "skill": 1,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-08T07:05:36-05:00",
-   "ended": null,
-   "detail": ""
+   "ended": "2026-12-08T07:05:37-05:00",
+   "detail": "יום מסחר. פתיחה 09:30, סגירה 16:00. דדליין להמלצות 09:20"
   },
   {
    "id": "universe",
