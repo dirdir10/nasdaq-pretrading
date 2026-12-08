@@ -280,6 +280,27 @@
    "mfe_window_r": 0.19,
    "mae_window_r": -2.571,
    "pnl_usd": -0.0
+  },
+  {
+   "date": "2026-12-08",
+   "symbol": "SAIL",
+   "p_target": 10.3,
+   "p_stop": 70.9,
+   "p_trigger": 62.6667,
+   "ev_r": -0.279,
+   "skip_reason": "תוחלת נמוכה (-0.28R)",
+   "triggered": true,
+   "result": "stop",
+   "fill": 26.5,
+   "exit": 25.56,
+   "r": -1.0,
+   "trigger_time": "2026-12-08T09:48:00-05:00",
+   "mfe_r": 0.096,
+   "mae_r": -1.011,
+   "exit_time": "2026-12-08T10:01:00-05:00",
+   "mfe_window_r": 0.457,
+   "mae_window_r": -1.862,
+   "pnl_usd": -0.0
   }
  ],
  "days": [
@@ -348,10 +369,24 @@
    "shadow_picks": 0,
    "shadow_r": 0,
    "official_r": 0
+  },
+  {
+   "date": "2026-12-08",
+   "picks": 0,
+   "watchlist": 1,
+   "partial": false,
+   "published": "2026-12-08T09:06:15-05:00",
+   "pnl_usd": 0,
+   "watch_triggered": 1,
+   "watch_avg_r": -1.0,
+   "shadow_enabled": true,
+   "shadow_picks": 0,
+   "shadow_r": 0,
+   "official_r": 0
   }
  ],
  "summary": {
-  "days": 5,
+  "days": 6,
   "days_with_picks": 1,
   "picks": 1,
   "triggered": 1,
@@ -359,7 +394,7 @@
   "avg_r": 1.183,
   "pnl_usd": 51.97
  },
- "updated": "2026-12-07T17:40:47-05:00",
+ "updated": "2026-12-08T17:40:45-05:00",
  "shadow_rows": [
   {
    "date": "2026-12-03",
@@ -431,7 +466,7 @@
  "shadow_summary": {
   "since": "2026-12-02",
   "official": {
-   "days": 4,
+   "days": 5,
    "picks": 1,
    "triggered": 1,
    "wins": 0,
@@ -439,7 +474,7 @@
    "total_r": 1.18
   },
   "shadow": {
-   "days": 4,
+   "days": 5,
    "picks": 3,
    "triggered": 3,
    "wins": 1,

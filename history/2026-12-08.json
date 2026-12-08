@@ -704,7 +704,21 @@
    "skip_reason": "תוחלת נמוכה (-0.28R)",
    "shadow_score": 0.329,
    "shadow_ev_r": -0.089,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 26.5,
+    "exit": 25.56,
+    "r": -1.0,
+    "trigger_time": "2026-12-08T09:48:00-05:00",
+    "mfe_r": 0.096,
+    "mae_r": -1.011,
+    "exit_time": "2026-12-08T10:01:00-05:00",
+    "mfe_window_r": 0.457,
+    "mae_window_r": -1.862,
+    "pnl_usd": -0.0
+   }
   }
  ],
  "shadow": {
