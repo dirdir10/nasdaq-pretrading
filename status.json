@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-08T07:05:34-05:00",
- "updated": "2026-12-08T09:06:00-05:00",
+ "updated": "2026-12-08T09:06:01-05:00",
  "stages": [
   {
    "id": "wake",
@@ -102,10 +102,10 @@
    "id": "quote",
    "name": "אימות מחיר עדכני (Yahoo)",
    "skill": 3,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-08T09:06:00-05:00",
-   "ended": null,
-   "detail": "מחיר עדכני לרשימה הקצרה"
+   "ended": "2026-12-08T09:06:01-05:00",
+   "detail": "התקבל מחיר עדכני ל-1/1 מניות"
   },
   {
    "id": "score",
