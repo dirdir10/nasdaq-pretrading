@@ -702,7 +702,21 @@
    "pct_of_budget": 17.1,
    "shadow_score": 0.484,
    "shadow_ev_r": -0.336,
-   "shadow_reg_r": 0.045
+   "shadow_reg_r": 0.045,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 68.46,
+    "exit": 70.2328,
+    "r": 0.457,
+    "trigger_time": "2026-12-09T09:30:00-05:00",
+    "mfe_r": 0.68,
+    "mae_r": -0.216,
+    "exit_time": "2026-12-09T16:00:00-05:00",
+    "mfe_window_r": 0.68,
+    "mae_window_r": -0.216,
+    "pnl_usd": 44.33
+   }
   }
  ],
  "watchlist": [
@@ -794,7 +808,21 @@
    "skip_reason": "סטופ רחוק מדי",
    "shadow_score": 0.152,
    "shadow_ev_r": -0.232,
-   "shadow_reg_r": -0.117
+   "shadow_reg_r": -0.117,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 10.67,
+    "exit": 10.5,
+    "r": -0.198,
+    "trigger_time": "2026-12-09T09:30:00-05:00",
+    "mfe_r": 0.733,
+    "mae_r": -0.546,
+    "exit_time": "2026-12-09T16:00:00-05:00",
+    "mfe_window_r": 0.733,
+    "mae_window_r": -0.546,
+    "pnl_usd": -0.0
+   }
   }
  ],
  "shadow": {
