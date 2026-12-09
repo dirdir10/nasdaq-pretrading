@@ -16,6 +16,9 @@ in a Chrome dashboard (GitHub Pages) and on Telegram. Free data sources only. Ru
 | בקטסט שנתיים (2-year back-test) | Full back-test of the current rule over the last 500 trading days |
 | מודל חיזוי (Prediction model) | Walk-forward comparison of prediction models over the last two years |
 
+Money colors: every dollar profit is shown in **bold green** and every dollar loss in **bold red**
+(profit per share, profit at target, estimated loss at the stop, max drawdown, and every profit/loss field by its sign).
+
 In the cumulative table, each row starts with a check box. "Delete selected" hides those rows in that table,
 in that browser only (kept in the browser's local storage; "Restore" brings them back). The data and the totals do not change.
 

@@ -54,6 +54,8 @@
   thead tr.g th{top:0;font-size:11px;color:var(--muted);border-left:1px solid var(--line)}
   thead tr.c th{top:var(--gh,27px)}
   thead tr.c0 th{top:0}
+  .m-pos{color:var(--good)!important;font-weight:700} .m-neg{color:var(--bad)!important;font-weight:700}
+  span.m-pos,span.m-neg{direction:ltr;unicode-bidi:isolate}
   td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   .stk{position:sticky;background:var(--sticky);z-index:1}
   thead .stk{z-index:3;background:var(--head)}
@@ -185,6 +187,21 @@ function loadDemo(){ if (demoLoaded) return demoLoaded;
   demoLoaded = new Promise(res => { const s = document.createElement("script"); s.src = "demo-data.js?" + Date.now();
     s.onload = res; s.onerror = res; document.head.appendChild(s); }); return demoLoaded; }
 
+// money colors: a $ profit is bold green, a $ loss bold red
+const PROFIT_USD = new Set(["profit_per_share", "profit_at_target"]);          // always a profit
+const LOSS_USD = new Set(["est_loss", "max_drawdown_usd"]);                    // always a loss
+const PNL_USD = new Set(["pnl_usd", "total_pnl_usd"]);                         // + profit / - loss
+function moneyCls(key, v){
+  if (v === null || v === undefined || v === "" || isNaN(Number(v))) return "";
+  if (PROFIT_USD.has(key)) return Number(v) > 0 ? "m-pos" : Number(v) < 0 ? "m-neg" : "";
+  if (LOSS_USD.has(key)) return Number(v) !== 0 ? "m-neg" : "";
+  if (PNL_USD.has(key)) return Number(v) > 0 ? "m-pos" : Number(v) < 0 ? "m-neg" : "";
+  return "";
+}
+function usdSigned(v){ const n = Math.round(Number(v)); const c = n > 0 ? "m-pos" : n < 0 ? "m-neg" : "";
+  return `<span class="${c}">$${n.toLocaleString("en-US")}</span>`; }
+function usdLoss(v){ const n = Math.round(Number(v)); return `<span class="${n ? "m-neg" : ""}">$${n.toLocaleString("en-US")}</span>`; }
+
 function fmt(v, f){
   if (v === null || v === undefined || v === "") return '<span class="muted">-</span>';
   switch(f){
@@ -226,7 +243,8 @@ function table(cols, rows, opts = {}){
   const body = rows.map(r => "<tr>" + all.map((c, i) => {
     const st = (i < 2 && nKey > 0) ? ` stk stk${i}` : ""; const key = i < keyN ? " key" : "";
     const v = c.get ? c.get(r) : r[c.key];
-    const cls = (NUMF.has(c.fmt) ? "num" : "") + (c.fmt === "text" && String(v || "").length > 40 ? " wrap" : "") + st + key;
+    const mc = moneyCls(c.key, v);
+    const cls = (NUMF.has(c.fmt) ? "num" : "") + (c.fmt === "text" && String(v || "").length > 40 ? " wrap" : "") + st + key + (mc ? " " + mc : "");
     return `<td class="${cls}">${c.html ? v : fmt(v, c.fmt)}</td>`; }).join("") + "</tr>").join("");
   return `<table><thead>${g}${h}</thead><tbody>${body}</tbody></table>`;
 }
@@ -313,7 +331,7 @@ async function refreshHistory(){
   const s = j.summary || {};
   document.getElementById("jKpis").innerHTML = kpi(s.days ?? "-", "ימי מסחר") + kpi(s.days_with_picks ?? "-", "ימים עם המלצות") +
     kpi(s.picks ?? "-", "המלצות") + kpi(s.triggered ?? "-", "הופעלו") + kpi(s.wins ?? "-", "ביעד") +
-    kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R") + kpi(s.pnl_usd != null ? "$" + Math.round(s.pnl_usd).toLocaleString() : "-", "רווח/הפסד מצטבר");
+    kpi(s.avg_r != null ? s.avg_r + "R" : "-", "ממוצע R") + kpi(s.pnl_usd != null ? usdSigned(s.pnl_usd) : "-", "רווח/הפסד מצטבר");
   document.getElementById("jNote").textContent = j.updated ? "עודכן " + ny(j.updated) + " (ניו יורק)" : "";
   const dcols = [{key:"date",label:"תאריך",fmt:"text"},{key:"published",label:"פורסם",fmt:"time"},{key:"picks",label:"המלצות",fmt:"int"},
     {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"},{key:"watchlist",label:"נבדקו ולא הומלצו",fmt:"int"},
@@ -373,7 +391,7 @@ function renderRecs(){
   document.getElementById("jRecKpis").innerHTML = kpi(rows.length, "המלצות") + kpi(trig.length, "הופעלו") +
     kpi(trig.length ? Math.round(ok.length / trig.length * 100) + "%" : "-", "תחזית נכונה (מתוך שהופעלו)") +
     kpi(rows.length ? (rows.reduce((a, r) => a + (r.r || 0), 0) / rows.length).toFixed(2) + "R" : "-", "ממוצע R להמלצה") +
-    kpi("$" + Math.round(rows.reduce((a, r) => a + (r.pnl_usd || 0), 0)).toLocaleString(), "רווח/הפסד");
+    kpi(usdSigned(rows.reduce((a, r) => a + (r.pnl_usd || 0), 0)), "רווח/הפסד");
   const del = document.getElementById("recDel"), rest = document.getElementById("recRestore");
   const upd = () => { const n = document.querySelectorAll(".recSel:checked").length;
     del.disabled = !n; del.textContent = n ? `מחק ${n} שורות מסומנות` : "מחק את השורות המסומנות"; };
@@ -447,7 +465,7 @@ async function refreshFull(){
   if (!s || !s.headline){
     const pv = await getJSON("backtest_full/summary_prev.json");
     b.innerHTML = '<div class="card"><p class="muted">הניתוח של הכלל הנוכחי יופיע כאן בסיום הריצה.</p>' +
-      (pv && pv.headline ? `<p class="small">התוצאה של הכלל הקודם: ${pv.headline.picks} המלצות, תוחלת ${rTxt(pv.headline.expectancy_r_per_pick)} להמלצה, רווח/הפסד $${Math.round(pv.headline.total_pnl_usd).toLocaleString()}.</p>` : "") + '</div>';
+      (pv && pv.headline ? `<p class="small">התוצאה של הכלל הקודם: ${pv.headline.picks} המלצות, תוחלת ${rTxt(pv.headline.expectancy_r_per_pick)} להמלצה, רווח/הפסד ${usdSigned(pv.headline.total_pnl_usd)}.</p>` : "") + '</div>';
     return; }
   const h = s.headline;
   const prev = await getJSON("backtest_full/summary_prev.json");
@@ -465,7 +483,7 @@ async function refreshFull(){
     ${kpi(h.picks.toLocaleString(), `המלצות ב-${h.days_with_picks} מתוך ${h.trading_days} ימים`)}${kpi(pctTxt(h.trigger_rate), "הופעלו (המחיר שבר את הכניסה)")}
     ${kpi(pctTxt(h.win_rate), "הגיעו ליעד מתוך שהופעלו")}${kpi(rTxt(h.avg_r_triggered), "ממוצע לעסקה שהופעלה")}
     ${kpi(rTxt(h.expectancy_r_per_pick), "תוחלת להמלצה")}${kpi(h.profit_factor ?? "-", "Profit factor")}
-    ${kpi("$" + Math.round(h.total_pnl_usd).toLocaleString(), "רווח/הפסד כולל לפי התקציב")}${kpi("$" + Math.round(h.max_drawdown_usd).toLocaleString(), "ירידה מקסימלית")}
+    ${kpi(usdSigned(h.total_pnl_usd), "רווח/הפסד כולל לפי התקציב")}${kpi(usdLoss(h.max_drawdown_usd), "ירידה מקסימלית")}
     ${kpi(pctTxt(h.avg_predicted_p_target), "ממוצע ההסתברות שנחזתה ליעד")}</div>${equitySVG(s.equity)}</div>
   <div class="card"><h2>האם הבחירה מוסיפה ערך? (השוואה לאותם מועמדים)</h2>${statsTable(s.baselines, "קבוצה")}</div>
   <div class="card"><h2>כללי בחירה חלופיים על אותם נתונים</h2>${statsTable(s.variants, "כלל")}</div>

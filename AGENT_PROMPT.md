@@ -125,7 +125,7 @@
   הניתוח: backtest_full/summary.json, והנתונים הגולמיים: backtest_full/candidates.csv.gz. מוצג בלשונית "בקטסט שנתיים".
 - סודות (GitHub Secrets): ALPACA_KEY_ID, ALPACA_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SEC_USER_AGENT, GEMINI_API_KEY (אופציונלי).
 - תוצאות וסטטוס: ענף `data` במאגר (status.json, latest.json, history/, journal.json, backtest.json, backtest_status.json).
-- דשבורד: docs/index.html ב-GitHub Pages. קורא את ענף data דרך GitHub API עם ETag (תשובות 304 לא נספרות במגבלה).
+- דשבורד: docs/index.html ב-GitHub Pages. קורא את ענף data דרך GitHub API עם ETag (תשובות 304 לא נספרות במגבלה). רווח בדולרים מוצג בירוק מודגש והפסד בדולרים באדום מודגש, בכל הטבלאות והסיכומים.
   מתעדכן כל 30 שניות בין 06:00 ל-12:00 NY, וכל 2 דקות בשאר הזמן.
 - מטמון: תיקיית cache/ נשמרת ב-actions/cache (היסטוריה יומית וספריית הלמידה), ומתעדכנת באופן מצטבר.
 - עמידות: כל מקור נתונים נכשל "בשקט" עם אזהרה; ריצה כפולה יוצאת; תוצאה חלקית לפני הדדליין; התראת טלגרם על כשל;
