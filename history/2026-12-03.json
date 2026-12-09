@@ -707,15 +707,15 @@
     "triggered": true,
     "result": "timeout",
     "fill": 106.8,
-    "exit": 109.06,
-    "r": 1.183,
+    "exit": 109.12,
+    "r": 1.215,
     "trigger_time": "2026-12-03T09:30:00-05:00",
     "mfe_r": 2.576,
     "mae_r": -0.979,
-    "exit_time": "2026-12-03T15:51:00-05:00",
+    "exit_time": "2026-12-03T16:00:00-05:00",
     "mfe_window_r": 2.576,
     "mae_window_r": -0.979,
-    "pnl_usd": 51.97
+    "pnl_usd": 53.37
    }
   }
  ],
