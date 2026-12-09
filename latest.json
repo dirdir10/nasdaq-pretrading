@@ -1,16 +1,16 @@
 {
  "date": "2026-12-09",
- "stage": "preliminary_scan1",
- "generated_at": "2026-12-09T07:45:07-05:00",
+ "stage": "preliminary_scan2",
+ "generated_at": "2026-12-09T08:20:05-05:00",
  "partial": false,
  "deadline": "2026-12-09T09:20:00-05:00",
  "data_cutoff": "2026-12-09T08:45:00-05:00",
  "regime": {
   "vix": 21.83,
-  "qqq_gap_pct": -1.02,
-  "spy_gap_pct": -0.57,
-  "regime": "שלילי",
-  "regime_mult": 0.8
+  "qqq_gap_pct": -0.55,
+  "spy_gap_pct": -0.3,
+  "regime": "נייטרלי",
+  "regime_mult": 1.0
  },
  "model": {
   "trained_on": 3119,
