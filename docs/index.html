@@ -45,12 +45,15 @@
   @keyframes pulse{from{opacity:.3}to{opacity:1}}
   .warn{background:#fff8e6;border:1px solid #f1d9a6;color:#6b4c0f;border-radius:8px;padding:8px 12px;margin-bottom:10px}
   .err{background:#fdeeee;border-color:#f0c2bd;color:#7c2219}
+  .btn{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:default}
   .tblwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
   table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
   th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
   thead th{position:sticky;background:var(--head);z-index:2;font-weight:600}
   thead tr.g th{top:0;font-size:11px;color:var(--muted);border-left:1px solid var(--line)}
-  thead tr.c th{top:27px}
+  thead tr.c th{top:var(--gh,27px)}
+  thead tr.c0 th{top:0}
   td.num{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
   .stk{position:sticky;background:var(--sticky);z-index:1}
   thead .stk{z-index:3;background:var(--head)}
@@ -124,7 +127,15 @@
       <div class="tblwrap" id="jShadowSum"></div>
       <details><summary>בחירות הניסוי</summary><div class="tblwrap" id="jShadow" style="margin-top:10px"></div></details></div>
     <div class="card"><h2>ימי מסחר</h2><div class="tblwrap" id="jDays"></div></div>
-    <div class="card"><h2>כל ההמלצות ומה קרה בפועל</h2><div class="tblwrap" id="jWrap"></div></div>
+    <div class="card"><h2>כל ההמלצות ומה קרה בפועל</h2>
+      <p class="small muted">כל ההמלצות מאז שהסוכן התחיל לפעול, ובכל ערב מצטרפות ההמלצות של אותו יום. "התחזית" = ההמלצה צפתה שהכניסה תופעל והעסקה תסתיים ברווח.</p>
+      <div class="row" id="jRecKpis" style="margin-bottom:8px"></div>
+      <div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button id="recDel" class="btn" disabled>מחק את השורות המסומנות</button>
+        <button id="recRestore" class="btn" style="display:none"></button>
+        <span class="small muted">מחיקה מסתירה את השורה בטבלה הזו בדפדפן הזה בלבד; הנתונים עצמם והסיכומים לא משתנים.</span>
+      </div>
+      <div class="tblwrap" id="jWrap"></div></div>
     <div class="card"><details><summary>מניות שנבדקו ולא הומלצו – מה היה קורה לו נכנסו</summary>
       <div class="tblwrap" id="jWatch" style="margin-top:10px"></div></details></div>
   </section>
@@ -200,6 +211,7 @@ function table(cols, rows, opts = {}){
   const all = [...cols.slice(0, nKey), ...extra, ...cols.slice(nKey)];
   const keyN = nKey + extra.length;
   const groups = all.map((c, i) => i < keyN ? "שדות עיקריים" : (c.group ?? ""));
+  const hasGroups = groups.some(x => x);
   let g = '<tr class="g">', prev = null, span = 0;
   for (let i = 0; i <= groups.length; i++){
     if (i < groups.length && groups[i] === prev){ span++; continue; }
@@ -207,7 +219,8 @@ function table(cols, rows, opts = {}){
     prev = groups[i]; span = 1;
   }
   g += "</tr>";
-  const h = '<tr class="c">' + all.map((c, i) => {
+  if (!hasGroups) g = "";
+  const h = `<tr class="c${hasGroups ? "" : " c0"}">` + all.map((c, i) => {
     const st = (i < 2 && nKey > 0) ? ` stk stk${i}` : ""; const key = i < keyN ? " keyh" : "";
     return `<th class="${st}${key}" title="${esc(c.key)}">${esc(c.label)}</th>`; }).join("") + "</tr>";
   const body = rows.map(r => "<tr>" + all.map((c, i) => {
@@ -217,6 +230,14 @@ function table(cols, rows, opts = {}){
     return `<td class="${cls}">${c.html ? v : fmt(v, c.fmt)}</td>`; }).join("") + "</tr>").join("");
   return `<table><thead>${g}${h}</thead><tbody>${body}</tbody></table>`;
 }
+
+function fixStickyHeaders(){
+  document.querySelectorAll("table").forEach(t => {
+    const g = t.querySelector("thead tr.g");
+    if (g) t.style.setProperty("--gh", g.getBoundingClientRect().height + "px");
+  });
+}
+new MutationObserver(() => requestAnimationFrame(fixStickyHeaders)).observe(document.documentElement, {childList: true, subtree: true});
 
 function stagesHTML(st){
   if (!st || !st.stages) return '<p class="muted">אין עדיין ריצה.</p>';
@@ -300,11 +321,8 @@ async function refreshHistory(){
     {key:"partial",label:"הערה",fmt:"text",get:r=>r.partial ? "ניתוח מהיר (09:16)" : (r.picks ? "" : "אין המלצות")}];
   document.getElementById("jDays").innerHTML = table(dcols, [...(j.days || [])].reverse(), {nKey: 0, empty: "אין ימים עדיין"});
   const res = {key:"result",label:"תוצאה",html:true,get:r=>`<span class="res-${r.result}">${RES_HE[r.result]||r.result}</span>`};
-  const cols = [{key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"p_target",label:"% יעד שנחזה",fmt:"pct"},
-    {key:"p_stop",label:"% סטופ שנחזה",fmt:"pct"},{key:"trigger_time",label:"שעת כניסה",fmt:"time"},{key:"fill",label:"מחיר כניסה בפועל",fmt:"usd"},
-    res,{key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},
-    {key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}];
-  document.getElementById("jWrap").innerHTML = table(cols, [...j.rows].reverse(), {nKey: 0, empty: "עדיין לא היו המלצות."});
+  JOURNAL_ROWS = j.rows || [];
+  renderRecs();
   const ss = j.shadow_summary;
   const scol = [{key:"label",label:"",fmt:"text"},{key:"days",label:"ימים",fmt:"int"},{key:"picks",label:"בחירות",fmt:"int"},
     {key:"triggered",label:"הופעלו",fmt:"int"},{key:"wins",label:"ביעד",fmt:"int"},{key:"exp_r",label:"תוחלת R לבחירה",fmt:"num"},{key:"total_r",label:"סה\"כ R",fmt:"num"}];
@@ -318,6 +336,58 @@ async function refreshHistory(){
     {key:"p_trigger",label:"% הפעלה שנחזה",fmt:"pct"},{key:"ev_r",label:"תוחלת שנחזתה (R)",fmt:"num"},
     {key:"trigger_time",label:"שעת כניסה",fmt:"time"},res,{key:"r",label:"R",fmt:"num"},{key:"mfe_r",label:"MFE (R)",fmt:"num"}];
   document.getElementById("jWatch").innerHTML = table(wcols, [...(j.watch_rows || [])].reverse(), {nKey: 0, empty: "אין"});
+}
+
+// ---- cumulative recommendations table (rows can be hidden with a check box; kept in this browser)
+let JOURNAL_ROWS = [];
+const DEL_KEY = "nasdaq-agent-hidden-recs";
+function hiddenRecs(){ try { return new Set(JSON.parse(localStorage.getItem(DEL_KEY) || "[]")); } catch(e){ return new Set(); } }
+function saveHidden(set){ try { localStorage.setItem(DEL_KEY, JSON.stringify([...set])); } catch(e){} }
+const recId = r => r.date + "|" + r.symbol;
+function verdictOf(r){
+  if (r.verdict) return r.verdict;
+  if (!r.triggered) return "לא הופעלה – אין עסקה";
+  if (r.result === "target") return "נכונה – הגיעה ליעד";
+  if (r.result === "stop") return "שגויה – נעצרה בסטופ";
+  return (r.r || 0) > 0 ? "נכונה חלקית – רווח בסגירה" : "שגויה – הפסד בסגירה";
+}
+function renderRecs(){
+  const hid = hiddenRecs();
+  const rows = [...JOURNAL_ROWS].filter(r => !hid.has(recId(r))).sort((a, b) => (b.date + (99 - (b.rank || 0))).localeCompare(a.date + (99 - (a.rank || 0))));
+  const vcls = v => v.startsWith("נכונה") ? "res-target" : v.startsWith("שגויה") ? "res-stop" : "res-no_trigger";
+  const cols = [
+    {key:"_sel",label:"",html:true,get:r=>`<input type="checkbox" class="recSel" data-id="${esc(recId(r))}" aria-label="סמן למחיקה">`},
+    {key:"date",label:"תאריך",fmt:"text"},{key:"symbol",label:"סימול",fmt:"text"},{key:"name",label:"שם החברה",fmt:"text"},
+    {key:"sector",label:"סקטור",fmt:"text"},{key:"entry",label:"כניסה",fmt:"usd"},{key:"target",label:"יעד",fmt:"usd"},{key:"stop",label:"סטופ",fmt:"usd"},
+    {key:"p_target",label:"% יעד (MC)",fmt:"pct"},{key:"p_stop",label:"% סטופ (MC)",fmt:"pct"},{key:"p_trigger",label:"% הפעלה שנחזה",fmt:"pct"},
+    {key:"ev_r",label:"תוחלת שנחזתה (R)",fmt:"num"},{key:"profit_per_share",label:"רווח למניה",fmt:"usd"},{key:"shares",label:"מניות",fmt:"int"},
+    {key:"position_cost",label:"עלות פוזיציה",fmt:"usd0"},{key:"est_loss",label:"הפסד משוער",fmt:"usd0"},
+    {key:"gap_pct",label:"פער %",fmt:"num"},{key:"catalyst_type",label:"קטליזטור",fmt:"text"},
+    {key:"verdict",label:"התחזית",html:true,get:r=>{const v = verdictOf(r); return `<span class="${vcls(v)}">${esc(v)}</span>`;}},
+    {key:"trigger_time",label:"שעת כניסה",fmt:"time"},{key:"fill",label:"מחיר כניסה בפועל",fmt:"usd"},
+    {key:"result",label:"תוצאה",html:true,get:r=>`<span class="res-${r.result}">${RES_HE[r.result]||r.result}</span>`},
+    {key:"exit",label:"מחיר יציאה",fmt:"usd"},{key:"exit_time",label:"שעת יציאה",fmt:"time"},{key:"r",label:"R",fmt:"num"},
+    {key:"mfe_r",label:"MFE (R)",fmt:"num"},{key:"mae_r",label:"MAE (R)",fmt:"num"},{key:"pnl_usd",label:"רווח/הפסד $",fmt:"usd0"}];
+  document.getElementById("jWrap").innerHTML = table(cols, rows, {nKey: 0, empty: "עדיין לא היו המלצות."});
+  const trig = rows.filter(r => r.triggered), ok = trig.filter(r => verdictOf(r).startsWith("נכונה"));
+  document.getElementById("jRecKpis").innerHTML = kpi(rows.length, "המלצות") + kpi(trig.length, "הופעלו") +
+    kpi(trig.length ? Math.round(ok.length / trig.length * 100) + "%" : "-", "תחזית נכונה (מתוך שהופעלו)") +
+    kpi(rows.length ? (rows.reduce((a, r) => a + (r.r || 0), 0) / rows.length).toFixed(2) + "R" : "-", "ממוצע R להמלצה") +
+    kpi("$" + Math.round(rows.reduce((a, r) => a + (r.pnl_usd || 0), 0)).toLocaleString(), "רווח/הפסד");
+  const del = document.getElementById("recDel"), rest = document.getElementById("recRestore");
+  const upd = () => { const n = document.querySelectorAll(".recSel:checked").length;
+    del.disabled = !n; del.textContent = n ? `מחק ${n} שורות מסומנות` : "מחק את השורות המסומנות"; };
+  document.querySelectorAll(".recSel").forEach(c => c.onchange = upd);
+  upd();
+  del.onclick = () => {
+    const ids = [...document.querySelectorAll(".recSel:checked")].map(c => c.dataset.id);
+    if (!ids.length || !confirm(`למחוק ${ids.length} שורות מהטבלה?`)) return;
+    const h = hiddenRecs(); ids.forEach(i => h.add(i)); saveHidden(h); renderRecs();
+  };
+  const nh = [...hid].filter(i => JOURNAL_ROWS.some(r => recId(r) === i)).length;
+  rest.style.display = nh ? "" : "none";
+  rest.textContent = `שחזר ${nh} שורות שנמחקו`;
+  rest.onclick = () => { saveHidden(new Set()); renderRecs(); };
 }
 
 async function refreshModel(){

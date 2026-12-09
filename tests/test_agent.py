@@ -228,3 +228,12 @@ def test_shadow_model_trains_and_picks_on_demo_library():
     today["plan_valid"] = True
     out = m.pick(today, last, {"day_events": len(today), "day_gap_med": float(today["gap_pct"].median())})
     assert out["enabled"] and len(out["picks"]) <= 5 and set(out["picks"]) <= set(today.index)
+
+
+def test_journal_verdict():
+    from agent.main import verdict
+    assert verdict({"triggered": False}).startswith("לא הופעלה")
+    assert verdict({"triggered": True, "result": "target", "r": 3}).startswith("נכונה")
+    assert verdict({"triggered": True, "result": "stop", "r": -1}).startswith("שגויה")
+    assert verdict({"triggered": True, "result": "timeout", "r": 0.4}) == "נכונה חלקית – רווח בסגירה"
+    assert verdict({"triggered": True, "result": "timeout", "r": -0.2}) == "שגויה – הפסד בסגירה"

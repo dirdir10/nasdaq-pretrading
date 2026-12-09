@@ -184,6 +184,24 @@ def morning(cfg, demo=False, force=False):
 
 
 # ================================================================ journal
+# what the journal keeps from each morning plan (everything the recommendation said)
+PLAN_KEYS = ["rank", "name", "sector", "entry", "target", "stop", "p_target", "p_stop", "p_trigger", "ev_r",
+             "profit_per_share", "shares", "position_cost", "est_loss", "profit_at_target", "gap_pct", "score",
+             "catalyst_type", "atr_pct", "pm_vol_pct_avg", "last_price"]
+
+
+def verdict(out: dict) -> str:
+    """Was the forecast right? A recommendation predicts: the entry triggers and the trade ends in profit."""
+    res, r = out.get("result"), out.get("r") or 0
+    if not out.get("triggered"):
+        return "לא הופעלה – אין עסקה"
+    if res == "target":
+        return "נכונה – הגיעה ליעד"
+    if res == "stop":
+        return "שגויה – נעצרה בסטופ"
+    return "נכונה חלקית – רווח בסגירה" if r > 0 else "שגויה – הפסד בסגירה"
+
+
 def _evaluate(provider, cfg, day, items):
     """Real outcome of each plan (entry/stop/target) on `day`."""
     if not items:
@@ -200,9 +218,9 @@ def _evaluate(provider, cfg, day, items):
         out.pop("path", None)
         out["pnl_usd"] = round(out["r"] * (p.get("est_loss") or 0), 2) if out["triggered"] else 0.0
         p["outcome"] = out
-        rows.append({"date": day.isoformat(), "symbol": p["symbol"], "p_target": p.get("p_target"),
-                     "p_stop": p.get("p_stop"), "p_trigger": p.get("p_trigger"), "ev_r": p.get("ev_r"),
-                     "skip_reason": p.get("skip_reason"), **out})
+        info = {k: p.get(k) for k in PLAN_KEYS}
+        rows.append({"date": day.isoformat(), "symbol": p["symbol"], **info, "skip_reason": p.get("skip_reason"),
+                     **out, "verdict": verdict(out)})
     return rows
 
 
@@ -215,10 +233,11 @@ def journal(cfg, day: date | None = None, demo=False):
     j = store.read("journal.json") or {"rows": []}
     j.setdefault("rows", []), j.setdefault("watch_rows", []), j.setdefault("days", [])
     done = {d["date"] for d in j["days"]} | {r["date"] for r in j["rows"]}
+    done -= {r["date"] for r in j["rows"] if "entry" not in r}     # older rows without the full plan: rebuild them
     if day:
         todo = [day]
     else:
-        todo = [d for d in D.previous_sessions(today + timedelta(days=1), 10)
+        todo = [d for d in D.previous_sessions(today + timedelta(days=1), 30)
                 if d.isoformat() not in done and (d < today or now_ny() >= _window_end(cfg, d))]
     files, msgs = {}, []
     for d in sorted(todo):

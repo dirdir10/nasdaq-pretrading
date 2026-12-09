@@ -144,7 +144,8 @@ class MorningRun:
         s = df.loc["SPY", "gap_pct"] if "SPY" in df.index else None
         if "vix" not in self.regime:
             try:
-                self.regime["vix"] = self.p.vix(self.day)
+                v = self.p.vix(self.day)
+                self.regime["vix"] = round(float(v), 2) if v is not None else None
             except Exception:  # noqa: BLE001
                 self.regime["vix"] = None
         vix = self.regime.get("vix")
