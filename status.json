@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-10T07:05:33-05:00",
- "updated": "2026-12-10T07:30:20-05:00",
+ "updated": "2026-12-10T07:30:22-05:00",
  "stages": [
   {
    "id": "wake",
@@ -39,10 +39,10 @@
    "id": "library",
    "name": "ספריית בקרי פער ולמידת המודל",
    "skill": 9,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-10T07:30:22-05:00",
    "ended": null,
-   "detail": ""
+   "detail": "מעדכן ספריית בקרי פער"
   },
   {
    "id": "regime",
