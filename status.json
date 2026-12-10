@@ -1,164 +1,157 @@
 {
- "date": "2026-12-09",
+ "date": "2026-12-10",
  "kind": "morning",
- "run_id": "48297925445",
- "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/48297925445",
- "overall": "done",
- "message": "הסתיים",
- "started": "2026-12-09T07:05:45-05:00",
- "updated": "2026-12-09T09:06:25-05:00",
+ "run_id": "48541891138",
+ "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/48541891138",
+ "overall": "running",
+ "message": "",
+ "started": "2026-12-10T07:05:33-05:00",
+ "updated": "2026-12-10T07:05:33-05:00",
  "stages": [
   {
    "id": "wake",
    "name": "בדיקת יום מסחר ושעון",
    "skill": 1,
-   "state": "done",
-   "started": "2026-12-09T07:05:47-05:00",
-   "ended": "2026-12-09T07:05:50-05:00",
-   "detail": "יום מסחר. פתיחה 09:30, סגירה 16:00. דדליין להמלצות 09:20"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "universe",
    "name": "בניית רשימת מניות נאסד\"ק",
    "skill": 2,
-   "state": "done",
-   "started": "2026-12-09T07:30:00-05:00",
-   "ended": "2026-12-09T07:30:01-05:00",
-   "detail": "3,424 מניות רגילות (בלי ETF, וורנטים, זכויות)"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "daily",
    "name": "היסטוריה יומית של שנתיים",
    "skill": 6,
-   "state": "done",
-   "started": "2026-12-09T07:30:02-05:00",
-   "ended": "2026-12-09T07:30:16-05:00",
-   "detail": "3,442 מניות, 2,183,785 נרות"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "library",
    "name": "ספריית בקרי פער ולמידת המודל",
    "skill": 9,
-   "state": "done",
-   "started": "2026-12-09T07:30:21-05:00",
-   "ended": "2026-12-09T07:30:24-05:00",
-   "detail": "5,803 בקרי פער בספרייה; מודל אומן על 3,119 עסקאות, AUC 0.70"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "regime",
    "name": "מצב השוק",
    "skill": 8,
-   "state": "done",
-   "started": "2026-12-09T07:45:00-05:00",
-   "ended": "2026-12-09T09:01:04-05:00",
-   "detail": "נייטרלי · QQQ -0.30% · VIX 21.83"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "scan1",
    "name": "סריקה 1",
    "skill": 4,
-   "state": "done",
-   "started": "2026-12-09T07:45:01-05:00",
-   "ended": "2026-12-09T07:45:04-05:00",
-   "detail": "נסרקו 796 מניות עם מסחר בבוקר; 0 עברו סינון; ברשימה הקצרה 0 (נתונים עד 07:29)"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "scan2",
    "name": "סריקה 2",
    "skill": 4,
-   "state": "done",
-   "started": "2026-12-09T08:20:00-05:00",
-   "ended": "2026-12-09T08:20:03-05:00",
-   "detail": "נסרקו 893 מניות עם מסחר בבוקר; 0 עברו סינון; ברשימה הקצרה 0 (נתונים עד 08:04)"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "scan3",
    "name": "סריקה סופית",
    "skill": 4,
-   "state": "done",
-   "started": "2026-12-09T09:01:00-05:00",
-   "ended": "2026-12-09T09:01:03-05:00",
-   "detail": "נסרקו 1,000 מניות עם מסחר בבוקר; 2 עברו סינון; ברשימה הקצרה 2 (נתונים עד 08:45)"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "catalyst",
    "name": "ניתוח קטליזטורים וחדשות",
    "skill": 5,
-   "state": "done",
-   "started": "2026-12-09T09:01:06-05:00",
-   "ended": "2026-12-09T09:01:08-05:00",
-   "detail": "נותחו 2 מניות (מקור: rules)"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "history",
    "name": "ניתוח היסטורי ומבנה הבוקר",
    "skill": 6,
-   "state": "done",
-   "started": "2026-12-09T09:01:09-05:00",
-   "ended": "2026-12-09T09:01:11-05:00",
-   "detail": "2 מניות; 0 בעצירת מסחר"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "quote",
    "name": "אימות מחיר עדכני (Yahoo)",
    "skill": 3,
-   "state": "done",
-   "started": "2026-12-09T09:06:00-05:00",
-   "ended": "2026-12-09T09:06:01-05:00",
-   "detail": "התקבל מחיר עדכני ל-2/2 מניות"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "score",
    "name": "דירוג",
    "skill": 9,
-   "state": "done",
-   "started": "2026-12-09T09:06:02-05:00",
-   "ended": "2026-12-09T09:06:04-05:00",
-   "detail": "חושבה הסתברות מודל"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "plan",
    "name": "מחיר כניסה, יעד וסטופ",
    "skill": 10,
-   "state": "done",
-   "started": "2026-12-09T09:06:05-05:00",
-   "ended": "2026-12-09T09:06:06-05:00",
-   "detail": "1/2 תוכניות בתוך מגבלת הסיכון"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "mc",
    "name": "סימולציית מונטה קרלו",
    "skill": 11,
-   "state": "done",
-   "started": "2026-12-09T09:06:08-05:00",
-   "ended": "2026-12-09T09:06:09-05:00",
-   "detail": "2 מניות; 10,000 מסלולים למניה"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "risk",
    "name": "ניהול סיכונים וכמויות",
    "skill": 12,
-   "state": "done",
-   "started": "2026-12-09T09:06:10-05:00",
-   "ended": "2026-12-09T09:06:12-05:00",
-   "detail": "1 המלצות; סך עלות $1,712; סך סיכון $97"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   },
   {
    "id": "publish",
    "name": "פרסום לדפדפן ולטלגרם",
    "skill": 13,
-   "state": "done",
-   "started": "2026-12-09T09:06:20-05:00",
-   "ended": "2026-12-09T09:06:24-05:00",
-   "detail": "1 המלצות פורסמו ב-09:06 · טלגרם: נשלח"
+   "state": "pending",
+   "started": null,
+   "ended": null,
+   "detail": ""
   }
  ],
- "warnings": [],
- "regime": {
-  "vix": 21.83,
-  "qqq_gap_pct": -0.3,
-  "spy_gap_pct": -0.13,
-  "regime": "נייטרלי",
-  "regime_mult": 1.0
- }
+ "warnings": []
 }
