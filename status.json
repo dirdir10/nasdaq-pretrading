@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-10T07:05:33-05:00",
- "updated": "2026-12-10T09:01:12-05:00",
+ "updated": "2026-12-10T09:01:13-05:00",
  "stages": [
   {
    "id": "wake",
@@ -129,10 +129,10 @@
    "id": "mc",
    "name": "סימולציית מונטה קרלו",
    "skill": 11,
-   "state": "pending",
-   "started": null,
-   "ended": null,
-   "detail": ""
+   "state": "skipped",
+   "started": "2026-12-10T09:01:13-05:00",
+   "ended": "2026-12-10T09:01:13-05:00",
+   "detail": "אין מניות ברשימה הקצרה"
   },
   {
    "id": "risk",
