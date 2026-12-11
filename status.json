@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-11T07:05:37-05:00",
- "updated": "2026-12-11T07:05:40-05:00",
+ "updated": "2026-12-11T07:30:00-05:00",
  "stages": [
   {
    "id": "wake",
@@ -21,8 +21,8 @@
    "id": "universe",
    "name": "בניית רשימת מניות נאסד\"ק",
    "skill": 2,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-11T07:30:00-05:00",
    "ended": null,
    "detail": ""
   },
