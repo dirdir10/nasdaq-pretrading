@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-11T07:05:37-05:00",
- "updated": "2026-12-11T07:45:04-05:00",
+ "updated": "2026-12-11T07:45:06-05:00",
  "stages": [
   {
    "id": "wake",
@@ -48,10 +48,10 @@
    "id": "regime",
    "name": "מצב השוק",
    "skill": 8,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-11T07:45:00-05:00",
-   "ended": null,
-   "detail": ""
+   "ended": "2026-12-11T07:45:06-05:00",
+   "detail": "נייטרלי · VIX גבוה · QQQ +0.41% · VIX 26.23"
   },
   {
    "id": "scan1",
