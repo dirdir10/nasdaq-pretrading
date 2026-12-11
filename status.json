@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-11T07:05:37-05:00",
- "updated": "2026-12-11T09:01:09-05:00",
+ "updated": "2026-12-11T09:01:11-05:00",
  "stages": [
   {
    "id": "wake",
@@ -120,10 +120,10 @@
    "id": "plan",
    "name": "מחיר כניסה, יעד וסטופ",
    "skill": 10,
-   "state": "pending",
-   "started": null,
-   "ended": null,
-   "detail": ""
+   "state": "skipped",
+   "started": "2026-12-11T09:01:11-05:00",
+   "ended": "2026-12-11T09:01:11-05:00",
+   "detail": "אין מניות ברשימה הקצרה"
   },
   {
    "id": "mc",
