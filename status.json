@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-11T07:05:37-05:00",
- "updated": "2026-12-11T07:45:00-05:00",
+ "updated": "2026-12-11T07:45:01-05:00",
  "stages": [
   {
    "id": "wake",
@@ -57,10 +57,10 @@
    "id": "scan1",
    "name": "סריקה 1",
    "skill": 4,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-11T07:45:01-05:00",
    "ended": null,
-   "detail": ""
+   "detail": "מושך נרות טרום-מסחר עד 07:45"
   },
   {
    "id": "scan2",
