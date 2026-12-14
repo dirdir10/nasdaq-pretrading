@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-14T07:05:40-05:00",
- "updated": "2026-12-14T09:01:15-05:00",
+ "updated": "2026-12-14T09:01:17-05:00",
  "stages": [
   {
    "id": "wake",
@@ -147,8 +147,8 @@
    "id": "publish",
    "name": "פרסום לדפדפן ולטלגרם",
    "skill": 13,
-   "state": "pending",
-   "started": null,
+   "state": "running",
+   "started": "2026-12-14T09:01:17-05:00",
    "ended": null,
    "detail": ""
   }
