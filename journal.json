@@ -433,6 +433,42 @@
    "mae_window_r": -0.546,
    "pnl_usd": -0.0,
    "verdict": "שגויה – הפסד בסגירה"
+  },
+  {
+   "date": "2026-12-16",
+   "symbol": "ABSI",
+   "rank": null,
+   "name": "Absci Corporation",
+   "sector": "Healthcare",
+   "entry": 7.35,
+   "target": 9.09,
+   "stop": 6.77,
+   "p_target": 6.1,
+   "p_stop": 55.6,
+   "p_trigger": 41.3333,
+   "ev_r": -0.123,
+   "profit_per_share": null,
+   "shares": null,
+   "position_cost": null,
+   "est_loss": null,
+   "profit_at_target": null,
+   "gap_pct": 5.3246,
+   "score": 15.6,
+   "catalyst_type": "דוח רבעוני",
+   "atr_pct": 16.8958,
+   "pm_vol_pct_avg": 5.9256,
+   "last_price": 7.22,
+   "skip_reason": "סטופ רחוק מדי · תוחלת נמוכה (-0.12R) · סיכוי הפעלה נמוך (41%)",
+   "triggered": false,
+   "result": "no_trigger",
+   "fill": null,
+   "exit": null,
+   "r": 0.0,
+   "trigger_time": null,
+   "mfe_r": null,
+   "mae_r": null,
+   "pnl_usd": 0.0,
+   "verdict": "לא הופעלה – אין עסקה"
   }
  ],
  "days": [
@@ -585,10 +621,24 @@
    "shadow_picks": 0,
    "shadow_r": 0,
    "official_r": 0
+  },
+  {
+   "date": "2026-12-16",
+   "picks": 0,
+   "watchlist": 1,
+   "partial": false,
+   "published": "2026-12-16T09:06:16-05:00",
+   "pnl_usd": 0,
+   "watch_triggered": 0,
+   "watch_avg_r": null,
+   "shadow_enabled": true,
+   "shadow_picks": 0,
+   "shadow_r": 0,
+   "official_r": 0
   }
  ],
  "summary": {
-  "days": 11,
+  "days": 12,
   "days_with_picks": 2,
   "picks": 2,
   "triggered": 2,
@@ -596,7 +646,7 @@
   "avg_r": 0.836,
   "pnl_usd": 97.7
  },
- "updated": "2026-12-15T17:40:42-05:00",
+ "updated": "2026-12-16T17:40:48-05:00",
  "shadow_rows": [
   {
    "date": "2026-12-03",
@@ -762,7 +812,7 @@
  "shadow_summary": {
   "since": "2026-12-02",
   "official": {
-   "days": 6,
+   "days": 7,
    "picks": 2,
    "triggered": 2,
    "wins": 0,
@@ -770,7 +820,7 @@
    "total_r": 1.67
   },
   "shadow": {
-   "days": 6,
+   "days": 7,
    "picks": 4,
    "triggered": 4,
    "wins": 1,
