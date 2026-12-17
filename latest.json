@@ -704,7 +704,21 @@
    "skip_reason": "סטופ רחוק מדי · סיכוי הפעלה נמוך (39%)",
    "shadow_score": 0.164,
    "shadow_ev_r": -0.244,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 4.86,
+    "exit": 4.97,
+    "r": 0.297,
+    "trigger_time": "2026-12-17T09:30:00-05:00",
+    "mfe_r": 0.892,
+    "mae_r": -0.297,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 0.892,
+    "mae_window_r": -0.297,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "NVDA",
@@ -794,7 +808,21 @@
    "skip_reason": "תוחלת נמוכה (0.08R) · סיכוי הפעלה נמוך (49%)",
    "shadow_score": 0.145,
    "shadow_ev_r": -0.269,
-   "shadow_reg_r": -0.037
+   "shadow_reg_r": -0.037,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 130.76,
+    "exit": 138.4633,
+    "r": 2.158,
+    "trigger_time": "2026-12-17T09:30:00-05:00",
+    "mfe_r": 2.162,
+    "mae_r": -0.115,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 2.162,
+    "mae_window_r": -0.115,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "AAOI",
@@ -884,7 +912,21 @@
    "skip_reason": "סיכוי הפעלה נמוך (47%)",
    "shadow_score": 0.073,
    "shadow_ev_r": -0.408,
-   "shadow_reg_r": -0.284
+   "shadow_reg_r": -0.284,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 35.2,
+    "exit": 37.39,
+    "r": 1.203,
+    "trigger_time": "2026-12-17T09:30:00-05:00",
+    "mfe_r": 1.203,
+    "mae_r": -0.203,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 1.203,
+    "mae_window_r": -0.203,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "FCEL",
@@ -974,7 +1016,18 @@
    "skip_reason": "תוחלת נמוכה (0.01R)",
    "shadow_score": 0.154,
    "shadow_ev_r": -0.264,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "BNTX",
@@ -1064,7 +1117,18 @@
    "skip_reason": "סיכוי הפעלה נמוך (35%)",
    "shadow_score": 0.284,
    "shadow_ev_r": -0.119,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "GLXY",
@@ -1154,7 +1218,21 @@
    "skip_reason": "תוחלת נמוכה (-0.05R)",
    "shadow_score": 0.134,
    "shadow_ev_r": -0.31,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 9.82,
+    "exit": 10.45,
+    "r": 1.212,
+    "trigger_time": "2026-12-17T09:30:00-05:00",
+    "mfe_r": 1.308,
+    "mae_r": -0.288,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 1.308,
+    "mae_window_r": -0.288,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "IREN",
@@ -1244,7 +1322,21 @@
    "skip_reason": "דילול/הנפקה",
    "shadow_score": 0.139,
    "shadow_ev_r": -0.306,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 13.41,
+    "exit": 13.21,
+    "r": -0.27,
+    "trigger_time": "2026-12-17T09:30:00-05:00",
+    "mfe_r": 0.581,
+    "mae_r": -0.432,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 0.581,
+    "mae_window_r": -0.432,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "TEM",
@@ -1334,7 +1426,21 @@
    "skip_reason": "תוחלת נמוכה (-0.17R) · סיכוי הפעלה נמוך (37%)",
    "shadow_score": 0.196,
    "shadow_ev_r": -0.203,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 65.46,
+    "exit": 63.49,
+    "r": -1.0,
+    "trigger_time": "2026-12-17T10:14:00-05:00",
+    "mfe_r": 0.173,
+    "mae_r": -1.066,
+    "exit_time": "2026-12-17T11:57:00-05:00",
+    "mfe_window_r": 0.528,
+    "mae_window_r": -1.066,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "ARM",
@@ -1424,7 +1530,21 @@
    "skip_reason": "תוחלת נמוכה (-0.29R) · סיכוי הפעלה נמוך (40%)",
    "shadow_score": 0.154,
    "shadow_ev_r": -0.266,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 188.25,
+    "exit": 192.78,
+    "r": 0.798,
+    "trigger_time": "2026-12-17T09:35:00-05:00",
+    "mfe_r": 0.836,
+    "mae_r": -0.195,
+    "exit_time": "2026-12-17T16:00:00-05:00",
+    "mfe_window_r": 0.836,
+    "mae_window_r": -0.195,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {
