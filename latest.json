@@ -702,7 +702,21 @@
    "pct_of_budget": 18.2,
    "shadow_score": 0.2,
    "shadow_ev_r": -0.162,
-   "shadow_reg_r": -0.161
+   "shadow_reg_r": -0.161,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 2.74,
+    "exit": 2.59,
+    "r": -1.0,
+    "trigger_time": "2026-12-21T09:30:00-05:00",
+    "mfe_r": 0.533,
+    "mae_r": -1.0,
+    "exit_time": "2026-12-21T09:51:00-05:00",
+    "mfe_window_r": 0.533,
+    "mae_window_r": -2.667,
+    "pnl_usd": -99.9
+   }
   },
   {
    "symbol": "RCAT",
@@ -791,7 +805,21 @@
    "pct_of_budget": 23.7,
    "shadow_score": 0.425,
    "shadow_ev_r": -0.04,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 2.85,
+    "exit": 2.73,
+    "r": -1.0,
+    "trigger_time": "2026-12-21T09:31:00-05:00",
+    "mfe_r": 0.579,
+    "mae_r": -1.083,
+    "exit_time": "2026-12-21T09:50:00-05:00",
+    "mfe_window_r": 0.579,
+    "mae_window_r": -3.25,
+    "pnl_usd": -99.96
+   }
   }
  ],
  "watchlist": [
@@ -883,7 +911,21 @@
    "skip_reason": "תוחלת נמוכה (0.02R)",
    "shadow_score": 0.94,
    "shadow_ev_r": 0.137,
-   "shadow_reg_r": 0.137
+   "shadow_reg_r": 0.137,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 5.17,
+    "exit": 5.15,
+    "r": -0.125,
+    "trigger_time": "2026-12-21T09:30:00-05:00",
+    "mfe_r": 1.438,
+    "mae_r": -0.75,
+    "exit_time": "2026-12-21T16:00:00-05:00",
+    "mfe_window_r": 1.438,
+    "mae_window_r": -0.75,
+    "pnl_usd": -0.0
+   }
   },
   {
    "symbol": "AGLT",
@@ -973,7 +1015,21 @@
    "skip_reason": "תוחלת נמוכה (-0.31R) · סיכוי הפעלה נמוך (39%)",
    "shadow_score": 0.529,
    "shadow_ev_r": 0.037,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "timeout",
+    "fill": 14.61,
+    "exit": 16.1997,
+    "r": 2.446,
+    "trigger_time": "2026-12-21T09:30:00-05:00",
+    "mfe_r": 2.523,
+    "mae_r": -0.615,
+    "exit_time": "2026-12-21T16:00:00-05:00",
+    "mfe_window_r": 2.523,
+    "mae_window_r": -0.615,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {
