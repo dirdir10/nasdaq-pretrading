@@ -1178,10 +1178,24 @@
    "shadow_picks": 1,
    "shadow_r": -0.125,
    "official_r": -2.0
+  },
+  {
+   "date": "2026-12-22",
+   "picks": 0,
+   "watchlist": 0,
+   "partial": false,
+   "published": "2026-12-22T09:01:16-05:00",
+   "pnl_usd": 0,
+   "watch_triggered": 0,
+   "watch_avg_r": null,
+   "shadow_enabled": false,
+   "shadow_picks": 0,
+   "shadow_r": 0,
+   "official_r": 0
   }
  ],
  "summary": {
-  "days": 15,
+  "days": 16,
   "days_with_picks": 3,
   "picks": 4,
   "triggered": 4,
@@ -1189,7 +1203,7 @@
   "avg_r": -0.082,
   "pnl_usd": -102.16
  },
- "updated": "2026-12-21T17:40:47-05:00",
+ "updated": "2026-12-22T17:40:44-05:00",
  "shadow_rows": [
   {
    "date": "2026-12-03",
