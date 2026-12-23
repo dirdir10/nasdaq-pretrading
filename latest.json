@@ -702,7 +702,21 @@
    "pct_of_budget": 18.0,
    "shadow_score": 0.569,
    "shadow_ev_r": 0.117,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "stop",
+    "fill": 6.11,
+    "exit": 5.77,
+    "r": -1.0,
+    "trigger_time": "2026-12-23T09:30:00-05:00",
+    "mfe_r": 2.588,
+    "mae_r": -1.028,
+    "exit_time": "2026-12-23T15:53:00-05:00",
+    "mfe_window_r": 2.588,
+    "mae_window_r": -1.206,
+    "pnl_usd": -99.96
+   }
   }
  ],
  "watchlist": [],

@@ -155,6 +155,45 @@
    "mae_window_r": -3.25,
    "pnl_usd": -99.96,
    "verdict": "שגויה – נעצרה בסטופ"
+  },
+  {
+   "date": "2026-12-23",
+   "symbol": "USAR",
+   "rank": 1,
+   "name": "USA Rare Earth, Inc.",
+   "sector": "Basic Materials",
+   "entry": 6.11,
+   "target": 7.14,
+   "stop": 5.77,
+   "p_target": 22.9,
+   "p_stop": 61.3,
+   "p_trigger": 61.3333,
+   "ev_r": 0.201,
+   "profit_per_share": 1.03,
+   "shares": 294,
+   "position_cost": 1796.34,
+   "est_loss": 99.96,
+   "profit_at_target": 302.82,
+   "gap_pct": 7.1649,
+   "score": 23.5,
+   "catalyst_type": "חדשות כלליות",
+   "atr_pct": 12.3099,
+   "pm_vol_pct_avg": 23.2335,
+   "last_price": 5.9798,
+   "skip_reason": null,
+   "triggered": true,
+   "result": "stop",
+   "fill": 6.11,
+   "exit": 5.77,
+   "r": -1.0,
+   "trigger_time": "2026-12-23T09:30:00-05:00",
+   "mfe_r": 2.588,
+   "mae_r": -1.028,
+   "exit_time": "2026-12-23T15:53:00-05:00",
+   "mfe_window_r": 2.588,
+   "mae_window_r": -1.206,
+   "pnl_usd": -99.96,
+   "verdict": "שגויה – נעצרה בסטופ"
   }
  ],
  "watch_rows": [
@@ -1192,18 +1231,32 @@
    "shadow_picks": 0,
    "shadow_r": 0,
    "official_r": 0
+  },
+  {
+   "date": "2026-12-23",
+   "picks": 1,
+   "watchlist": 0,
+   "partial": false,
+   "published": "2026-12-23T09:06:15-05:00",
+   "pnl_usd": -99.96,
+   "watch_triggered": 0,
+   "watch_avg_r": null,
+   "shadow_enabled": true,
+   "shadow_picks": 1,
+   "shadow_r": -1.0,
+   "official_r": -1.0
   }
  ],
  "summary": {
-  "days": 16,
-  "days_with_picks": 3,
-  "picks": 4,
-  "triggered": 4,
+  "days": 17,
+  "days_with_picks": 4,
+  "picks": 5,
+  "triggered": 5,
   "wins": 0,
-  "avg_r": -0.082,
-  "pnl_usd": -102.16
+  "avg_r": -0.266,
+  "pnl_usd": -202.12
  },
- "updated": "2026-12-22T17:40:44-05:00",
+ "updated": "2026-12-23T17:40:40-05:00",
  "shadow_rows": [
   {
    "date": "2026-12-03",
@@ -1404,25 +1457,65 @@
    "pnl_usd": -12.5,
    "verdict": "שגויה – הפסד בסגירה",
    "official": false
+  },
+  {
+   "date": "2026-12-23",
+   "symbol": "USAR",
+   "rank": 1,
+   "name": "USA Rare Earth, Inc.",
+   "sector": "Basic Materials",
+   "entry": 6.11,
+   "target": 7.14,
+   "stop": 5.77,
+   "p_target": 22.9,
+   "p_stop": 61.3,
+   "p_trigger": 61.3333,
+   "ev_r": 0.201,
+   "profit_per_share": 1.03,
+   "shares": 294,
+   "position_cost": 1796.34,
+   "est_loss": 99.96,
+   "profit_at_target": 302.82,
+   "gap_pct": 7.1649,
+   "score": 23.5,
+   "catalyst_type": "חדשות כלליות",
+   "atr_pct": 12.3099,
+   "pm_vol_pct_avg": 23.2335,
+   "last_price": 5.9798,
+   "skip_reason": null,
+   "triggered": true,
+   "result": "stop",
+   "fill": 6.11,
+   "exit": 5.77,
+   "r": -1.0,
+   "trigger_time": "2026-12-23T09:30:00-05:00",
+   "mfe_r": 2.588,
+   "mae_r": -1.028,
+   "exit_time": "2026-12-23T15:53:00-05:00",
+   "mfe_window_r": 2.588,
+   "mae_window_r": -1.206,
+   "pnl_usd": -100.0,
+   "verdict": "שגויה – נעצרה בסטופ",
+   "official": true
   }
  ],
  "shadow_summary": {
   "since": "2026-12-02",
   "official": {
-   "days": 9,
-   "picks": 4,
-   "triggered": 4,
-   "wins": 0,
-   "exp_r": -0.082,
-   "total_r": -0.33
-  },
-  "shadow": {
-   "days": 9,
+   "days": 10,
    "picks": 5,
    "triggered": 5,
+   "wins": 0,
+   "exp_r": -0.266,
+   "total_r": -1.33
+  },
+  "shadow": {
+   "days": 10,
+   "picks": 6,
+   "triggered": 6,
    "wins": 1,
-   "exp_r": 0.711,
-   "total_r": 3.55
+   "exp_r": 0.425,
+   "total_r": 2.55
   }
  }
 }
