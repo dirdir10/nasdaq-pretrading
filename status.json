@@ -6,7 +6,7 @@
  "overall": "running",
  "message": "",
  "started": "2026-12-23T07:05:44-05:00",
- "updated": "2026-12-23T09:06:11-05:00",
+ "updated": "2026-12-23T09:06:12-05:00",
  "stages": [
   {
    "id": "wake",
@@ -138,10 +138,10 @@
    "id": "risk",
    "name": "ניהול סיכונים וכמויות",
    "skill": 12,
-   "state": "running",
+   "state": "done",
    "started": "2026-12-23T09:06:11-05:00",
-   "ended": null,
-   "detail": ""
+   "ended": "2026-12-23T09:06:12-05:00",
+   "detail": "1 המלצות; סך עלות $1,796; סך סיכון $100"
   },
   {
    "id": "publish",
