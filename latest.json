@@ -1,14 +1,14 @@
 {
  "date": "2026-12-24",
- "stage": "preliminary_scan1",
- "generated_at": "2026-12-24T07:45:06-05:00",
+ "stage": "preliminary_scan2",
+ "generated_at": "2026-12-24T08:20:05-05:00",
  "partial": false,
  "deadline": "2026-12-24T09:20:00-05:00",
  "data_cutoff": "2026-12-24T08:45:00-05:00",
  "regime": {
   "vix": 15.68,
-  "qqq_gap_pct": 0.32,
-  "spy_gap_pct": 0.29,
+  "qqq_gap_pct": 0.28,
+  "spy_gap_pct": 0.3,
   "regime": "נייטרלי",
   "regime_mult": 1.0
  },
