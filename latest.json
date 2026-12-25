@@ -1,21 +1,21 @@
 {
- "date": "2026-12-24",
- "stage": "final",
- "generated_at": "2026-12-24T09:01:15-05:00",
+ "date": "2026-12-25",
+ "stage": "preliminary_scan1",
+ "generated_at": "2026-12-25T07:45:08-05:00",
  "partial": false,
- "deadline": "2026-12-24T09:20:00-05:00",
- "data_cutoff": "2026-12-24T08:45:00-05:00",
+ "deadline": "2026-12-25T09:20:00-05:00",
+ "data_cutoff": "2026-12-25T08:45:00-05:00",
  "regime": {
-  "vix": 15.68,
-  "qqq_gap_pct": 0.34,
-  "spy_gap_pct": 0.33,
-  "regime": "נייטרלי",
+  "vix": 14.82,
+  "qqq_gap_pct": null,
+  "spy_gap_pct": null,
+  "regime": "לא ידוע (אין נתוני QQQ)",
   "regime_mult": 1.0
  },
  "model": {
-  "trained_on": 3216,
-  "auc": 0.7406887755102041,
-  "base_rate": 0.1486318407960199
+  "trained_on": 3223,
+  "auc": 0.7464075630252102,
+  "base_rate": 0.14892956872479057
  },
  "budget": {
   "total_usd": 10000,
