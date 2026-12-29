@@ -702,7 +702,21 @@
    "pct_of_budget": 19.0,
    "shadow_score": 0.245,
    "shadow_ev_r": -0.147,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": true,
+    "result": "target",
+    "fill": 3.8,
+    "exit": 4.39,
+    "r": 2.95,
+    "trigger_time": "2026-12-29T09:30:00-05:00",
+    "mfe_r": 2.95,
+    "mae_r": -0.54,
+    "exit_time": "2026-12-29T09:54:00-05:00",
+    "mfe_window_r": 3.65,
+    "mae_window_r": -0.54,
+    "pnl_usd": 295.0
+   }
   }
  ],
  "watchlist": [
@@ -794,7 +808,18 @@
    "skip_reason": "תוחלת נמוכה (-0.01R) · סיכוי הפעלה נמוך (33%)",
    "shadow_score": 0.47,
    "shadow_ev_r": -0.012,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {
