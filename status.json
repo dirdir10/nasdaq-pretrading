@@ -3,10 +3,10 @@
  "kind": "morning",
  "run_id": "52516738607",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/52516738607",
- "overall": "running",
- "message": "",
+ "overall": "done",
+ "message": "הסתיים",
  "started": "2026-12-29T07:05:57-05:00",
- "updated": "2026-12-29T09:06:17-05:00",
+ "updated": "2026-12-29T09:06:19-05:00",
  "stages": [
   {
    "id": "wake",
