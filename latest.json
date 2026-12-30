@@ -702,7 +702,18 @@
    "pct_of_budget": 20.6,
    "shadow_score": 0.421,
    "shadow_ev_r": -0.036,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "watchlist": [
@@ -794,7 +805,18 @@
    "skip_reason": "תוחלת נמוכה (0.02R)",
    "shadow_score": 0.3,
    "shadow_ev_r": -0.103,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   },
   {
    "symbol": "FRMI",
@@ -884,7 +906,18 @@
    "skip_reason": "סיכוי הפעלה נמוך (49%)",
    "shadow_score": 0.39,
    "shadow_ev_r": -0.053,
-   "shadow_reg_r": 0.0
+   "shadow_reg_r": 0.0,
+   "outcome": {
+    "triggered": false,
+    "result": "no_trigger",
+    "fill": null,
+    "exit": null,
+    "r": 0.0,
+    "trigger_time": null,
+    "mfe_r": null,
+    "mae_r": null,
+    "pnl_usd": 0.0
+   }
   }
  ],
  "shadow": {
