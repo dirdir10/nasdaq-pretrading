@@ -3,10 +3,10 @@
  "kind": "morning",
  "run_id": "53135919441",
  "run_url": "https://github.com/dirdir10/nasdaq-pretrading/actions/runs/53135919441",
- "overall": "running",
- "message": "",
+ "overall": "closed",
+ "message": "אין מסחר היום",
  "started": "2027-01-01T07:05:39-05:00",
- "updated": "2027-01-01T07:05:43-05:00",
+ "updated": "2027-01-01T07:05:46-05:00",
  "stages": [
   {
    "id": "wake",
@@ -21,7 +21,7 @@
    "id": "universe",
    "name": "בניית רשימת מניות נאסד\"ק",
    "skill": 2,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -30,7 +30,7 @@
    "id": "daily",
    "name": "היסטוריה יומית של שנתיים",
    "skill": 6,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -39,7 +39,7 @@
    "id": "library",
    "name": "ספריית בקרי פער ולמידת המודל",
    "skill": 9,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -48,7 +48,7 @@
    "id": "regime",
    "name": "מצב השוק",
    "skill": 8,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -57,7 +57,7 @@
    "id": "scan1",
    "name": "סריקה 1",
    "skill": 4,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -66,7 +66,7 @@
    "id": "scan2",
    "name": "סריקה 2",
    "skill": 4,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -75,7 +75,7 @@
    "id": "scan3",
    "name": "סריקה סופית",
    "skill": 4,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -84,7 +84,7 @@
    "id": "catalyst",
    "name": "ניתוח קטליזטורים וחדשות",
    "skill": 5,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -93,7 +93,7 @@
    "id": "history",
    "name": "ניתוח היסטורי ומבנה הבוקר",
    "skill": 6,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -102,7 +102,7 @@
    "id": "quote",
    "name": "אימות מחיר עדכני (Yahoo)",
    "skill": 3,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -111,7 +111,7 @@
    "id": "score",
    "name": "דירוג",
    "skill": 9,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -120,7 +120,7 @@
    "id": "plan",
    "name": "מחיר כניסה, יעד וסטופ",
    "skill": 10,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -129,7 +129,7 @@
    "id": "mc",
    "name": "סימולציית מונטה קרלו",
    "skill": 11,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -138,7 +138,7 @@
    "id": "risk",
    "name": "ניהול סיכונים וכמויות",
    "skill": 12,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
@@ -147,7 +147,7 @@
    "id": "publish",
    "name": "פרסום לדפדפן ולטלגרם",
    "skill": 13,
-   "state": "pending",
+   "state": "skipped",
    "started": null,
    "ended": null,
    "detail": ""
